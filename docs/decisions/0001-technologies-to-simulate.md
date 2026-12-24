@@ -2,7 +2,7 @@
 
 * **Status:** proposed on 2026-12-24, accepted when the user merges the pull request
 * **Evidence:** [survey](../resources/technology-survey.md), [technology-screening-001](../experiments/technology-screening-001.md), [technology-screening-002](../experiments/technology-screening-002.md)
-* **Change:** the user asked on 2026-12-24 to simulate also 868 MHz and 2.4 GHz alone (D and E). Reading "868" as the band from 868.0 MHz to 868.6 MHz, distinct from B, is our interpretation
+* **Change:** on 2026-12-24 the user added 2.4 GHz alone (D), and chose to keep only 869.5 MHz in the 868 MHz band
 
 ## Context
 
@@ -19,8 +19,7 @@ Fourteen radio settings and one combination were calculated. Cable, fibre, radio
 | **A. Dual band:** 869.4 MHz to 869.65 MHz with LoRa SF7 or FSK, and 2.4 GHz LoRa | Main candidate. Alarms on both bands, status on the faster one that works |
 | **B. 869.4 MHz to 869.65 MHz alone,** LoRa SF7 or FSK 50 kbit/s | Simpler and cheaper. Shows whether the second band is worth its cost |
 | **C. DECT NR+ at 1.9 GHz** | Different approach: fast, long reach in a straight line, and a relay at every corner |
-| **D. 868.0 MHz to 868.6 MHz alone,** 25 mW, LoRa SF7 or FSK 50 kbit/s | Requested by the user. No amplifier, but shorter links and a 1 % duty cycle. LoRa needs combined status messages to stay legal |
-| **E. 2.4 GHz alone,** LoRa or 802.15.4 | Requested by the user. No duty cycle, long reach in a straight line, and a relay at every corner |
+| **D. 2.4 GHz alone,** LoRa or 802.15.4 | Requested by the user. No duty cycle, long reach in a straight line, and a relay at every corner |
 
 All use the same protocol idea: scheduled synchronous flooding, so that an alarm does not depend on one path.
 
@@ -30,7 +29,7 @@ In reserve: optical fibre as an optional backbone.
 
 * Alarms come first, so the weakest link decides. Only 869.5 MHz passes a severe corner with a person in the way.
 * 2.4 GHz adds long reach in smooth tunnels, capacity for 10 people, and a second independent path for alarms.
-* B, D and E also show what each half of the dual-band relay is worth by itself.
+* B and D also show what each half of the dual-band relay is worth by itself.
 * DECT NR+ scores lower than some rejected options. It is kept because it has the longest calculated reach in rough rock (303 m), no duty cycle in the sources read, and higher legal power than 2.4 GHz.
 
 ## Rejected
@@ -39,6 +38,7 @@ In reserve: optical fibre as an optional backbone.
 |---|---|
 | LoRa SF11 and similar slow settings | 27 s or more over 50 hops, 5 times the legal duty cycle with 10 people |
 | Wi-Fi HaLow | Same band as LoRa with 13 dB less legal power. Weakest links among the sub-GHz options near 868 MHz |
+| 868.0 MHz to 868.6 MHz | Dropped by the user. 25 mW and 1 % duty cycle: shorter links than 869.5 MHz, and LoRa SF7 exceeds the limit even with 4 people. See [technology-screening-002](../experiments/technology-screening-002.md) |
 | Bluetooth coded | Same weaknesses as 802.15.4, slower |
 | 433 MHz, 169 MHz | The narrow tunnel blocks long waves: under 85 m with a person at 433 MHz |
 | Wi-Fi and mesh radios for robots | 2.8 W idle, 8 times the limit |
