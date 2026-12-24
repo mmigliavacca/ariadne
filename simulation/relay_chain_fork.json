@@ -1,0 +1,30 @@
+{
+ "run_id": "relay-chain-005",
+ "extends": "simulation/relay_chain.json",
+ "fork": {
+  "junction_m": 3000,
+  "branch_m": 2000,
+  "candidates": [
+   "A FSK + 2.4 GHz",
+   "D LoRa 2.4 GHz"
+  ],
+  "teams": {
+   "2 + 2 people, 1 alarm": {
+    "people": 4,
+    "alarms": 1,
+    "person_gap_m": 8
+   },
+   "5 + 5 people, 3 alarms": {
+    "people": 10,
+    "alarms": 3,
+    "person_gap_m": 8
+   }
+  }
+ },
+ "fork_scenarios": {
+  "rock 10 cm": {},
+  "concrete": {
+   "walls": "concrete"
+  }
+ }
+}

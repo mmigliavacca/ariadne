@@ -75,7 +75,7 @@ The network knows both facts: nodes report the signal of their neighbours, and e
 ### Junction
 
 * **Geometry.** A trunk of 3000 m, then the main tunnel goes straight on for 2000 m and a side tunnel leaves at 90° for 2000 m. Links between the side tunnel and the rest take the loss of a corner at the junction, from the same measured sites. The opening itself adds no loss to the straight path, which is an optimistic assumption.
-* **Placement.** Same rule: a new relay hears two relays already placed with a margin of 10 dB. Relays of either tunnel count. If no such place exists within 30 m of the junction, one relay is placed at the mouth of the side tunnel.
+* **Placement.** Same rule: a new relay hears two relays already placed with a margin of 10 dB. Relays of either tunnel count. If no such place exists within 30 m, one relay is added where the person stands, first of all in the crossing itself, and then a second one, as in the straight tunnel.
 * **Team.** Half at the end of each branch: 2 and 2 people with one alarm, or 5 and 5 with three alarms.
 * **Lost relay.** Any relay at random, or the one closest to the junction.
 * **Questions.** How many relays does a junction add, against the same length of straight tunnel? Do alarms still meet PER-01 and PER-02, also when the relay at the junction is lost?
