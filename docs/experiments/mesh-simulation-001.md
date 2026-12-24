@@ -1,4 +1,4 @@
-# mesh-simulation-001 and 002: how the mesh performs
+# mesh-simulation-001 to 003: how the mesh performs
 
 **Result.** In smooth concrete, 50 relays cover 10 km and survive the loss of any relay, with dual band, 2.4 GHz LoRa or DECT NR+. In rough rock no candidate does it: the best one needs 71 relays in the median tunnel and 105 to cover 90 % of the tunnels. 869.5 MHz alone doesn't fit any scenario. Keeping the relay 0.3 m away from the wall saves about a quarter of the relays, more than any change of radio among A, C and D.
 
@@ -11,7 +11,7 @@ Everything here is simulated. The loss in concrete agrees with measurements with
 1. **Radio: A, with FSK instead of LoRa at 869.5 MHz, and LoRa at 2.4 GHz.** It needs almost the same relays as with LoRa on both bands, is 3 times faster, and avoids the open question on LoRa rules in Italy.
 2. **Simpler alternative: D, 2.4 GHz LoRa alone.** In narrow tunnels it needs the same relays as A in the median tunnel. A pays off in wide tunnels (33 relays against 51), in the worst narrow tunnels, and as a second independent path.
 3. **Mechanics matter more than the chip.** Design the relay so that its antenna stands away from the wall.
-4. **One requirement must change in rough rock:** the number of relays, the spare path, or the length. See [the choice](#the-choice-in-rough-rock).
+4. **In rough rock the limit is now 75 relays**, chosen by the user after these results. It covers 90 % of the simulated tunnels, only if the antenna is 0.3 m from the wall. See [the choice](#the-choice-in-rough-rock).
 
 ## Answers to the questions of the plan
 
@@ -95,7 +95,21 @@ With A, FSK and relays 0.3 m from the wall:
 | Keep the spare path, allow 75 relays | 90 % of the tunnels are covered. 9 kg in total at 120 g each, 4.5 kg per person in a team of 2, above the 3 kg of HW-04 |
 | Keep 50 relays, spare path only where relays are left over | 10 km in every simulated tunnel (42 relays at most). A lost relay can cut the team off where there is no spare |
 
-This changes PER-10 or HW-04, so it is the user's decision.
+**The user chose up to 75 relays** on 2026-12-24, see [decision 0002](../decisions/0002-relay-limit-in-rough-rock.md).
+
+### Alarms with 75 relays
+
+Run 003 repeats the network step with up to 75 relays, 0.3 m from the wall, and one relay lost. Latency in seconds, 99th percentile.
+
+| Case | A, LoRa + 2.4 | A, FSK + 2.4 | B, LoRa | B, FSK | C, DECT NR+ | D, LoRa 2.4 | D, 802.15.4 |
+|---|---|---|---|---|---|---|---|
+| 4 people | 5.5 | 1.8 | 5.9 | 1.3 | 1.1 | 1.8 | 0.3 |
+| 4 people, links 10 dB worse later | **10.8** | 3.5 | **12.8** | 2.6 | 2.1 | 3.5 | 0.7 |
+| 10 people, 3 alarms | **over 30** | **11.6** | **over 30** | 9.7 | 8.1 | **13.2** | 2.7 |
+
+* With 4 people the longer chain is not a problem for A with FSK. All alarms with a path arrive.
+* With 10 people and 3 alarms at the same time, A with FSK delivers all of them within 30 s, but the 99th percentile is 11.6 s against the 10 s of PER-01. The rule for repeating alarms after a collision has to improve.
+* If all links get 10 dB worse and one relay is lost, 2.6 % of the alarms with A and FSK have no path.
 
 ## How far to trust it
 
@@ -131,6 +145,7 @@ Main assumptions, not measured:
 | Command | `python3 simulation/validate.py simulation/validation.json`, then `python3 simulation/run.py simulation/mesh.json OUT --steps links,placement`, then the same with `--steps network` | `python3 simulation/run.py simulation/mesh.json OUT --steps links,placement` |
 | Seeds | Tunnels 0 to 99 for placing, 0 to 29 for the network, 100 trials each | Tunnels 0 to 99 |
 | Tools | Python 3.13.18, numpy 2.5.3. Chart: matplotlib 3.11.2 | Same |
+| Later run | `mesh-simulation-003`: commit 02ccd00, 2026-12-24, `python3 simulation/run.py simulation/mesh_75_relays.json OUT --steps network`, tunnels 0 to 29, 100 trials each, about 2 minutes | |
 | Time | About 12 minutes on 4 cores | About 7 minutes |
 
 The relay counts and distances of the scenarios present in both runs are identical. The coverage values of run 001 are wrong in wide or smooth tunnels and are not used. The chart comes from run 002: `python3 simulation/plot.py placement.json docs/experiments/images/mesh-simulation-relays.png`. Tests: `python3 -m pytest simulation analysis`.
@@ -148,3 +163,5 @@ Raw output, in the shared files under `data/`:
 | `mesh-simulation-002/links.json` | 8039 | `0898baabce24dba85cef2fb7a76d7da6648cdd00746b78549c519a2e7208311a` |
 | `mesh-simulation-002/placement.json` | 2860829 | `831f6d1ef7384025c5b80f26104ecf0fd97325a0cbcf0d15ccf99eb476c5aafd` |
 | `mesh-simulation-002/placement.txt` | 19472 | `654740a21b033a68f246338c1bd3684df2f3a0e5f86a503251cdf0f9a33f0acd` |
+| `mesh-simulation-003/network.json` | 3838351 | `5c438d606c3d10a9a11959d51f81a4de1e28c7d82e68ce55a99a17c36c821931` |
+| `mesh-simulation-003/network.txt` | 2873 | `2dada97364d63d02756ce1cae0180f96f1c56b242c3d4b109014d24c0851423f` |

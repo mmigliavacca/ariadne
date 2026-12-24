@@ -7,7 +7,8 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Slow curves. In a nickel mine they cut the 2.4 GHz reach from 380 m to 120 m.
 * Narrow points along the route. The loss per metre grows quickly below 1.5 m at 868 MHz.
 * Metal tunnels.
-* Flooding with clock errors, and a better rule for repeating alarms after a collision between two groups.
+* Flooding with clock errors.
+* A better rule for repeating alarms after a collision between two groups. With 75 relays, 10 people and 3 alarms, A with FSK misses PER-01 (11.6 s against 10 s).
 * Relays placed with a spare path only where relays are left over.
 * A thin stand or hook that keeps the antenna 0.3 m from the wall without blocking a 1.5 m wide passage.
 
