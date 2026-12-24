@@ -1,0 +1,300 @@
+{
+ "run_id": "technology-screening-001",
+ "tunnel": {
+  "width_m": 1.5,
+  "height_m": 2.0,
+  "rel_permittivity": 8.9
+ },
+ "walls": {
+  "smooth concrete": {
+   "roughness_rms_m": 0.0,
+   "tilt_rms_deg": 0.0
+  },
+  "rough rock": {
+   "roughness_rms_m": 0.1,
+   "tilt_rms_deg": 1.0
+  }
+ },
+ "measured_mine": {
+  "width_m": 3.0,
+  "height_m": 2.55,
+  "slope_db_per_100m": {
+   "915": 28.45,
+   "2450": 6.44
+  }
+ },
+ "corner_loss_db": {
+  "severe corner": {
+   "915": 40,
+   "2450": 56
+  },
+  "mild corner": {
+   "915": 33,
+   "2450": 33
+  }
+ },
+ "settings": [
+  [
+   "severe corner",
+   10
+  ],
+  [
+   "severe corner",
+   20
+  ],
+  [
+   "mild corner",
+   10
+  ]
+ ],
+ "body_loss_db": 15,
+ "device_loss_db": 3,
+ "traffic": {
+  "packet_bytes": 48,
+  "status_interval_s": 30,
+  "team_sizes": [
+   4,
+   10
+  ],
+  "hops": 50,
+  "transmissions": 3,
+  "turnaround_s": 0.001
+ },
+ "battery_wh": 8.33,
+ "controller_power_w": 0.01,
+ "candidates": [
+  {
+   "name": "LoRa 433 MHz SF7/250",
+   "frequency_hz": 433900000.0,
+   "eirp_dbm": 12.15,
+   "sensitivity_dbm": -121,
+   "airtime_s": {
+    "lora": [
+     7,
+     250000.0
+    ]
+   },
+   "hop_time_s": null,
+   "duty_limit": 0.1,
+   "rx_power_w": 0.0175,
+   "tx_power_w": 0.15
+  },
+  {
+   "name": "LoRa 869.5 MHz SF7/250",
+   "frequency_hz": 869525000.0,
+   "eirp_dbm": 29.15,
+   "sensitivity_dbm": -121,
+   "airtime_s": {
+    "lora": [
+     7,
+     250000.0
+    ]
+   },
+   "hop_time_s": null,
+   "duty_limit": 0.1,
+   "rx_power_w": 0.0175,
+   "tx_power_w": 1.25
+  },
+  {
+   "name": "LoRa 869.5 MHz SF7/250, chip only",
+   "frequency_hz": 869525000.0,
+   "eirp_dbm": 24.15,
+   "sensitivity_dbm": -121,
+   "airtime_s": {
+    "lora": [
+     7,
+     250000.0
+    ]
+   },
+   "hop_time_s": null,
+   "duty_limit": 0.1,
+   "rx_power_w": 0.0175,
+   "tx_power_w": 0.39
+  },
+  {
+   "name": "LoRa 869.5 MHz SF11/250",
+   "frequency_hz": 869525000.0,
+   "eirp_dbm": 29.15,
+   "sensitivity_dbm": -131,
+   "airtime_s": {
+    "lora": [
+     11,
+     250000.0
+    ]
+   },
+   "hop_time_s": null,
+   "duty_limit": 0.1,
+   "rx_power_w": 0.0175,
+   "tx_power_w": 1.25
+  },
+  {
+   "name": "FSK 869.5 MHz 50 kbit/s",
+   "frequency_hz": 869525000.0,
+   "eirp_dbm": 29.15,
+   "sensitivity_dbm": -110,
+   "airtime_s": 0.0096,
+   "hop_time_s": null,
+   "duty_limit": 0.1,
+   "rx_power_w": 0.0178,
+   "tx_power_w": 1.25
+  },
+  {
+   "name": "Wi-Fi HaLow 1 MHz MCS10",
+   "frequency_hz": 865500000.0,
+   "eirp_dbm": 16.15,
+   "sensitivity_dbm": -107,
+   "airtime_s": 0.005,
+   "hop_time_s": null,
+   "duty_limit": 0.028,
+   "rx_power_w": 0.066,
+   "tx_power_w": 1.1
+  },
+  {
+   "name": "DECT NR+ 1.9 GHz",
+   "frequency_hz": 1890000000.0,
+   "eirp_dbm": 21.15,
+   "sensitivity_dbm": -103,
+   "airtime_s": 0.000417,
+   "hop_time_s": 0.01,
+   "duty_limit": null,
+   "rx_power_w": 0.174,
+   "tx_power_w": 0.87
+  },
+  {
+   "name": "LoRa 2.4 GHz SF7/812",
+   "frequency_hz": 2440000000.0,
+   "eirp_dbm": 10,
+   "sensitivity_dbm": -111,
+   "airtime_s": {
+    "lora": [
+     7,
+     812000.0
+    ]
+   },
+   "hop_time_s": null,
+   "duty_limit": null,
+   "rx_power_w": 0.027,
+   "tx_power_w": 0.079
+  },
+  {
+   "name": "LoRa 2.4 GHz SF7/1625",
+   "frequency_hz": 2440000000.0,
+   "eirp_dbm": 12,
+   "sensitivity_dbm": -108,
+   "airtime_s": {
+    "lora": [
+     7,
+     1625000.0
+    ]
+   },
+   "hop_time_s": null,
+   "duty_limit": null,
+   "rx_power_w": 0.027,
+   "tx_power_w": 0.079
+  },
+  {
+   "name": "802.15.4 2.4 GHz",
+   "frequency_hz": 2440000000.0,
+   "eirp_dbm": 13,
+   "sensitivity_dbm": -99,
+   "airtime_s": 0.0019,
+   "hop_time_s": null,
+   "duty_limit": null,
+   "rx_power_w": 0.021,
+   "tx_power_w": 0.069
+  },
+  {
+   "name": "Bluetooth coded 125 kbit/s",
+   "frequency_hz": 2440000000.0,
+   "eirp_dbm": 10,
+   "sensitivity_dbm": -104,
+   "airtime_s": 0.0038,
+   "hop_time_s": null,
+   "duty_limit": null,
+   "rx_power_w": 0.021,
+   "tx_power_w": 0.069
+  },
+  {
+   "name": "Wi-Fi 2.4 GHz 1 Mbit/s",
+   "frequency_hz": 2440000000.0,
+   "eirp_dbm": 20,
+   "sensitivity_dbm": -100,
+   "airtime_s": 0.001,
+   "hop_time_s": null,
+   "duty_limit": null,
+   "rx_power_w": 2.8,
+   "tx_power_w": 7.5
+  }
+ ],
+ "combined": {
+  "Dual band, LoRa 869.5 MHz + 2.4 GHz": [
+   "LoRa 869.5 MHz SF7/250",
+   "LoRa 2.4 GHz SF7/812"
+  ]
+ },
+ "score": {
+  "corner_target_m": 100,
+  "straight_target_m": 400,
+  "channel_use_limits_percent": [
+   20,
+   50,
+   100
+  ],
+  "battery_limits_h": [
+   72,
+   24,
+   12
+  ],
+  "weights": {
+   "corner": 3,
+   "straight": 3,
+   "channel": 2,
+   "rules": 2,
+   "battery": 1,
+   "maturity": 1,
+   "position": 1
+  },
+  "judged": {
+   "Dual band, LoRa 869.5 MHz + 2.4 GHz": {
+    "rules": 2,
+    "maturity": 2,
+    "position": 2
+   },
+   "LoRa 869.5 MHz SF7/250": {
+    "rules": 2,
+    "maturity": 3,
+    "position": 0
+   },
+   "FSK 869.5 MHz 50 kbit/s": {
+    "rules": 3,
+    "maturity": 2,
+    "position": 0
+   },
+   "Wi-Fi HaLow 1 MHz MCS10": {
+    "rules": 2,
+    "maturity": 1,
+    "position": 0
+   },
+   "DECT NR+ 1.9 GHz": {
+    "rules": 2,
+    "maturity": 1,
+    "position": 0
+   },
+   "LoRa 2.4 GHz SF7/812": {
+    "rules": 3,
+    "maturity": 2,
+    "position": 2
+   },
+   "802.15.4 2.4 GHz": {
+    "rules": 3,
+    "maturity": 3,
+    "position": 0
+   },
+   "Bluetooth coded 125 kbit/s": {
+    "rules": 3,
+    "maturity": 2,
+    "position": 0
+   }
+  }
+ }
+}
