@@ -1,0 +1,3 @@
+package ariadne;
+
+@namespace(ariadne);

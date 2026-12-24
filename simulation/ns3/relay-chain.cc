@@ -3,7 +3,7 @@
  *
  * The scheduled relay chain as separate nodes in ns-3, with the LoRa radio of the lorawan module.
  * Each node knows the map, its own clock and the bytes it receives, nothing else.
- * Rules: docs/plans/mesh-protocol.md. Use: docs/plans/ns3-check.md and simulation/ns3/check.py.
+ * Rules: docs/plans/mesh-protocol.md. Use: docs/plans/ns3-check.md and simulation/check_network.py.
  */
 #include "ns3/constant-position-mobility-model.h"
 #include "ns3/core-module.h"
@@ -41,7 +41,7 @@ struct Settings
     bool exact = false; // no fading, and links that work or do not
 };
 
-/** One network, as written by check.py. */
+/** One network, as written by check_network.py. */
 struct Case
 {
     int32_t nodes, relays, alarms, roundsBefore, rounds;
@@ -516,7 +516,7 @@ main(int argc, char* argv[])
     std::string input;
     int run = 1;
     CommandLine cmd(__FILE__);
-    cmd.AddValue("input", "File with the networks, written by check.py", input);
+    cmd.AddValue("input", "File with the networks, written by check_network.py", input);
     cmd.AddValue("run", "Number of the random draws", run);
     cmd.AddValue("outBytes", "Size of a message going out", set.outBytes);
     cmd.AddValue("backBytes", "Size of a message coming back", set.backBytes);

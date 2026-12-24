@@ -81,7 +81,7 @@ Files are in the project's shared files.
 Build ns-3 as in [network-simulators](../resources/network-simulators.md), then, from the repository:
 
 ```
-python3 simulation/ns3/check.py simulation/relay_chain_ns3.json OUTPUT_DIR --ns3 NS3_DIR
+python3 simulation/check_network.py simulation/relay_chain_ns3.json OUTPUT_DIR --ns3 NS3_DIR
 python3 simulation/run_chain.py simulation/relay_chain_fixed.json OUTPUT_DIR --steps alarms
 ```
 

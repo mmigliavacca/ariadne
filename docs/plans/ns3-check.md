@@ -4,7 +4,9 @@ Run `relay-chain-007`. Written on 2026-12-24, before the recorded run. It follow
 
 ## Why ns-3 and not OMNeT++
 
-OMNeT++ was the first choice. Its [license](https://github.com/omnetpp/omnetpp/blob/omnetpp-6.1.0/doc/License) is free only for noncommercial use, and names the "design of commercial hardware or software networking products" among the commercial ones. Ariadne is meant as a product, so OMNeT++ would need a paid license (OMNEST). FLoRa is LGPL-3.0, but needs OMNeT++.
+_Later the same day Martino stated that Ariadne is not a commercial project today. OMNeT++ is now used too: see the [OMNeT++ check](omnetpp-check.md)._
+
+OMNeT++ was the first choice. Its [license](https://github.com/omnetpp/omnetpp/blob/omnetpp-6.1.0/doc/License) is free only for noncommercial use, and names the "design of commercial hardware or software networking products" among the commercial ones. We took Ariadne as a commercial product, so OMNeT++ would need a paid license (OMNEST). FLoRa is LGPL-3.0, but needs OMNeT++.
 
 ns-3 is GPL-2.0-only, also for commercial use, and so is its LoRa module. Nothing was built or run with OMNeT++.
 
