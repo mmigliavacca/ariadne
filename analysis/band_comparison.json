@@ -1,0 +1,19 @@
+{
+  "run_id": "band-comparison-001",
+  "tunnel": {"width_m": 1.5, "height_m": 2.0, "rel_permittivity": 8.9},
+  "walls": {
+    "smooth concrete": {"roughness_rms_m": 0.0, "tilt_rms_deg": 0.0},
+    "rough rock": {"roughness_rms_m": 0.1, "tilt_rms_deg": 1.0}
+  },
+  "bands": {
+    "869.5 MHz": {"frequency_hz": 869.5e6, "max_eirp_dbm": 29.15, "corner_loss_db": 40},
+    "2450 MHz": {"frequency_hz": 2450e6, "max_eirp_dbm": 10.0, "corner_loss_db": 56}
+  },
+  "distances_m": [50, 100, 200, 400, 500, 1000],
+  "validation": [
+    {"site": "concrete tunnel", "width_m": 1.8, "height_m": 2.35, "walls": "smooth concrete",
+     "measured_db_per_100m": {"455": [56.48, 77.83], "915": [14.16, 25.06], "2450": [2.03, 3.67]}},
+    {"site": "hard-rock mine", "width_m": 3.0, "height_m": 2.55, "walls": "rough rock",
+     "measured_db_per_100m": {"455": [50.7, 55.7], "915": [28.45, 26.8], "2450": [6.44, 5.21]}}
+  ]
+}
