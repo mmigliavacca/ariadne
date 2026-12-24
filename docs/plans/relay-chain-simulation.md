@@ -54,3 +54,5 @@ Bends of less than 90° (measurements show that a 45° bend can cost up to 20 dB
 Run `relay-chain-001` lost up to 0.9 % of the alarms with 10 people, against 0.03 % at most with flooding. With a relay lost and several people between two relays, the only path can pass through a person whose turn comes after that of the next node. News from the base then arrives one round old for each such step, and with the rule of two rounds the node beyond stayed silent for good.
 
 From run `relay-chain-002` a node may send with news of the last three rounds. Announcing a change in two rounds is still enough. A trial of the 10-people scenario gave the same result with 3, 4 and 6 rounds, so 3 is used.
+
+Run `relay-chain-002` measured false offline reports only while another relay is really lost. Run `relay-chain-003` (`simulation/relay_chain_healthy.json`) adds the normal case, with every relay working. Written before that run.
