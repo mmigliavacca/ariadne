@@ -301,7 +301,7 @@ def slot_time_s(cfg, radios):
 
 
 def team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng):
-    """People at the far end of the network. Returns the kind of each node and the margins of every link.
+    """People at the far end of the network. Returns the place and kind of each node, and the margins of every link.
 
     The first person is at a random point between the last relay and next_m, where the next one would go.
     """
@@ -311,13 +311,13 @@ def team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng):
     people = np.maximum(people, 1.0)
     nodes = np.concatenate([relays_m, people])
     kinds = np.array([RELAY] * len(relays_m) + [WORN] * len(people))
-    return kinds, link_margins(cfg, bands, route, nodes, kinds, trials, rng)
+    return nodes, kinds, link_margins(cfg, bands, route, nodes, kinds, trials, rng)
 
 
 def simulate_alarms(cfg, bands, route, relays_m, next_m, team, trials, lost_relay):
     """Alarms raised by people at the far end of the network. One result for each trial."""
     rng = np.random.default_rng([route.seed, 4])
-    kinds, margins = team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng)
+    _, kinds, margins = team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng)
     worn, n, base = kinds == WORN, len(kinds), 0
     alive = np.ones((trials, n), bool)
     if lost_relay and len(relays_m) > 1:

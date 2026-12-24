@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from chain import Chain, attach_people, packet_airtime_s, turn_time_s
+from chain import Chain, attach_people, clear_stretches, packet_airtime_s, turn_time_s
 from mesh import RELAY, WORN
 from run import load, setup
 from turns import turns
@@ -77,3 +77,16 @@ def test_round_time_counts_every_turn():
 def test_airtime_of_the_reference_packet_is_the_one_of_the_screening():
     fsk = CFG["radios"]["FSK 869.5 MHz 50 kbit/s"]
     assert packet_airtime_s(CFG, fsk, 48) == pytest.approx(0.0096)
+
+
+def test_a_stretch_is_not_clear_with_a_person_near_it():
+    clear = clear_stretches(np.array([0, 100, 200, 300, 400, 310.0]), np.array([RELAY] * 5 + [WORN]))
+    assert clear[0, 1] and clear[0, 2] and clear[1, 2]
+    assert not clear[1, 3] and not clear[3, 4] and not clear[2, 4]
+    assert not clear[0, 3]
+
+
+def test_a_branch_follows_its_junction_in_the_turns():
+    margins, _ = network(relays=5)
+    order = turns(attach_people(margins[0], 5, 10, parents=[None, 0, 1, 2, 1]))
+    assert order[:7] == [0, 1, 2, 3, 2, 1, 4]

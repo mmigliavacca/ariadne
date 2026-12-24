@@ -56,3 +56,27 @@ Run `relay-chain-001` lost up to 0.9 % of the alarms with 10 people, against 0.0
 From run `relay-chain-002` a node may send with news of the last three rounds. Announcing a change in two rounds is still enough. A trial of the 10-people scenario gave the same result with 3, 4 and 6 rounds, so 3 is used.
 
 Run `relay-chain-002` measured false offline reports only while another relay is really lost. Run `relay-chain-003` (`simulation/relay_chain_healthy.json`) adds the normal case, with every relay working. Written before that run.
+
+## Addition: a better offline report, and a junction
+
+Written on 2026-12-24, before runs `relay-chain-004` (reports) and `relay-chain-005` (junction).
+
+### Offline or to check
+
+In run 003 the false reports with normal links came from the last relays, hidden by the team. The new rule gives two different messages after three silent rounds:
+
+* **Offline:** a relay one or two steps away is online, measured the silent one at 6 dB or more above sensitivity, and nobody is near that stretch. Near means that the relay closest to a person lies between the two, ends included.
+* **To check:** a relay one or two steps away is online, but the link was weak or people are near it.
+
+The network knows both facts: nodes report the signal of their neighbours, and each person's closest relay. In the simulation the measured signal is the mean margin of the link.
+
+**What settles it:** at most 0.1 false *offline* reports per 8 h, also with links 10 dB worse, and every real loss reported as one or the other within 30 s. The share of real losses reported as offline is also given. Thresholds of 3 dB and 10 dB are tried as well. Run 003 is repeated on the same tunnels and seeds.
+
+### Junction
+
+* **Geometry.** A trunk of 3000 m, then the main tunnel goes straight on for 2000 m and a side tunnel leaves at 90° for 2000 m. Links between the side tunnel and the rest take the loss of a corner at the junction, from the same measured sites. The opening itself adds no loss to the straight path, which is an optimistic assumption.
+* **Placement.** Same rule: a new relay hears two relays already placed with a margin of 10 dB. Relays of either tunnel count. If no such place exists within 30 m of the junction, one relay is placed at the mouth of the side tunnel.
+* **Team.** Half at the end of each branch: 2 and 2 people with one alarm, or 5 and 5 with three alarms.
+* **Lost relay.** Any relay at random, or the one closest to the junction.
+* **Questions.** How many relays does a junction add, against the same length of straight tunnel? Do alarms still meet PER-01 and PER-02, also when the relay at the junction is lost?
+* 30 tunnels, 100 trials each, rock with 10 cm of roughness and concrete, dual band and 2.4 GHz LoRa.

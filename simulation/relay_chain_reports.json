@@ -1,0 +1,20 @@
+{
+ "run_id": "relay-chain-004",
+ "extends": "simulation/relay_chain.json",
+ "presence_scenarios": {
+  "rock, 4 people, no relay lost": {
+   "lost": 0
+  },
+  "rock, 4 people, links 10 dB worse, no relay lost": {
+   "lost": 0,
+   "later_loss_db": 10
+  },
+  "rock, 4 people, relay lost": {
+   "lost": 1
+  },
+  "rock, 4 people, links 10 dB worse, relay lost": {
+   "lost": 1,
+   "later_loss_db": 10
+  }
+ }
+}

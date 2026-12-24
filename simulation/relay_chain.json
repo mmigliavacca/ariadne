@@ -8,7 +8,8 @@
   "D LoRa 2.4 GHz": ["LoRa 2.4 GHz SF7/812"],
   "D 802.15.4 2.4 GHz": ["802.15.4 2.4 GHz"]
  },
- "chain": {"out_bytes": 48, "back_bytes": 93, "longest_streak": 6},
+ "chain": {"out_bytes": 48, "back_bytes": 93, "longest_streak": 6,
+  "report_rounds": 3, "offline_signal_db": [3, 6, 10]},
  "presence_candidates": ["A FSK + 2.4 GHz", "D LoRa 2.4 GHz"],
  "presence_rounds": 100,
  "network_scenarios": {

@@ -82,21 +82,19 @@ def summarise_alarms(cfg, rows):
 
 
 def summarise_presence(cfg, rows):
-    print("\nrounds in a row: false offline reports per 8 h, share of tunnels with any "
-          "| lost relay reported within 30 s, 99 % time s")
+    print("\nreports about working relays per 8 h, share of tunnels with any "
+          "| lost relay: reported in 30 s, time s: median, 99 %, max")
     for (scenario, candidate), some in groups(rows, "scenario", "candidate").items():
         missions = sum(r["observed_s"] for r in some) / MISSION_S
         received = np.sum([r["status_received"] for r in some], axis=0)
         print(f"{scenario}, {candidate}: {missions:.0f} missions, status received in one round "
               f"{100 * received[0] / received[1]:.2f} %")
-        for k in range(1, cfg["chain"]["longest_streak"] + 1):
-            count = [r["false_reports"][k] for r in some]
+        for name in some[0]["rules"]:
+            count = [r["rules"][name][0] for r in some]
             # The loss happens up to one round before the first silent round
-            found_s = [(np.array(r["found_after_rounds"])[:, k] + 1) * r["round_s"]
-                       for r in some if r["found_after_rounds"]]
-            found = f" | {100 * np.mean(np.concatenate(found_s) <= 30):6.2f} % {percentiles(np.concatenate(found_s))}" \
-                if found_s else ""
-            print(f"  {k}: {sum(count) / missions:8.3f} {100 * np.mean(np.array(count) > 0):4.0f} %{found}")
+            found_s = np.concatenate([(np.array(r["rules"][name][1]) + 1) * r["round_s"] for r in some])
+            found = f" | {100 * np.mean(found_s <= 30):6.2f} % {percentiles(found_s)}" if len(found_s) else ""
+            print(f"  {name:15} {sum(count) / missions:8.3f} {100 * np.mean(np.array(count) > 0):4.0f} %{found}")
 
 
 def main():

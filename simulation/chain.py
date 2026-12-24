@@ -31,11 +31,14 @@ def turn_time_s(cfg, radios, size_bytes):
                for r in radios)
 
 
-def attach_people(best_db, relays, needed_db):
-    """Map of one trial: relays in a line, each person after the relay or person they hear best."""
+def attach_people(best_db, relays, needed_db, parents=None):
+    """Map of one trial: each person after the relay or person they hear best.
+
+    parents[k] is the relay before relay k. Without it, the relays are in a line.
+    """
     relay_map = RelayMap()
     for node in range(1, relays):
-        relay_map.add(node, node - 1)
+        relay_map.add(node, node - 1 if parents is None else parents[node])
     waiting = set(range(relays, len(best_db)))
     while waiting:
         known = list(relay_map.parent)
@@ -52,13 +55,13 @@ def attach_people(best_db, relays, needed_db):
 class Chain:
     """State of the network in every trial, advanced one round at a time."""
 
-    def __init__(self, cfg, bands, margins, kinds, alive, rng):
+    def __init__(self, cfg, bands, margins, kinds, alive, rng, parents=None):
         self.cfg, self.margins, self.alive, self.rng = cfg, margins, alive, rng
         self.trials, self.n = alive.shape
         self.rows = np.arange(self.trials)
         self.relays = int(np.sum(kinds == RELAY))
         best = np.max(margins, axis=0)
-        maps = [attach_people(best[t], self.relays, cfg["reference"]["rule"]["margin_db"])
+        maps = [attach_people(best[t], self.relays, cfg["reference"]["rule"]["margin_db"], parents)
                 for t in range(self.trials)]
         self.order = np.array([turns(m) for m in maps])
         first = np.zeros(self.order.shape, bool)
@@ -128,14 +131,20 @@ def lose(alive, relays, count, rng):
 def simulate_chain_alarms(cfg, bands, route, relays_m, next_m, team, trials, lost):
     """The scenario of mesh.simulate_alarms, with the same draws for links, losses and alarms."""
     rng = np.random.default_rng([route.seed, 4])
-    kinds, margins = team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng)
-    n, relays = len(kinds), len(relays_m)
-    alive = np.ones((trials, n), bool)
-    lost_first = lose(alive, relays, lost, rng)
+    _, kinds, margins = team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng)
+    alive = np.ones((trials, len(kinds)), bool)
+    lose(alive, len(relays_m), lost, rng)
+    return follow_alarms(cfg, bands, margins, kinds, alive, team, rng)
+
+
+def follow_alarms(cfg, bands, margins, kinds, alive, team, rng, parents=None):
+    """Alarms from random people at a random time, followed until the time limit."""
+    trials, n = alive.shape
+    relays = int(np.sum(kinds == RELAY))
     order = np.argsort(rng.random((trials, n - relays)), axis=1)[:, :team["alarms"]] + relays
     rows = np.arange(trials)
     path = connected(margins, alive, np.zeros(trials, int), 0)
-    chain = Chain(cfg, bands, margins, kinds, alive, rng)
+    chain = Chain(cfg, bands, margins, kinds, alive, rng, parents)
 
     count = order.shape[1]
     wait_s = rng.random(trials) * chain.round_s
@@ -163,42 +172,68 @@ def simulate_chain_alarms(cfg, bands, route, relays_m, next_m, team, trials, los
     receipt = back_at_node[rows, order[:, 0], 0]
     return {"latency_s": latency[has_path], "alarms": int(has_path.size), "with_path": int(has_path.sum()),
             "team_latency_s": team_latency[has_path[:, 0]], "receipt_s": receipt[has_path[:, 0]],
-            "round_s": chain.round_s, "turns": chain.order.shape[1], "relay_lost": lost_first[has_path[:, 0]]}
+            "round_s": chain.round_s, "turns": chain.order.shape[1]}
+
+
+def clear_stretches(nodes_m, kinds):
+    """clear[i, j]: relays one or two steps apart with nobody near them or between them.
+
+    A person is known only by the closest relay.
+    """
+    relays_m, people_m = nodes_m[kinds == RELAY], nodes_m[kinds == WORN]
+    closest = np.abs(people_m[:, None] - relays_m).argmin(1)
+    i, j = np.indices((len(relays_m), len(relays_m)))
+    between = (closest >= np.minimum(i, j)[..., None]) & (closest <= np.maximum(i, j)[..., None])
+    return (np.abs(i - j) <= 2) & (i != j) & ~between.any(2)
 
 
 def simulate_presence(cfg, bands, route, relays_m, next_m, team, trials, lost, rounds):
-    """Rounds in a row in which the base finds a relay offline, for lost relays and for working ones.
+    """What the base reports about silent relays, for lost relays and for working ones.
 
-    A silent relay is offline if a node one or two steps away is online. Otherwise it is unknown.
+    Each rule gives a list of [reports about working relays, round of the first report about the
+    lost relay in each trial]. "silent k": an online relay is one or two steps away, for k rounds.
+    "offline x dB": the same for report_rounds, and that relay measured it at x dB or more with
+    nobody near. "to check x dB": reported by silence, but not offline by that rule.
     """
     rng = np.random.default_rng([route.seed, 6])
-    kinds, margins = team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng)
+    nodes_m, kinds, margins = team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng)
     n, relays = len(kinds), len(relays_m)
+    rows = np.arange(trials)
     alive = np.ones((trials, n), bool)
     first = lose(alive, relays, lost, rng)
     chain = Chain(cfg, bands, margins, kinds, alive, rng)
+    settings = cfg["chain"]
+    signal_db = np.max(margins, axis=0)[:, :relays, :relays]
+    clear = clear_stretches(nodes_m, kinds)
+    steps = np.abs(np.subtract.outer(np.arange(relays), np.arange(relays)))
+    evidence = {"silent": np.broadcast_to((steps > 0) & (steps <= 2), signal_db.shape)}
+    for x in settings["offline_signal_db"]:
+        evidence[x] = clear & (signal_db >= x)
+    streak = {key: np.zeros((trials, relays), int) for key in evidence}
+    names = [f"silent {k}" for k in range(1, settings["longest_streak"] + 1)]
+    names += [f"{kind} {x} dB" for x in settings["offline_signal_db"] for kind in ("offline", "to check")]
+    before = {name: np.zeros((trials, relays), bool) for name in names}
+    false_reports = dict.fromkeys(names, 0)
+    found = {name: np.full(trials, np.inf) for name in names}
     none = np.zeros((trials, n, 1), bool)
-    longest = cfg["chain"]["longest_streak"]
-    streak = np.zeros((trials, relays), int)
-    reported = np.zeros((trials, relays, longest + 1), bool)
-    false_reports = np.zeros(longest + 1, int)
-    found = np.full((trials, longest + 1), np.inf)  # round in which the lost relay is reported
     statuses = np.zeros(2, int)
-    working = alive[:, :relays]
+    needed = settings["report_rounds"]
     for number in range(1, rounds + 1):
-        _, _, bits = chain.run_round(none, np.full((trials, n, 1), np.inf), none)
-        online = np.pad(bits[:, :relays], ((0, 0), (2, 2)))
-        near = online[:, :-4] | online[:, 1:-3] | online[:, 3:-1] | online[:, 4:]
-        silent = ~bits[:, :relays]
-        streak = np.where(silent & near, streak + 1, np.where(silent, streak, 0))
-        for k in range(1, longest + 1):
-            now = streak >= k
-            false_reports[k] += int((now & ~reported[:, :, k] & working).sum())
-            reported[:, :, k] = now
+        bits = chain.run_round(none, np.full((trials, n, 1), np.inf), none)[2]
+        online = bits[:, :relays]
+        for key, links in evidence.items():
+            seen = (links & online[:, None, :]).any(2)
+            streak[key] = np.where(online, 0, streak[key] + seen)
+        now = {f"silent {k}": streak["silent"] >= k for k in range(1, settings["longest_streak"] + 1)}
+        for x in settings["offline_signal_db"]:
+            now[f"offline {x} dB"] = streak[x] >= needed
+            now[f"to check {x} dB"] = (streak["silent"] >= needed) & (streak[x] < needed)
+        for name, state in now.items():
+            false_reports[name] += int((state & ~before[name] & alive[:, :relays]).sum())
+            before[name] = state
             if lost:
-                hit = now[np.arange(trials), first] & np.isinf(found[:, k])
-                found[hit, k] = number
+                found[name][state[rows, first] & np.isinf(found[name])] = number
         statuses += int(bits[:, relays:].sum()), bits[:, relays:].size
-    return {"false_reports": false_reports.tolist(), "observed_s": trials * rounds * chain.round_s,
-            "found_after_rounds": found.tolist() if lost else [], "round_s": chain.round_s,
+    return {"rules": {name: [false_reports[name], found[name].tolist() if lost else []] for name in names},
+            "observed_s": trials * rounds * chain.round_s, "round_s": chain.round_s,
             "status_received": statuses.tolist()}
