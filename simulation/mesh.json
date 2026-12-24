@@ -34,6 +34,7 @@
  "step_m": 5,
  "length_m": 10000,
  "max_link_m": 2500,
+ "coverage_window_m": 600,
  "give_up_m": 30,
  "corner_loss_db": [
   [

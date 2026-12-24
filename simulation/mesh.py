@@ -132,6 +132,19 @@ def place_relays(cfg, bands, route):
     return np.array(positions) * float(step), weak
 
 
+def coverage(cfg, bands, route, relays_m, end_m):
+    """Share of the places up to end_m where a worn device, behind its wearer, hears a relay."""
+    places_m = np.arange(0, end_m + 1, route.step_m, dtype=float)
+    best = np.full(len(places_m), -200.0)
+    for band in bands:
+        rng = np.random.default_rng([route.seed, 5, band.group])
+        for relay_m in relays_m:
+            near = np.flatnonzero(np.abs(places_m - relay_m) <= cfg["coverage_window_m"])
+            margin = band.mean_margin_db(relay_m, places_m[near], 1) + band.sigma_db * rng.standard_normal(len(near))
+            best[near] = np.maximum(best[near], margin - cfg["body_loss_db"])
+    return float(np.mean(best >= 0))
+
+
 def link_margins(cfg, bands, route, nodes_m, kinds, trials, rng):
     """Margin of every pair of nodes, for each band and trial, with people in the way."""
     n = len(nodes_m)
@@ -148,7 +161,7 @@ def link_margins(cfg, bands, route, nodes_m, kinds, trials, rng):
     result = []
     for band in bands:
         ends = np.add.outer(kinds, kinds)
-        margin = np.stack([[band.mean_margin_db(nodes_m[i], nodes_m[j], ends[i, j]) for j in range(n)]
+        margin = np.stack([np.choose(ends[i], [band.mean_margin_db(nodes_m[i], nodes_m, e) for e in range(3)])
                            for i in range(n)])
         margin = np.broadcast_to(margin, (trials, n, n)).copy()
         fixed = np.zeros((n, n))
@@ -253,10 +266,13 @@ def slot_time_s(cfg, radios):
     return max(r["hop_time_s"] or airtime_s(cfg, r) + cfg["traffic"]["turnaround_s"] for r in radios)
 
 
-def simulate_alarms(cfg, bands, route, relays_m, team, trials, lost_relay):
-    """Alarms raised by people at the far end of the network. One result for each trial."""
+def simulate_alarms(cfg, bands, route, relays_m, next_m, team, trials, lost_relay):
+    """Alarms raised by people at the far end of the network. One result for each trial.
+
+    The first person is at a random point between the last relay and next_m, where the next one would go.
+    """
     rng = np.random.default_rng([route.seed, 4])
-    front = min(relays_m[-1] + route.scenario.get("beyond_m", 30), route.length_m)
+    front = relays_m[-1] + rng.random() * (next_m - relays_m[-1])
     people = np.array([front - g * team["group_gap_m"] - i * team["person_gap_m"]
                        for g in range(team["groups"]) for i in range(team["people"] // team["groups"])])
     people = np.maximum(people, 1.0)

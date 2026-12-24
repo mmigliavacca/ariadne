@@ -17,8 +17,8 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import numpy as np  # noqa: E402
 
-from mesh import (Band, Route, airtime_s, place_relays, simulate_alarms, single_losses_survived,  # noqa: E402
-                  slot_time_s)
+from mesh import (Band, Route, airtime_s, coverage, place_relays, simulate_alarms,  # noqa: E402
+                  single_losses_survived, slot_time_s)
 
 
 def load(path):
@@ -77,6 +77,7 @@ def placement(job):
             "reach_m": route.length_m if len(relays_m) == len(kept) else float(kept[-1]), "weak_links": weak,
             "relays_2km": int(np.sum(relays_m[1:] < 2000)),
             "losses_survived": single_losses_survived(bands, route, kept, 0),
+            "coverage": coverage(cfg, bands, route, kept, kept[-1]),
             "slopes_db_per_100m": [100 * b.slope_db_per_m for b in bands]}
 
 
@@ -87,7 +88,8 @@ def network(job):
     relays_m, _ = place_relays(cfg, bands, route)
     kept = relays_m[:cfg["max_relays"] + 1]
     team = cfg["teams"][scenario.get("team", "4 people")]
-    r = simulate_alarms(cfg, bands, route, kept, team, cfg["alarms_per_seed"], scenario.get("lost_relay", False))
+    next_m = relays_m[len(kept)] if len(relays_m) > len(kept) else float(route.length_m)
+    r = simulate_alarms(cfg, bands, route, kept, next_m, team, cfg["alarms_per_seed"], scenario.get("lost_relay", False))
     return {"scenario": name, "candidate": candidate, "seed": seed, "relays": len(kept) - 1,
             **{k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in r.items()}}
 
@@ -100,7 +102,7 @@ def summarise(cfg, placed, alarms):
     if placed:
         print("\nrelays for the whole route: median, 90 %, worst | tunnels done with", cfg["max_relays"],
               "relays | reach with them: median, 10 %, worst | relays in the first 2 km, median | weak links "
-              "| single losses survived, worst tunnel")
+              "| single losses survived, worst tunnel | places covered, mean and worst tunnel")
     for name in cfg["placement_scenarios"] if placed else []:
         print(name)
         for candidate in cfg["candidates"]:
@@ -110,9 +112,10 @@ def summarise(cfg, placed, alarms):
                   f"{100 * share(relays, cfg['max_relays']):4.0f} % | {np.median(reach_m):6.0f} "
                   f"{np.percentile(reach_m, 10):6.0f} {min(reach_m):6.0f} | "
                   f"{np.median([r['relays_2km'] for r in rows]):3.0f} | {sum(r['weak_links'] for r in rows):3d} | "
-                  f"{100 * min(r['losses_survived'] for r in rows):4.0f} %")
+                  f"{100 * min(r['losses_survived'] for r in rows):4.0f} % | "
+                  f"{100 * np.mean([r['coverage'] for r in rows]):6.2f} {100 * min(r['coverage'] for r in rows):6.2f} %")
     if alarms:
-        print("\nalarms with a path / all | delivered to base in 30 s, worst tunnel | latency s: median, 99 %, max "
+        print("\nalarms with a path / all | delivered out of all | with a path: delivered to base in 30 s, worst tunnel | latency s: median, 99 %, max "
               "| delivered to the whole team | status received")
     for name in cfg["network_scenarios"] if alarms else []:
         print(name)
@@ -120,8 +123,13 @@ def summarise(cfg, placed, alarms):
             rows = [r for r in alarms if r["scenario"] == name and r["candidate"] == candidate]
             latency = np.concatenate([r["latency_s"] for r in rows])
             limit = cfg["alarm_limit_s"]
+            total, with_path = sum(r["alarms"] for r in rows), sum(r["with_path"] for r in rows)
+            text = f"  {candidate:22} {with_path}/{total} | {100 * np.sum(latency <= limit) / total:6.2f} % | "
+            if not with_path:
+                print(text)
+                continue
             finite = np.where(np.isinf(latency), 999, latency)
-            print(f"  {candidate:22} {sum(r['with_path'] for r in rows)}/{sum(r['alarms'] for r in rows)} | "
+            print(text +
                   f"{100 * share(latency, limit):7.2f} % "
                   f"{100 * min(share(r['latency_s'], limit) for r in rows if r['latency_s']):6.1f} % | "
                   f"{np.median(finite):5.2f} {np.percentile(finite, 99):6.2f} {finite.max():6.2f} | "
@@ -172,7 +180,7 @@ def main():
             if step in steps:
                 jobs = [(cfg, s, c, seed) for s in cfg[f"{step}_scenarios"] for c in cfg["candidates"]
                         for seed in range(seeds)]
-                results[step] = pool.map(work, jobs, chunksize=4)
+                results[step] = pool.map(work, jobs, chunksize=2)
     if "links" in steps:
         results["links"] = links(cfg)
         print("\nlongest link with the placing margin, m:", ", ".join(next(iter(results["links"].values()))))

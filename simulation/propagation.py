@@ -81,7 +81,7 @@ class Tunnel:
     def loss_db(self, distance_m, tx_xy_m, rx_xy_m):
         """Local mean of the loss between isotropic antennas: the powers of the modes are added."""
         decay = np.exp(-np.outer(np.atleast_1d(distance_m), self.loss_np_per_m))
-        return -10 * np.log10(decay @ self.coupling(tx_xy_m, rx_xy_m))
+        return -10 * np.log10(np.maximum(decay @ self.coupling(tx_xy_m, rx_xy_m), 1e-30))
 
 
 def ray_loss_db(frequency_hz, width_m, height_m, distance_m, tx_xy_m, rx_xy_m,
