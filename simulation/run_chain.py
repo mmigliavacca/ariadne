@@ -1,6 +1,6 @@
 """Compare the scheduled relay chain with flooding, and measure the reports of relays not online.
 
-Usage: python3 simulation/run_chain.py simulation/relay_chain.json OUTPUT_DIR [--steps alarms,presence]
+Usage: python3 simulation/run_chain.py simulation/relay_chain.json OUTPUT_DIR [--steps alarms,presence,clocks]
 With --read, print the summary of the results already in OUTPUT_DIR.
 """
 
@@ -46,6 +46,20 @@ def presence(job):
     place = tunnel(cfg, scenario, candidate, seed)
     return [{"scenario": name, "candidate": candidate, "seed": seed, "relays": len(place[2]) - 1,
              **plain(simulate_presence(cfg, *place, scenario["lost"], cfg["presence_rounds"]))}]
+
+
+def clocks(job):
+    cfg, name, candidate, seed = job
+    scenario = cfg["clock_scenarios"][name]
+    bands, route, relays_m, next_m, team, trials = tunnel(cfg, scenario, candidate, seed)
+    rows = []
+    for clock_name, clock in cfg["clocks"].items():
+        timed = {**cfg, "traffic": {**cfg["traffic"], "turnaround_s": clock["pause_s"]}}
+        result = simulate_chain_alarms(timed, bands, route, relays_m, next_m, team, trials, scenario["lost"],
+                                       {**cfg["clock_common"], **clock})
+        rows.append({"scenario": name, "candidate": candidate, "clock": clock_name, "seed": seed,
+                     "relays": len(relays_m) - 1, **plain(result)})
+    return rows
 
 
 def plain(result):
@@ -97,6 +111,19 @@ def summarise_presence(cfg, rows):
             print(f"  {name:15} {sum(count) / missions:8.3f} {100 * np.mean(np.array(count) > 0):4.0f} %{found}")
 
 
+def summarise_clocks(cfg, rows):
+    print("\nalarms with a path | in 30 s | latency s: median, 99 %, max | longest round s "
+          "| overlaps / messages | smallest gap ms | largest offset between sender and receiver ms")
+    for (scenario, candidate, clock), some in groups(rows, "scenario", "candidate", "clock").items():
+        latency = joined(some, "latency_s")
+        print(f"{scenario:46} {candidate:16} {clock:30} {len(latency):5d} | "
+              f"{100 * np.mean(latency <= cfg['alarm_limit_s']):6.2f} % | {percentiles(latency)} | "
+              f"{max(r['round_s'] for r in some):5.2f} | "
+              f"{sum(r['clashes'] for r in some)} / {sum(r['sent'] for r in some)} | "
+              f"{1000 * min(r['smallest_gap_s'] for r in some):6.3f} | "
+              f"{1000 * max(r['largest_offset_s'] for r in some):6.3f}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("config")
@@ -111,7 +138,8 @@ def main():
     with Pool() as pool:
         for step, work, scenarios, candidates, summarise in (
                 ("alarms", alarms, "network_scenarios", cfg["candidates"], summarise_alarms),
-                ("presence", presence, "presence_scenarios", cfg["presence_candidates"], summarise_presence)):
+                ("presence", presence, "presence_scenarios", cfg["presence_candidates"], summarise_presence),
+                ("clocks", clocks, "clock_scenarios", cfg["presence_candidates"], summarise_clocks)):
             path = args.output / f"{step}.json"
             if args.read:
                 if path.exists():

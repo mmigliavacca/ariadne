@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+from clock import Clocks
 from mesh import RELAY, WORN, connected, packet_success, rice_db, team_in_tunnel
 from turns import NEWS_ROUNDS, RelayMap, turns
 
@@ -55,7 +56,7 @@ def attach_people(best_db, relays, needed_db, parents=None):
 class Chain:
     """State of the network in every trial, advanced one round at a time."""
 
-    def __init__(self, cfg, bands, margins, kinds, alive, rng, parents=None):
+    def __init__(self, cfg, bands, margins, kinds, alive, rng, parents=None, clocks=None):
         self.cfg, self.margins, self.alive, self.rng = cfg, margins, alive, rng
         self.trials, self.n = alive.shape
         self.rows = np.arange(self.trials)
@@ -72,11 +73,12 @@ class Chain:
         out_s, back_s = (turn_time_s(cfg, radios, cfg["chain"][k]) for k in ("out_bytes", "back_bytes"))
         length_s = np.where(first & (self.order < self.relays), out_s, back_s)
         self.ends_s = np.cumsum(length_s, axis=1)
+        self.starts_s = self.ends_s - length_s
         self.round_s = float(self.ends_s[:, -1].max() + back_s)  # and the free turn
         self.moving = kinds == WORN
         self.news = np.zeros((self.trials, self.n), int)  # latest round of the base known to each node
         self.round = 0
-        self.alarms = None
+        self.clocks = clocks  # None: every node keeps perfect time
 
     def run_round(self, alarms, raised_s, confirmed):
         """alarms[trial, node, alarm]: who knows what. raised_s[trial, node, alarm]: time in this round.
@@ -96,6 +98,8 @@ class Chain:
         presence[:, np.arange(n), np.arange(n) // 64] = bit
         confirmed_s = np.where(confirmed, -1.0, np.inf)
         self.news[:, 0] = self.round
+        begin_s = (self.round - 1) * self.round_s
+        clash = np.zeros(trials, bool)
         for turn in range(self.order.shape[1]):
             sender, end_s = self.order[:, turn], self.ends_s[:, turn]
             awake = self.round - self.news[rows, sender] < NEWS_ROUNDS
@@ -109,6 +113,9 @@ class Chain:
                 fail *= 1 - packet_success(np.where(to_person, quick, faded[rows, sender]).astype(np.float64))
             heard = (self.rng.random((trials, n)) > fail) & sending[:, None] & self.alive
             heard[rows, sender] = False
+            if self.clocks:
+                start_s = begin_s + self.starts_s[:, turn]
+                heard, clash = self.keep_time(turn, start_s, sending, heard, clash)
             self.news = np.where(heard, np.maximum(self.news, self.news[rows, sender][:, None]), self.news)
             for state, times in ((alarms, learnt_s), (confirmed, confirmed_s)):
                 new = heard[:, :, None] & state[rows, sender][:, None, :] & ~state
@@ -116,6 +123,30 @@ class Chain:
                 times[new] = np.broadcast_to(end_s[:, None, None], new.shape)[new]
             presence |= np.where(heard[:, :, None], presence[rows, sender][:, None, :], np.uint64(0))
         return learnt_s, confirmed_s, presence[:, 0][:, np.arange(n) // 64] & bit > 0
+
+
+    def keep_time(self, turn, start_s, sending, heard, clash):
+        """Drop the messages that overlap, and set the clocks from the others.
+
+        clash: trials where this message overlaps the previous one. Both are lost for everyone, a
+        pessimistic rule. Returns what is still heard, and the trials where this message overlaps the next one.
+        """
+        rows, clocks = self.rows, self.clocks
+        sender = self.order[:, turn]
+        clash_next = np.zeros_like(clash)
+        if turn + 1 < self.order.shape[1]:
+            following = self.order[:, turn + 1]
+            follows = (self.round - self.news[rows, following] < NEWS_ROUNDS) & self.alive[rows, following] & sending
+            next_start_s = start_s + self.starts_s[:, turn + 1] - self.starts_s[:, turn]
+            gap_s = clocks.gap_s(sender, start_s, following, next_start_s, self.cfg["traffic"]["turnaround_s"])
+            clash_next = follows & (gap_s < clocks.settings["switch_s"])
+            clocks.smallest_gap_s = min(clocks.smallest_gap_s, gap_s[follows].min(initial=np.inf))
+        heard = heard & ~(clash | clash_next)[:, None]
+        clocks.sent += int(sending.sum())
+        clocks.clashes += int(clash_next.sum())
+        clocks.hear(sender, start_s, heard, self.news <= self.news[rows, sender][:, None],
+                    self.round - self.news < NEWS_ROUNDS)
+        return heard, clash_next
 
 
 def lose(alive, relays, count, rng):
@@ -128,23 +159,34 @@ def lose(alive, relays, count, rng):
     return first
 
 
-def simulate_chain_alarms(cfg, bands, route, relays_m, next_m, team, trials, lost):
-    """The scenario of mesh.simulate_alarms, with the same draws for links, losses and alarms."""
+def simulate_chain_alarms(cfg, bands, route, relays_m, next_m, team, trials, lost, clock=None):
+    """The scenario of mesh.simulate_alarms, with the same draws for links, losses and alarms.
+
+    clock: settings of the clocks, whose draws are separate from the others.
+    """
     rng = np.random.default_rng([route.seed, 4])
     _, kinds, margins = team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng)
     alive = np.ones((trials, len(kinds)), bool)
     lose(alive, len(relays_m), lost, rng)
-    return follow_alarms(cfg, bands, margins, kinds, alive, team, rng)
+    if clock is None:
+        return follow_alarms(cfg, bands, margins, kinds, alive, team, rng)
+    clocks = Clocks(clock, alive.shape, np.random.default_rng([route.seed, 9]))
+    result = follow_alarms(cfg, bands, margins, kinds, alive, team, rng, None, clocks, clock["rounds_before"])
+    return {**result, "sent": clocks.sent, "clashes": clocks.clashes,
+            "smallest_gap_s": float(clocks.smallest_gap_s), "largest_offset_s": float(clocks.largest_offset_s)}
 
 
-def follow_alarms(cfg, bands, margins, kinds, alive, team, rng, parents=None):
-    """Alarms from random people at a random time, followed until the time limit."""
+def follow_alarms(cfg, bands, margins, kinds, alive, team, rng, parents=None, clocks=None, rounds_before=0):
+    """Alarms from random people at a random time, followed until the time limit.
+
+    rounds_before: rounds without alarms that come first, so that clocks have time to drift.
+    """
     trials, n = alive.shape
     relays = int(np.sum(kinds == RELAY))
     order = np.argsort(rng.random((trials, n - relays)), axis=1)[:, :team["alarms"]] + relays
     rows = np.arange(trials)
     path = connected(margins, alive, np.zeros(trials, int), 0)
-    chain = Chain(cfg, bands, margins, kinds, alive, rng, parents)
+    chain = Chain(cfg, bands, margins, kinds, alive, rng, parents, clocks)
 
     count = order.shape[1]
     wait_s = rng.random(trials) * chain.round_s
@@ -154,6 +196,8 @@ def follow_alarms(cfg, bands, margins, kinds, alive, team, rng, parents=None):
     alarms, confirmed = np.zeros((2, trials, n, count), bool)
     at_node, back_at_node = np.full((2, trials, n, count), np.inf)
     limit_s = cfg["alarm_limit_s"]
+    for _ in range(rounds_before):
+        chain.run_round(alarms, np.full_like(raised_s, np.inf), confirmed)
     for number in range(int(limit_s / chain.round_s) + 2):
         start = number * chain.round_s - wait_s
         learnt, known, _ = chain.run_round(alarms, raised_s - number * chain.round_s, confirmed)

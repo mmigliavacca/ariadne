@@ -80,3 +80,30 @@ The network knows both facts: nodes report the signal of their neighbours, and e
 * **Lost relay.** Any relay at random, or the one closest to the junction.
 * **Questions.** How many relays does a junction add, against the same length of straight tunnel? Do alarms still meet PER-01 and PER-02, also when the relay at the junction is lost?
 * 30 tunnels, 100 trials each, rock with 10 cm of roughness and concrete, dual band and 2.4 GHz LoRa.
+
+## Addition: clock errors
+
+Written on 2026-12-24, before run `relay-chain-006` (`simulation/relay_chain_clocks.json`).
+
+**Question.** Do ordinary watch crystals keep the turns apart, and how long must the pause between two turns be?
+
+**Rule.** The entrance gives the time. A node sets its clock from each message it hears, if the news of that message is at least as recent as its own. So its time never comes from news older than the news it needs to send, which is of the last three rounds at most.
+
+**Bound without simulation.** Two nodes can drift apart by at most twice the crystal error for three rounds, plus the timestamp errors added at each hop, out and back. With 40 ppm and rounds of 3.7 s the drift is 0.9 ms at most. Setting the clock again on the way back adds timestamp errors, but keeps neighbours close to each other, which is what the turns need.
+
+| Parameter | Value | Origin |
+|---|---|---|
+| Crystal error | 40 ppm, each clock fast or slow by the whole amount | [CTS TF32](https://www.ctscorp.com/Files/DataSheets/Passives/FCP/Crystals/crystals-TF32-datasheet.pdf): ±20 ppm at 25 °C, -0.034 ppm/°C², ±3 ppm in the first year. At 5 °C that is 37 ppm slow at most, with the typical values |
+| Timestamp error at each hop | 15 µs, standard deviation | About 15 µs is cited for one-way LoRa methods with interrupts in [PMC11991044](https://pmc.ncbi.nlm.nih.gov/articles/PMC11991044/). The original papers were not read, and whether it is a standard deviation is not known |
+| Propagation delay | 1 µs per hop, not compensated | 300 m |
+| Time to switch from receiving to sending | 0.3 ms | Assumed, to be measured on boards. The radio alone needs about 0.1 ms from standby (SX1280 datasheet, rev 2.2) |
+| Pause between turns | 1 ms, as in all runs so far, and 2 ms | |
+| Stress case | 100 ppm and 50 µs | More than twice the expected errors |
+
+* A gap shorter than the switching time counts as an overlap, and **both messages are lost for every node**. This is pessimistic: a real node would notice that it is still receiving.
+* Four rounds without alarms come first, so that the clocks drift. Then the alarms of run 002, with the same tunnels and draws in every clock case.
+* Rock with 10 cm of roughness, one relay lost: 4 people, 10 people with 3 alarms, and links 10 dB worse. Dual band and 2.4 GHz LoRa, 30 tunnels, 100 trials each.
+
+**What settles it.** The shortest pause with which PER-01 and PER-02 are still met and overlaps are under 1 in 100 000 messages, in the expected case. The stress case shows how much room is left. The largest offset between a sender and its receivers tells how early a node must start listening.
+
+**Not covered.** Two parts of a cut network that join again, each with its own time.
