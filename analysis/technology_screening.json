@@ -258,7 +258,7 @@
    "Dual band, LoRa 869.5 MHz + 2.4 GHz": {
     "rules": 2,
     "maturity": 2,
-    "position": 2
+    "position": 1
    },
    "LoRa 869.5 MHz SF7/250": {
     "rules": 2,
@@ -283,7 +283,7 @@
    "LoRa 2.4 GHz SF7/812": {
     "rules": 3,
     "maturity": 2,
-    "position": 2
+    "position": 1
    },
    "802.15.4 2.4 GHz": {
     "rules": 3,
