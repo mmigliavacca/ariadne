@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 376" width="672" role="img" font-family="sans-serif">
+<title>Message back: 99 B</title>
+<rect width="480" height="376" fill="#ffffff"/>
+<text x="16" y="26" font-size="16" font-weight="600" text-anchor="start" fill="#191919">Message back: 99 B</text>
+<rect x="17" y="44" width="222" height="40" rx="3" fill="#257de0" fill-opacity="0.14" stroke="#999999"/>
+<text x="128" y="61" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">Header</text>
+<text x="128" y="76" font-size="11" text-anchor="middle" fill="#666666">8 B</text>
+<rect x="241" y="44" width="222" height="40" rx="3" fill="#f1f1f1" fill-opacity="1.0" stroke="#999999"/>
+<text x="352" y="61" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">Presence</text>
+<text x="352" y="76" font-size="11" text-anchor="middle" fill="#666666">11 B</text>
+<rect x="17" y="90" width="82" height="40" rx="3" fill="#f1f1f1" fill-opacity="1.0" stroke="#999999"/>
+<rect x="101" y="90" width="54" height="40" rx="3" fill="#f1f1f1" fill-opacity="1.0" stroke="#999999"/>
+<text x="128" y="107" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">3</text>
+<text x="128" y="122" font-size="11" text-anchor="middle" fill="#666666">2 B</text>
+<rect x="157" y="90" width="54" height="40" rx="3" fill="#f1f1f1" fill-opacity="1.0" stroke="#999999"/>
+<text x="184" y="107" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">4</text>
+<text x="184" y="122" font-size="11" text-anchor="middle" fill="#666666">2 B</text>
+<rect x="213" y="90" width="250" height="40" rx="3" fill="#c2500f" fill-opacity="0.14" stroke="#999999"/>
+<rect x="17" y="136" width="446" height="40" rx="3" fill="#c2500f" fill-opacity="0.14" stroke="#999999"/>
+<text x="240" y="153" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">Status of one person</text>
+<text x="240" y="168" font-size="11" text-anchor="middle" fill="#666666">32 B</text>
+<rect x="17" y="182" width="194" height="40" rx="3" fill="#c2500f" fill-opacity="0.14" stroke="#999999"/>
+<rect x="213" y="182" width="250" height="40" rx="3" fill="#c2500f" fill-opacity="0.14" stroke="#999999"/>
+<rect x="17" y="228" width="446" height="40" rx="3" fill="#c2500f" fill-opacity="0.14" stroke="#999999"/>
+<text x="240" y="245" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">Status of another person</text>
+<text x="240" y="260" font-size="11" text-anchor="middle" fill="#666666">32 B</text>
+<rect x="17" y="274" width="194" height="40" rx="3" fill="#c2500f" fill-opacity="0.14" stroke="#999999"/>
+<rect x="213" y="274" width="110" height="40" rx="3" fill="#f1f1f1" fill-opacity="1.0" stroke="#999999"/>
+<text x="268" y="291" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">Report</text>
+<text x="268" y="306" font-size="11" text-anchor="middle" fill="#666666">4 B</text>
+<rect x="325" y="274" width="138" height="40" rx="3" fill="#257de0" fill-opacity="0.14" stroke="#999999"/>
+<text x="394" y="291" font-size="12" font-weight="600" text-anchor="middle" fill="#191919">Check code</text>
+<text x="394" y="306" font-size="11" text-anchor="middle" fill="#666666">8 B</text>
+<rect x="17" y="320" width="82" height="40" rx="3" fill="#257de0" fill-opacity="0.14" stroke="#999999"/>
+</svg>
