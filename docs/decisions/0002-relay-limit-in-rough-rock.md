@@ -27,5 +27,6 @@ It was the only option on the card that keeps both the 10 km and the alarms afte
 
 ## What could change this
 
+* **Rougher rock.** After this decision, [rock-model-001](../experiments/rock-model-001.md) found that 75 relays cover 10 km in 90 % of the simulated tunnels only up to a roughness of about 8 cm RMS. At 10 cm, 90 % of the tunnels need 93 relays, or 75 relays reach 8 km. What to do in rougher rock is a question for the user.
 * The counts in rock are estimates. A measurement in a real tunnel can raise or lower them.
 * They need the antenna 0.3 m from the wall. At 0.1 m, 90 % of the tunnels need 105 to 107 relays.
