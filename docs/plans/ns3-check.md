@@ -46,3 +46,5 @@ A trial with 4 tunnels showed that `chain.py` accepted an alarm raised while its
 In the recorded run no messages overlapped in ns-3. Run `relay-chain-009` (`simulation/relay_chain_ns3_control.json`) is a control, to show that ns-3 does see overlaps when the clocks are bad: 400 ppm, ten times the expected error. Alarms must be lost in it.
 
 The control showed more lost alarms in ns-3 than in `chain.py`. A node of ns-3 listens only from 1.5 ms before to 1.5 ms after the expected start, so with bad clocks it also misses messages that don't overlap. `chain.py` ignores this. Run `relay-chain-010` (`simulation/relay_chain_ns3_stress.json`) repeats in ns-3 the stress case of run 006, which `chain.py` had found acceptable, and adds the expected clocks with links 10 dB worse.
+
+In run 010 the stress case fails PER-01 in ns-3. A crystal of ±20 ppm can be 59 ppm slow at 0 °C, with the worst values of its datasheet, so the limit between 40 ppm and 100 ppm matters. Run `relay-chain-011` (`simulation/relay_chain_ns3_cold.json`) tries 60 ppm and 80 ppm, with the expected timestamp error of 15 µs.
