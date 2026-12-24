@@ -7,7 +7,7 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Slow curves. In a nickel mine they cut the 2.4 GHz reach from 380 m to 120 m.
 * Narrow points along the route. The loss per metre grows quickly below 1.5 m at 868 MHz.
 * Metal tunnels.
-* The energy spent listening early in the scheduled relay chain, see [relay-chain-003](experiments/relay-chain-003.md).
+* Measure on a board the power of a relay and of a worn device. The sensors, display and lights are assumed so far, see [battery-and-collecting-001](experiments/battery-and-collecting-001.md).
 * Check in ns-3 a relay added during the work, junctions and the dual band.
 * Ask again for the statuses that are missing. In the worst tunnels fewer than 99 % arrive in their round (PER-06), see [relay-chain-007](experiments/relay-chain-007.md#statuses).
 * With radio losses: more than one junction, a relay that enters the network, people who change relay, and the temporary head of a part cut off. So far only the logic is checked, in `simulation/test_node.py`.

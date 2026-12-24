@@ -198,7 +198,29 @@ The person walks on after the green light, in round 1. The rest goes on alone, i
 
 * **Two devices ask in the same free turn.** Neither is heard. Each tries again after 3 rounds, or 4 at random.
 * **People** move along the tunnel, so their relay changes. The entrance announces it when another relay is better by 6 dB for 3 rounds, and moves people who walk together with one change. It is not urgent: anyone who hears a person passes on their data.
-* **Collecting.** Only the last relay of a branch can be removed. The device warns if a relay is still needed, or if somebody is beyond it.
+
+### Collecting
+
+On the way back only the last relay of a branch can be taken away. Each relay decides alone whether to show **"collect me"**, and does so when all of this holds:
+
+* **No relay comes after it,** in its own map and in the changes already announced. An announced change can't be withdrawn, so there is no need to wait until it applies.
+* **Everybody after it hears the relay before it well.** People say in their status which two relays they hear best. If somebody is farther away and still depends on this relay, or has not been heard for 3 rounds, it does not signal.
+* It is not cut off from the entrance.
+
+| Step | When, with 75 relays |
+|---|---|
+| Somebody presses the button on relay 75. Its next message back carries the request | |
+| The request reaches the entrance, which checks that no relay online comes after 75, and announces the change in the next message out | 1 round |
+| Relay 74 hears the announcement: **it knows that it is the last** | 1 to 2 rounds after the button: typically 5 s to 7 s, 99 % within 12 s |
+| The change applies everywhere, and relay 75 turns itself off | 2 rounds later |
+| The team reaches relay 74, and relay 74 hears that they all receive relay 73 well: it shows "collect me" | Usually already true on arrival, or within about a round, 11 s at most |
+
+* **One change.** Removing a relay also moves its people to the relay before it. Without this rule a relay with the team next to it would always have somebody after it, and would never be the last.
+* **A lost relay** does not block the others. The entrance also accepts to remove a relay when all those after it are reported as not online. They leave the map with the same change.
+* **At a junction,** the relay where the branches start waits until all of them have been collected.
+* A node passes a request back for 3 rounds, and the relay repeats it until it hears the announcement.
+
+Times are simulated on whole networks collected one relay at a time, with one message in ten lost at random, see [battery-and-collecting-001](../experiments/battery-and-collecting-001.md).
 
 ## 8. Junctions
 
@@ -325,7 +347,12 @@ A node sets its clock from each message it hears, if the news of that message is
 | Changes repeated | The last 4 | Checked in logic only |
 | Signal for *offline* | 6 dB of margin | Simulated |
 | Better relay for a person | 6 dB for 3 rounds | Assumed |
+| A request passed back for | 3 rounds | Simulated |
 | Largest airtime at 869.5 MHz | 8 % | From RAD-03, to be confirmed |
+
+### Battery
+
+A relay may listen all the time: with one 18650 cell it lasts 32 h in the worst case (old cell, cold, both bands, a whole team attached to it), over the 24 h of HW-02. Listening only in the turns of the nodes one or two steps away, and in the free turn, uses about a third of the energy for an ordinary relay with both bands. It is worth having, but nothing depends on it.
 
 ## 14. To confirm
 
@@ -351,6 +378,8 @@ A node sets its clock from each message it hears, if the news of that message is
 | Alarms with radio losses | Simulated in rock, one relay lost | 99 % within 6.4 s with LoRa and 4.5 s with FSK, 10 people and 3 alarms. All those with a path within 13.1 s, see [relay-chain-007](../experiments/relay-chain-007.md) |
 | The same alarms in other simulators | ns-3 and OMNeT++ | Without fading, all 2400 alarms arrive in the same turn. With fading, the 99th percentiles are 6.4 s to 6.5 s in all three |
 | One junction at 90° | Simulated in rock and concrete, [relay-chain-002](../experiments/relay-chain-002.md) | All alarms with a path arrive |
+| Collecting 75 relays one by one | Logic, with up to 30 % of the messages lost | The next relay knows it is the last long before the team arrives, except with 30 % lost and more than 60 relays |
+| Battery life | Calculated from the turns and the datasheets | A relay lasts 32 h and a worn device 29 h in the worst case, see [battery-and-collecting-001](../experiments/battery-and-collecting-001.md) |
 | Real boards | Not done | |
 
 **PER-06 is not met in the worst tunnels,** see [section 5](#5-what-is-sent-and-how-often).
@@ -363,5 +392,5 @@ A node sets its clock from each message it hears, if the news of that message is
 * How a new key reaches the others after a device is stolen.
 * A second alarm of a different kind from the same person: the confirmation does not tell them apart.
 * A relay that works but is heard by nobody because its receiver is broken.
-* The battery used while listening all the time.
+* How well a person must hear the relay before, for "collect me". The margin of a relay placed is the starting point, but a body can weaken the signal.
 * The format of the position.
