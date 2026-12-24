@@ -8,6 +8,7 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Narrow points along the route. The loss per metre grows quickly below 1.5 m at 868 MHz.
 * Metal tunnels.
 * Flooding with clock errors.
+* **Bends of 45°.** In a measured tunnel of 1.5 m × 1.5 m they cost up to 20 dB, and the simulator doesn't have them. See [rock-model-001](experiments/rock-model-001.md#check-in-a-measured-cave).
 * The loss of a 90° corner at 2.4 GHz: measurements give 27 dB to 47 dB, calculations more. See [rock-model-001](experiments/rock-model-001.md#corners).
 * Wet rock, and rock with other electrical values.
 * A better rule for repeating alarms after a collision between two groups. With 75 relays, 10 people and 3 alarms, A with FSK misses PER-01 (14.4 s in the last run against 10 s).
@@ -26,6 +27,5 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 ## Ideas
 
 * **Measure how uneven the walls of a typical tunnel are,** with a string and a tape, or with a laser scanner. No radio is needed. The roughness decides how many relays are needed, see [rock-model-001](experiments/rock-model-001.md#useful-next-steps).
-* Compare the rock model with the narrow caves measured in [Electronics, 2021](https://www.mdpi.com/2079-9292/10/23/2914). The values are in a figure that the cloud environment can't open.
 * **Measure links in a real rock tunnel** about 1.5 m wide with low-cost boards at 869.5 MHz and 2.4 GHz, with the antenna at 0.1 m and 0.3 m from the wall. No tunnel is available at the moment.
 * Ask Sybet for the range and band of SpellCom.

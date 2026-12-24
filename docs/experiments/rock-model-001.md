@@ -1,4 +1,4 @@
-# rock-model-001 and mesh-simulation-004: rough rock in a narrow tunnel
+# rock-model-001, rock-model-002 and mesh-simulation-004: rough rock in a narrow tunnel
 
 **Result.** The number of relays depends mainly on one quantity that was not in the first model: how uneven the walls are. With relays 0.3 m from the wall and a spare path, 75 relays cover 10 km in 90 % of the simulated tunnels up to a roughness of about 8 cm RMS. At 10 cm they do so in 72 %, at 15 cm in 15 %. 2.4 GHz alone needs almost the same relays as the dual-band radio up to 10 cm.
 
@@ -6,7 +6,7 @@
 
 RMS roughness is the standard deviation of the position of the wall around its mean line. With 8 cm, most of the wall is within ±16 cm of the mean. **It can be measured with a tape or a laser scanner, without radios.**
 
-Everything here is simulated, except where a measurement is named. **No radio measurement was found for a rough rock tunnel of this size**, so the absolute numbers remain estimates.
+Everything here is simulated, except where a measurement is named. **No radio measurement was found for a rough rock tunnel of 1.5 m × 2.0 m**, so the absolute numbers remain estimates. The model does agree with the loss measured in a rough cave 0.6 m wide, see [below](#check-in-a-measured-cave).
 
 ## Answers to the questions of the plan
 
@@ -141,18 +141,39 @@ A full-wave simulation of kilometres of tunnel is not possible, so a fast model 
 * Smooth walls agree within 7 %, except floor and ceiling at 2.44 GHz: openEMS gives 2.1 dB every 100 m where theory gives 2.6 dB, and a finer grid doesn't change it. The simulated section is a few metres long, so the difference is only about 0.05 dB in the simulation. The cause was not established.
 * At 2.44 GHz a complete tunnel needs too much memory, so there the sum of the two pairs of walls is not checked. Roughness above 15 cm is not checked either.
 
+## Check in a measured cave
+
+Run `rock-model-002`. [Novak and others, 2021](https://doi.org/10.3390/electronics10232914) measured the loss in Skirwith Cave, 0.6 m wide and 2.1 m high on average, with vertical antennas over 41 m. They estimate the roughness at around 100 mm. Nothing in the model was fitted to this cave, and the correlation of 0.6 m is the one already used for the relay counts. Slope beyond 10 m, dB per **metre**:
+
+| | 1.3 GHz | 2.3 GHz | 5.8 GHz |
+|---|---|---|---|
+| **Measured** | **1.99 ± 0.07** | **1.47 ± 0.10** | **1.00 ± 0.09** |
+| **Rock model, 10 cm RMS, correlation 0.6 m** | **2.10** | **1.47** | **0.98** |
+| Rock model, 10 cm, correlation 0.3 m | 3.09 | 2.18 | 1.45 |
+| Rock model, 10 cm, correlation 1.2 m | 1.32 | 0.93 | 0.59 |
+| Rock model, 7 cm, correlation 0.6 m | 1.23 | 0.74 | 0.44 |
+| Smooth walls | 0.45 | 0.14 | 0.02 |
+| First rock model | 0.70 | 0.26 | 0.16 |
+
+* **The rock model agrees within 6 % in all three bands**, and roughness explains most of the loss. The first model gives about 3 to 6 times too little.
+* The match is better than the inputs deserve. The correlation of the cave walls is unknown, and between 0.3 m and 1.2 m it changes the result by up to about 55 %. The source doesn't say whether 100 mm is an RMS value. The cave also winds a little and changes section, which the model leaves out.
+* It is one cave, and the values were seen shortly before the plan of this check was written. It supports the model, but it doesn't prove it at 1.5 m.
+* The model was also compared with openEMS at this width, 0.6 m, at 1.3 GHz and 2.3 GHz with 5 cm and 10 cm: from 8 % lower to 4 % higher in 12 comparisons.
+
+**Gentle bends cost a lot too.** In the same paper, the KMC Roof Tunnel (1.5 m × 1.5 m, almost smooth) has a bend of 45° at 8 m and one at 21 m. The mean loss grows by 16 dB to 20 dB across the first, and by 0 dB to 11 dB across the second, including 4 m of distance. The simulator has only 90° corners, so a winding tunnel needs more relays than calculated here.
+
 ## How far to trust it
 
 * The roughness of the user's tunnels is unknown, and it changes the relay count by a factor of 3 between 5 cm and 15 cm. **This is now the largest uncertainty.**
 * Each simulated tunnel gets its own roughness, spread by 22 % around the nominal one as among the four mines, and an error of 1.5 dB at 869.5 MHz and 1.0 dB at the higher bands on the slope.
 * Real rock is not a Gaussian surface. In a blasted tunnel of about 30 m², laser scans show a peak at 3.5 m, the length of one blast, and less roughness at shorter lengths ([Water, 2020](https://www.mdpi.com/2073-4441/12/12/3492)). Between 0.3 m and 1.2 m of correlation, the loss changes by about 15 % at 10 cm.
 * The rock has permittivity 8.9 and conductivity 0.15 S/m, as measured in concrete. Other rocks and wet walls were not simulated.
-* Not included: slow curves, narrow points beyond the random ones, metal, clock errors.
+* Not included: slow curves and bends of less than 90°, narrow points beyond the random ones, metal, clock errors.
 
 ## Useful next steps
 
 1. **Measure the roughness of a typical tunnel.** Distance from a stretched string to the wall every 25 cm over 10 m, on both sides at two heights. The standard deviation is the number to compare with the chart. A phone with a laser scanner also works.
-2. **Compare with narrow caves already measured.** [Geometric Simplifications of Natural Caves, Electronics, 2021](https://www.mdpi.com/2079-9292/10/23/2914) reports measurements at 1.3 GHz, 2.3 GHz and 5.8 GHz in a tunnel of 1.5 m × 1.5 m and in a cave 0.6 m wide with about 10 cm of roughness. The values are only in a figure, on a site that the cloud environment can't open.
+2. **Add bends of 45° to the simulator,** starting from the measurements in the KMC Roof Tunnel.
 
 ## Runs
 
@@ -165,12 +186,14 @@ Everything ran on 2026-12-24 from committed code, on 4 CPU cores. The checks are
 | Fast model against openEMS | 07667e5 | `python3 simulation/validate_rough.py simulation/validate_rough.json OUT` | 0, and 1 where there are two | `full-wave.txt`, `full-wave.json` |
 | Corner with openEMS | 632cb38 | `python3 simulation/corner.py 915 1.8 1.5`, then with `2450` | None | `corner-full-wave.txt` |
 | Corner and straight tunnel with Sionna RT | 632cb38 | `python3 simulation/ray_tracing.py corner MHZ BOUNCES SAMPLES DISTANCE`, with the values printed in the output, then `ray_tracing.py straight` | Default of Sionna RT, 42 | `ray-tracing.txt` |
+| Comparison with the cave | 07b0906 | `python3 simulation/cave.py simulation/cave.json OUT` | 0 to 7 | `rock-model-002/cave.txt`, `cave.json` |
+| Fast model against openEMS at 0.6 m | 07b0906 | `python3 simulation/validate_rough.py simulation/validate_cave.json OUT` | 0 to 3 | `rock-model-002/full-wave.txt`, `full-wave.json` |
 | `mesh-simulation-004` | 45a40f0 | `python3 simulation/run.py simulation/mesh_rock_model.json OUT` | Tunnels 0 to 99 for placing, 0 to 29 for the network | `mesh-simulation-004/` |
 
 * Times: about 11 minutes for the mesh, 23 for the comparison with openEMS.
 * Tools: Python 3.13.18, numpy 2.5.5 (the simulator pins 2.5.3), openEMS and Sionna RT as in [simulation tools](../resources/simulation-tools.md), matplotlib 3.11.2 for the charts.
 * Charts: `python3 simulation/plot_rock.py placement.json docs/experiments/images`.
-* Tests: `python3 -m pytest simulation analysis`, 50 passed.
+* Tests: `python3 -m pytest simulation analysis`, 53 passed.
 * The corner outputs carry no run record. Their commit was noted when the runs started.
 
 Raw output, in the shared files under `data/`:
@@ -188,3 +211,9 @@ Raw output, in the shared files under `data/`:
 | `mesh-simulation-004/network.json` | 3827982 | `abc18ecec89fbb878cf837087c6c713e25e60c2d1cf5269302cd53804f71a5ea` |
 | `mesh-simulation-004/output.txt` | 25870 | `fbe560510ff5b90e48073258a1c2ec588fc1972a920c9e9efef6be29b6a8640e` |
 | `mesh-simulation-004/placement.json` | 3573707 | `065078f5117c8446ab77bf6905599873ba204a6d4b68210deab850b85e1dc856` |
+| `rock-model-002/cave.json` | 1183 | `3f51558bc127930ace9eafb221b401a3c5ff6f2a00eabffc78168916b861efd5` |
+| `rock-model-002/cave.txt` | 1201 | `517e8d91b4374285d2c5a7ec073e34a533546777fa634fab1186968239ec8cda` |
+| `rock-model-002/full-wave.json` | 3440 | `71c97cb5ec9d88d01f14af00006ffc9ba108356e850936d9bcd823801e2f0d3d` |
+| `rock-model-002/full-wave.txt` | 1800 | `600622b87499999c3640e95008468887d83fcefedff040f3be174ad52e2394ee` |
+
+The values measured in the caves are in `simulation/cave.json`, read from the vector drawing of figure 2 of the paper (CC BY 4.0) and rounded to 0.1 dB.

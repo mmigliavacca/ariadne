@@ -30,7 +30,7 @@ Consulted on 2026-12-24 for [mesh-simulation-001](../experiments/mesh-simulation
 
 | Source | License | Content |
 |---|---|---|
-| [Geometric Simplifications of Natural Caves](https://www.mdpi.com/2079-9292/10/23/2914), Electronics 10(23), 2914, 2021 | Not checked: page not opened | Loss at 1.3 GHz, 2.3 GHz and 5.8 GHz in a tunnel 1.5 m × 1.5 m and in a cave 0.6 m × 2.1 m. **The closest measurements to our size.** Only the text was read, the values are in a figure |
+| [Geometric Simplifications of Natural Caves](https://www.mdpi.com/2079-9292/10/23/2914), Electronics 10(23), 2914, 2021 | CC BY 4.0 | Loss at 1.3 GHz, 2.3 GHz and 5.8 GHz in a tunnel 1.5 m × 1.5 m and in a cave 0.6 m × 2.1 m. **The closest measurements to our size.** The complete paper was read. The values of figure 2 are in `simulation/cave.json`, used to check the rock model |
 | [Water 12(12), 3492](https://www.mdpi.com/2073-4441/12/12/3492), 2020 | Not checked: page not opened | Laser scans of a blasted tunnel: roughness peaks at a length of 3.5 m |
 | NIST Technical Note 1546 | Not checked | Radio in the Hazel-Atlas mine, tunnels 1.9 m to 2.6 m. Not used: the loss for each distance was not found in the text read |
 
