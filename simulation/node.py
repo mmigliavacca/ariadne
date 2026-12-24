@@ -37,7 +37,7 @@ class Node:
         self.applies = {}  # first round in force of the changes announced
         self.alarms, self.received = set(), set()
         self.asked = None  # the change this node asks for, until it is announced
-        self.request = None  # the request to pass back in this round
+        self.request, self.request_round = None, 0  # the request to pass back, and when it arrived
         self.reach = {}  # for each person heard directly: round, and the relays they hear well
         self.hears_well = set()  # of a person: the relays heard well enough to use them
         self.schedule = turns(self.map)
@@ -51,7 +51,8 @@ class Node:
             self.start_round()
 
     def start_round(self):
-        self.request = self.asked
+        if self.asked or self.round - self.request_round >= NEWS_ROUNDS:
+            self.request = self.asked
         if self.head == BASE:
             for version, first in self.applies.items():
                 if version == self.in_force + 1 and first <= self.round:
@@ -105,7 +106,8 @@ class Node:
     def hear(self, message):
         self.alarms |= message["alarms"]
         self.received |= message["received"]
-        self.request = self.request or message["request"]
+        if message["request"] and not self.request:
+            self.request, self.request_round = message["request"], self.round
         if message["sender"] in PEOPLE:
             self.reach[message["sender"]] = self.round, message["hears_well"]
         if not self.follows(message):
@@ -116,7 +118,9 @@ class Node:
             version, change, first = message["change"]
             self.known[version], self.applies[version], self.passing = change, first, message["change"]
             if change == self.asked:
-                self.asked = self.request = None
+                self.asked = None
+            if change == self.request:
+                self.request = None
         self.catch_up()
         self.round, self.turn = message["round"], message["turn"]
 
