@@ -62,3 +62,12 @@ At least 3000 alarms for each network scenario.
 ## Not covered
 
 Metal tunnels, slow curves, interference from other radios, clock drift, battery discharge over time, position accuracy.
+
+## Changes after the first trial runs
+
+Made on 2026-12-24, before the recorded run:
+
+* Added relays held 0.3 m from the wall, because the distance from the wall changed the number of relays more than the radio did.
+* Added the placing rule "hears one relay, 15 dB".
+* Added network scenarios in which every link becomes 10 dB worse after the relays are placed, because a relay placed with 10 dB of margin lost almost no alarm and the scenarios could not tell the candidates apart.
+* Alarms of people who hear each other travel in one message. Without this, three alarms at the same time collide.

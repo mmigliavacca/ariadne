@@ -1,0 +1,31 @@
+{
+  "run_id": "mesh-simulation-001",
+  "concrete": {
+    "section_m": [1.8, 2.35],
+    "measured_db_per_100m": {"455": [56.48, 77.83], "915": [14.16, 25.06], "2450": [2.03, 3.67]}
+  },
+  "rock_fit_mhz": ["915", "2450"],
+  "rock": {
+    "hard-rock mine": {"section_m": [3.0, 2.55], "measured_db_per_100m": {"915": [28.45, 26.8], "2450": [6.44, 5.21]}},
+    "experimental coal mine": {"section_m": [3.1, 2.05], "measured_db_per_100m": {"915": [22.61, 12.1], "2450": [7.42, 7.81]}},
+    "eastern coal mine": {"section_m": [6.1, 1.85], "measured_db_per_100m": {"915": [19.9, 8.15], "2450": [12.25, 8.48]}},
+    "western coal mine": {"section_m": [6.1, 2.4], "measured_db_per_100m": {"915": [11.62, 6.86], "2450": [6.91, 5.04]}}
+  },
+  "size_factors": [0.6, 0.65, 0.7, 0.75, 0.8, 0.825, 0.85, 0.875, 0.9, 0.925, 0.95, 0.975, 1.0],
+  "tilts_deg": [0.0, 0.2, 0.4, 0.5, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9, 1.0, 1.2],
+  "ray_check": {
+    "section_m": [1.5, 2.0], "frequencies_mhz": [869.5, 1890, 2440], "distances_m": [20, 40, 80, 150],
+    "positions_m": {"centre": [0.75, 1.0], "wall": [0.1, 1.5], "floor": [0.75, 0.1]}
+  },
+  "body": {"width_m": 0.5, "section_m": [1.5, 2.0], "frequencies_mhz": [869.5, 1890, 2440],
+           "link_m": 100, "groups_m": {"1 person": [50], "2 people": [45, 53], "4 people": [38, 46, 54, 62]},
+           "draws": 60, "seed": 1, "indoor_frequency_mhz": 2440, "indoor_distances_m": [1, 2, 4]},
+  "nickel_mine": {
+    "section_m": [[4.0, 4.0], [5.0, 5.0], [6.0, 5.5]], "frequency_mhz": 2440, "power_dbm": 3, "threshold_dbm": -80,
+    "device_loss_db": 3, "measured_m": {"centre": 380, "wall": 180, "floor": 120}
+  },
+  "cave": {
+    "sections_m": [[0.8, 1.7], [1.0, 1.8], [1.5, 2.0]], "frequency_mhz": 869.5, "power_dbm": 14, "sensitivity_dbm": -131,
+    "device_loss_db": 3, "margin_db": 10, "corner_every_m": [20, 1000000], "corner_loss_db": 30
+  }
+}
