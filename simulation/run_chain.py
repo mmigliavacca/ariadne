@@ -1,6 +1,7 @@
 """Compare the scheduled relay chain with flooding, and measure the reports of relays not online.
 
 Usage: python3 simulation/run_chain.py simulation/relay_chain.json OUTPUT_DIR [--steps alarms,presence]
+With --read, print the summary of the results already in OUTPUT_DIR.
 """
 
 import argparse
@@ -91,9 +92,11 @@ def summarise_presence(cfg, rows):
         for k in range(1, cfg["chain"]["longest_streak"] + 1):
             count = [r["false_reports"][k] for r in some]
             # The loss happens up to one round before the first silent round
-            found_s = np.concatenate([(np.array(r["found_after_rounds"])[:, k] + 1) * r["round_s"] for r in some])
-            print(f"  {k}: {sum(count) / missions:8.3f} {100 * np.mean(np.array(count) > 0):4.0f} % | "
-                  f"{100 * np.mean(found_s <= 30):6.2f} % {percentiles(found_s)}")
+            found_s = [(np.array(r["found_after_rounds"])[:, k] + 1) * r["round_s"]
+                       for r in some if r["found_after_rounds"]]
+            found = f" | {100 * np.mean(np.concatenate(found_s) <= 30):6.2f} % {percentiles(np.concatenate(found_s))}" \
+                if found_s else ""
+            print(f"  {k}: {sum(count) / missions:8.3f} {100 * np.mean(np.array(count) > 0):4.0f} %{found}")
 
 
 def main():
@@ -101,6 +104,7 @@ def main():
     parser.add_argument("config")
     parser.add_argument("output", type=Path)
     parser.add_argument("--steps", default="alarms,presence")
+    parser.add_argument("--read", action="store_true")
     args = parser.parse_args()
     cfg = load(args.config)
     args.output.mkdir(parents=True, exist_ok=True)
@@ -110,11 +114,15 @@ def main():
         for step, work, scenarios, candidates, summarise in (
                 ("alarms", alarms, "network_scenarios", cfg["candidates"], summarise_alarms),
                 ("presence", presence, "presence_scenarios", cfg["presence_candidates"], summarise_presence)):
-            if step in args.steps.split(","):
+            path = args.output / f"{step}.json"
+            if args.read:
+                if path.exists():
+                    summarise(cfg, json.loads(path.read_text())["results"])
+            elif step in args.steps.split(","):
                 jobs = [(cfg, s, c, seed) for s in cfg[scenarios] for c in candidates
                         for seed in range(cfg["network_seeds"])]
                 rows = sum(pool.imap(work, jobs, chunksize=1), [])
-                with open(args.output / f"{step}.json", "w") as file:
+                with open(path, "w") as file:
                     json.dump({**head, "results": rows}, file)
                 summarise(cfg, rows)
 

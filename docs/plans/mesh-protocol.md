@@ -43,24 +43,22 @@ The first relay of each branch must hear the junction relay and the one before i
 
 Every relay sends in every round, even without data. Whoever hears it sets its presence bit.
 
-* **Missing for 3 rounds:** the relay is declared not online, to the entrance and to the team. The 3 is an assumption, to be set by the simulation.
+* **Missing for 3 rounds:** the relay is declared not online, to the entrance and to the team. Simulated: a real loss is always found, within 14 s with 75 relays. False reports are 0.5 to 1.4 per 8 h, more than the 0.1 wanted, and come from the last relays when the team stands before them.
 * **Offline or unknown:** if a node near the silent relay is online, that relay is *offline*. Relays beyond an interruption are *unknown*, because nobody online is close enough to hear them.
 * **Early warning:** each relay also reports its battery and the quality of its links, one relay per round.
 
 One lost relay leaves the others connected. Two consecutive lost relays cut the network. The part without the entrance elects the relay nearest to it as temporary head after 3 silent rounds, and alarms keep reaching the team there.
 
-## Estimated times
+## Times
 
-Calculated, without lost messages. LoRa uses SF7, 812 kHz at 2.4 GHz and 250 kHz at 869.5 MHz. Messages are 48 B out and 59 B back: a 16 B header, 11 B of presence bits and 32 B of status or alarms. Each turn adds 1 ms. The first and second attempts are the worst case for an alarm raised just after its turn.
+Simulated in [relay-chain-001](../experiments/relay-chain-001.md) with one relay lost. Messages are 48 B out and 93 B back: a 16 B header, 11 B of presence bits, 2 B of confirmations and 64 B for two statuses or the alarms.
 
-| Radio | Relays, people | Round | Alarm at the entrance, first / second attempt | Relay not online after 3 rounds |
-|---|---|---|---|---|
-| LoRa 2.4 GHz | 50, 4 | 1.9 s | 2.9 s / 4.8 s | 5.7 s |
-| LoRa 2.4 GHz | 75, 10 | 3.0 s | 4.5 s / 7.5 s | 8.9 s |
-| FSK 869.5 MHz, 50 kbit/s | 75, 10 | 2.0 s | 3.0 s / 5.0 s | 5.9 s |
-| LoRa 869.5 MHz | 75, 10 | 9.2 s | 14.2 s / 23.4 s | 27.7 s |
+| Radio | 75 relays, 10 people: round | Alarm at the entrance, 99th percentile / maximum |
+|---|---|---|
+| LoRa 2.4 GHz | 3.7 s | 6.0 s / 9.8 s |
+| FSK 869.5 MHz, 50 kbit/s | 2.5 s | 4.1 s / 6.3 s |
 
-With 75 relays and 10 people on LoRa at 2.4 GHz, 10 rounds fit in 30 s. That is exactly one status per person (PER-05), with no room for a repeat. Two statuses per message leave room, and bring the round to 3.6 s and the second attempt to 9.3 s. LoRa at 869.5 MHz misses PER-01.
+LoRa at 869.5 MHz is too slow: calculated without losses, one round takes about 11 s with 75 relays and 10 people, and an alarm up to 18 s.
 
 ## Checked so far
 
@@ -69,12 +67,12 @@ With 75 relays and 10 people on LoRa at 2.4 GHz, 10 rounds fit in 30 s. That is 
 * With every single relay lost in turn, all the others are reached and heard, and exactly the lost one is reported offline.
 * With 30 % of receptions lost and 20 % of the nodes on an old map, two nodes never send in the same turn.
 
-These checks assume that every node hears those one and two steps away. They say nothing about radio margins.
+These checks assume that every node hears those one and two steps away. Radio losses are in [relay-chain-001](../experiments/relay-chain-001.md).
 
 ## Next
 
-1. Simulate the chain in `mesh.py` with fading, people, failures and clock errors, and compare it with flooding on the same tunnels, seeds and traffic.
-2. Set from it the number of silent rounds, the statuses per message and the repeats of a change, and check false offline reports.
+1. Tell a last relay hidden by the team from one that is offline.
+2. Simulate a junction with radio losses, and clock errors.
 3. Cross-check in OMNeT++ with FLoRa, then on a few real boards.
 
 ## Open
