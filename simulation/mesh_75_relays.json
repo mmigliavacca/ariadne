@@ -1,0 +1,21 @@
+{
+ "run_id": "mesh-simulation-003",
+ "extends": "simulation/mesh.json",
+ "max_relays": 75,
+ "network_scenarios": {
+  "0.3 m from the wall, relay lost": {
+   "relay_position": "off wall",
+   "lost_relay": true
+  },
+  "0.3 m from the wall, relay lost, links 10 dB worse later": {
+   "relay_position": "off wall",
+   "lost_relay": true,
+   "later_loss_db": 10
+  },
+  "0.3 m from the wall, 10 people, 3 alarms, relay lost": {
+   "relay_position": "off wall",
+   "team": "10 people",
+   "lost_relay": true
+  }
+ }
+}

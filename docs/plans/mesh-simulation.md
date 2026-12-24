@@ -76,3 +76,7 @@ Made on 2026-12-24, after the placing step of run 001 (run `mesh-simulation-002`
 
 * Coverage looked for relays only within 600 m, less than the longest links. The limit is now 2500 m. The coverage values of run 001 are wrong in wide or smooth tunnels and are not used.
 * Added two combinations in rock: relays 0.3 m from the wall with the rule "hears one relay", and with 2.4 GHz at 20 dBm.
+
+Made on 2026-12-24, after the user raised the limit to 75 relays in rough rock ([decision 0002](../decisions/0002-relay-limit-in-rough-rock.md)):
+
+* Run `mesh-simulation-003` repeats the network step with up to 75 relays, 0.3 m from the wall, because a longer chain takes more time. Same candidates, seeds and limits.

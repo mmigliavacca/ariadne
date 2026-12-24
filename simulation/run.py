@@ -24,6 +24,9 @@ from mesh import (Band, Route, airtime_s, coverage, place_relays, simulate_alarm
 def load(path):
     with open(path) as file:
         cfg = json.load(file)
+    if "extends" in cfg:
+        with open(cfg["extends"]) as file:
+            cfg = {**json.load(file), **cfg}
     with open(cfg["radios_file"]) as file:
         screening = json.load(file)
     cfg["traffic"] = screening["traffic"]
