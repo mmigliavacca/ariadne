@@ -42,3 +42,5 @@ A wrong model of the tunnel would give the same wrong result in both. Only measu
 ## Changes during the work
 
 A trial with 4 tunnels showed that `chain.py` accepted an alarm raised while its sender was already transmitting, and put it in that same message. In ns-3 it waits for the next round, as it must. `chain.py` is corrected before the recorded run. The alarms of runs 002, 005 and 006 were a little optimistic: run `relay-chain-008` repeats the alarms of run 002 with the correction (`simulation/relay_chain_fixed.json`).
+
+In the recorded run no messages overlapped in ns-3. Run `relay-chain-009` (`simulation/relay_chain_ns3_control.json`) is a control, to show that ns-3 does see overlaps when the clocks are bad: 400 ppm, ten times the expected error. Alarms must be lost in it.

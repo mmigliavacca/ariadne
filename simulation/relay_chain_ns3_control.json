@@ -1,0 +1,9 @@
+{
+ "run_id": "relay-chain-009",
+ "extends": "simulation/relay_chain_ns3.json",
+ "ns3_clock": {"rounds_before": 4, "switch_s": 0.0003, "hop_delay_s": 1e-6,
+  "error_ppm": 400, "timestamp_error_s": 15e-6, "pause_s": 0.002, "listen_early_s": 0.0015},
+ "ns3_scenarios": {
+  "control, clocks ten times worse, 10 people, 3 alarms": {"step": "alarms", "trials": 5, "lost": 1, "team": "10 people"}
+ }
+}
