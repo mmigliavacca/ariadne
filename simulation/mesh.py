@@ -300,20 +300,25 @@ def slot_time_s(cfg, radios):
     return max(r["hop_time_s"] or airtime_s(cfg, r) + cfg["traffic"]["turnaround_s"] for r in radios)
 
 
-def simulate_alarms(cfg, bands, route, relays_m, next_m, team, trials, lost_relay):
-    """Alarms raised by people at the far end of the network. One result for each trial.
+def team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng):
+    """People at the far end of the network. Returns the kind of each node and the margins of every link.
 
     The first person is at a random point between the last relay and next_m, where the next one would go.
     """
-    rng = np.random.default_rng([route.seed, 4])
     front = relays_m[-1] + rng.random() * (next_m - relays_m[-1])
     people = np.array([front - g * team["group_gap_m"] - i * team["person_gap_m"]
                        for g in range(team["groups"]) for i in range(team["people"] // team["groups"])])
     people = np.maximum(people, 1.0)
     nodes = np.concatenate([relays_m, people])
     kinds = np.array([RELAY] * len(relays_m) + [WORN] * len(people))
-    worn, n, base = kinds == WORN, len(nodes), 0
-    margins = link_margins(cfg, bands, route, nodes, kinds, trials, rng)
+    return kinds, link_margins(cfg, bands, route, nodes, kinds, trials, rng)
+
+
+def simulate_alarms(cfg, bands, route, relays_m, next_m, team, trials, lost_relay):
+    """Alarms raised by people at the far end of the network. One result for each trial."""
+    rng = np.random.default_rng([route.seed, 4])
+    kinds, margins = team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng)
+    worn, n, base = kinds == WORN, len(kinds), 0
     alive = np.ones((trials, n), bool)
     if lost_relay and len(relays_m) > 1:
         alive[np.arange(trials), rng.integers(1, len(relays_m), size=trials)] = False
@@ -322,7 +327,7 @@ def simulate_alarms(cfg, bands, route, relays_m, next_m, team, trials, lost_rela
     slot_s = slot_time_s(cfg, [b.radio for b in bands])
     flood_s = slots * slot_s
     # Alarming people who hear each other send one message with all their alarms
-    order = np.argsort(rng.random((trials, len(people))), axis=1)[:, :team["alarms"]] + len(relays_m)
+    order = np.argsort(rng.random((trials, worn.sum())), axis=1)[:, :team["alarms"]] + len(relays_m)
     sources = np.zeros((trials, n), np.int8)
     for a in range(order.shape[1]):
         start = order[:, a]

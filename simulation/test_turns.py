@@ -2,7 +2,7 @@ import random
 
 import pytest
 
-from turns import BASE, RelayMap, not_online, placement, run_round, turns
+from turns import BASE, RelayMap, may_send, not_online, placement, run_round, turns
 
 
 def chain(n):
@@ -99,3 +99,50 @@ def test_never_two_senders_with_missed_messages_and_old_maps(seed):
     for _ in range(5):
         senders, _, _ = run_round(new, copies, heard=lambda *_: rng.random() > 0.3)
         assert max(map(len, senders)) <= 1
+
+
+@pytest.mark.parametrize("loss", [0.3, 0.7])
+@pytest.mark.parametrize("seed", range(40))
+def test_never_two_senders_while_the_map_changes(seed, loss):
+    """Nodes that have news of the previous round may send, even before this round reaches them."""
+    rng = random.Random(seed)
+    current = random_map(rng, 30)
+    nodes = list(current.parent)
+    maps = dict.fromkeys(nodes, current)  # the map each node uses
+    news = dict.fromkeys(nodes, 0)
+    in_force = dict.fromkeys(nodes, current.version)  # what each node believes
+    announced = {}  # what each node knows of the next change: the whole change, or only that there is one
+    pending, applies_at, sent = None, 3, 0
+    for number in range(1, 61):
+        if number == applies_at and pending:
+            current, pending = pending, None
+            for node, whole in announced.items():
+                in_force[node] = current.version
+                if whole and maps[node].version == current.version - 2:
+                    maps[node] = current
+            maps[BASE], announced = current, {}
+        elif pending is None:
+            pending = current.copy()
+            moved = rng.choice([n for n in nodes if n != BASE and not pending.children[n]])
+            pending.remove(moved)
+            pending.add(moved, rng.choice([n for n in nodes if n != moved]))
+            announced, applies_at = {BASE: True}, number + 2
+        news[BASE], in_force[BASE] = number, current.version
+        schedule = {id(m): turns(m) for m in maps.values()}
+        near = {n: current.neighbours(n) for n in nodes}
+        for turn in range(2 * len(nodes) - 1):
+            senders = [n for n in nodes if schedule[id(maps[n])][turn] == n
+                       and may_send(number, news[n], maps[n].version, in_force[n])]
+            assert len(senders) <= 1
+            for sender in senders:
+                sent += 1
+                for node in near[sender]:
+                    if rng.random() > loss:
+                        news[node] = max(news[node], news[sender])
+                        in_force[node] = max(in_force[node], in_force[sender])
+                        if sender in announced:  # the details of a change can be lost on their own
+                            announced[node] = announced.get(node, False) or (announced[sender] and rng.random() > 0.2)
+        for node in nodes:  # a node with an old map gets the current one from a neighbour
+            if maps[node].version < in_force[node] == current.version and rng.random() > loss:
+                maps[node] = current
+    assert sent > 300

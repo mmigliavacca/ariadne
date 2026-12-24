@@ -1,0 +1,79 @@
+import numpy as np
+import pytest
+
+from chain import Chain, attach_people, packet_airtime_s, turn_time_s
+from mesh import RELAY, WORN
+from run import load, setup
+from turns import turns
+
+CFG = load("simulation/relay_chain.json")
+QUIET = {**CFG, "rice_k_fixed_db": 60, "rice_k_moving_db": 60}
+_, BANDS = setup(CFG, {}, "D LoRa 2.4 GHz", 0)
+
+
+def network(relays=6, margin_db=60, reach=2):
+    """A line of relays that hear each other up to reach steps away, and one person at the end."""
+    n = relays + 1
+    step = np.abs(np.subtract.outer(np.arange(n), np.arange(n)))
+    margins = np.where((step > 0) & (step <= reach), margin_db - step, -200).astype(np.float32)[None]
+    return margins, np.array([RELAY] * relays + [WORN])
+
+
+def one_alarm(margins, kinds, lost=(), rounds=1):
+    alive = np.ones((1, len(kinds)), bool)
+    alive[0, list(lost)] = False
+    chain = Chain(QUIET, BANDS, [margins], kinds, alive, np.random.default_rng(0))
+    alarms, confirmed = np.zeros((2, 1, len(kinds), 1), bool)
+    raised_s = np.full((1, len(kinds), 1), np.inf)
+    raised_s[0, -1, 0] = 0
+    for _ in range(rounds):
+        learnt, known, presence = chain.run_round(alarms, raised_s, confirmed)
+        confirmed[:, 0] = alarms[:, 0]
+        raised_s[raised_s == 0] = -1
+    return chain, learnt, known, presence
+
+
+def test_people_are_attached_after_the_relay_they_hear_best():
+    margins, _ = network()
+    assert turns(attach_people(margins[0], 6, 10)) == [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0]
+
+
+def test_an_alarm_takes_one_round_with_perfect_links():
+    margins, kinds = network(reach=1)
+    chain, learnt, _, presence = one_alarm(margins, kinds)
+    # The base hears it from relay 1, one turn before the end of the round
+    assert learnt[0, 0, 0] == pytest.approx(chain.ends_s[0, -2])
+    assert presence.all()
+
+
+def test_the_confirmation_reaches_the_sender_in_the_next_round():
+    margins, kinds = network()
+    _, _, known, _ = one_alarm(margins, kinds, rounds=2)
+    assert np.isfinite(known).all()
+
+
+@pytest.mark.parametrize("lost", range(1, 6))
+def test_one_lost_relay_is_skipped(lost):
+    margins, kinds = network()
+    _, learnt, _, presence = one_alarm(margins, kinds, [lost])
+    assert np.isfinite(learnt[0, 0, 0])
+    assert (~presence[0]).nonzero()[0].tolist() == [lost]
+
+
+def test_two_lost_relays_cut_the_network():
+    margins, kinds = network()
+    _, learnt, _, _ = one_alarm(margins, kinds, [2, 3], rounds=4)
+    assert np.isinf(learnt[0, 0, 0])
+
+
+def test_round_time_counts_every_turn():
+    margins, kinds = network()
+    chain = one_alarm(margins, kinds)[0]
+    radio = [b.radio for b in BANDS]
+    out_s, back_s = turn_time_s(CFG, radio, 48), turn_time_s(CFG, radio, 93)
+    assert chain.round_s == pytest.approx(6 * out_s + 7 * back_s + back_s)
+
+
+def test_airtime_of_the_reference_packet_is_the_one_of_the_screening():
+    fsk = CFG["radios"]["FSK 869.5 MHz 50 kbit/s"]
+    assert packet_airtime_s(CFG, fsk, 48) == pytest.approx(0.0096)

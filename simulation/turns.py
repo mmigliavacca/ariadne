@@ -113,6 +113,16 @@ def run_round(true_map, copies, lost=(), heard=lambda sender, receiver: True):
     return senders, reached, knows[BASE]
 
 
+def may_send(round_now, news, map_version, version_in_force):
+    """Whether a node transmits in its turn.
+
+    news is the latest round whose news from the base has reached the node, directly or through others:
+    each message carries the news of its sender. A change is announced in two consecutive rounds before it
+    applies, so a node that has not heard of it is silent by then. version_in_force is what the node knows.
+    """
+    return round_now - news < 2 and map_version == version_in_force
+
+
 def not_online(relay_map, at_base):
     """Split the silent nodes into (offline, unknown).
 
