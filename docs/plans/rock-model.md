@@ -48,3 +48,13 @@ Made on 2026-12-24, before the recorded runs:
 
 * The source of the corner losses was read again. The values used in the first simulation came from the columns at 5.8 GHz, not from those at 915 MHz and 2450 MHz. The new mesh run uses the right ones, for vertical antennas.
 * Added the loss of a 90° junction with openEMS (two dimensions, seen from above) as an independent check of the corrected values.
+
+## Addition: measured narrow caves
+
+Written on 2026-12-24, when the figure with the measurements became readable. Run `rock-model-002`.
+
+* **Question.** Does the rock model, with nothing fitted again, predict the loss in a passage narrower than 1.5 m?
+* **Data.** Two limestone caves at 1.3 GHz, 2.3 GHz and 5.8 GHz with vertical antennas ([Electronics, 2021](https://doi.org/10.3390/electronics10232914)): Skirwith, 0.6 m × 2.1 m, slightly winding, about 10 cm of roughness, and the KMC Roof Tunnel, 1.5 m × 1.5 m, about 1 cm, with bends of 45° at 8 m and 21 m and of 90° at 27 m.
+* **Method.** Slope of the loss beyond 10 m in Skirwith against the model with a correlation of 0.6 m, the value already used for the relay counts, and with 0.3 m and 1.2 m. The model is also checked with openEMS at 0.6 m of width. The straight parts of the KMC tunnel are too short for a slope, so it is used only to see what the bends cost.
+* **What settles it.** The model passes if it stays within the error found for the mines, a factor of 1.7.
+* A first look at the values and at the model came before this plan was written, so this is a check and not a blind prediction. The parameters of the relay counts had been fixed before.
