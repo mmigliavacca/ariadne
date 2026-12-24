@@ -13,6 +13,10 @@ One message at a time is in the network. It leaves the entrance, passes from rel
 
 A network of n nodes, entrance and people included, takes 2 n - 1 turns, whatever the number of branches. A node works out its turns from the messages it hears, so it only has to keep time for a few rounds.
 
+## Time
+
+The entrance gives the time. A node sets its clock from each message it hears, if the news of that message is at least as recent as its own. The pause between two turns is 2 ms, and a node starts listening at least 1.3 ms early. Simulated: ordinary ±20 ppm crystals are then enough, see [relay-chain-003](../experiments/relay-chain-003.md).
+
 ## Order of the relays
 
 Every node keeps the same small map: who comes after whom. Each relay has a fixed identity from the factory, and its place in the map comes only from the placement.
@@ -43,7 +47,7 @@ The first relay of each branch must hear the junction relay and the one before i
 
 Every relay sends in every round, even without data. Whoever hears it sets its presence bit.
 
-* **Missing for 3 rounds:** the relay is declared not online, to the entrance and to the team. Simulated: a real loss is always found, within 14 s with 75 relays. It is then called *offline* only if a nearby relay used to hear it well and nobody is near that stretch. Otherwise it is *to check*, shown without an alarm sound. False *offline* reports are 0.1 per 8 h at most, see [relay-chain-002](../experiments/relay-chain-002.md).
+* **Missing for 3 rounds:** the relay is declared not online, to the entrance and to the team. Simulated: a real loss is always found, within 14 s with 75 relays, or 16 s with a pause of 2 ms and 10 people. It is then called *offline* only if a nearby relay used to hear it well and nobody is near that stretch. Otherwise it is *to check*, shown without an alarm sound. False *offline* reports are 0.1 per 8 h at most, see [relay-chain-002](../experiments/relay-chain-002.md).
 * **Offline or unknown:** if a node near the silent relay is online, that relay is *offline*. Relays beyond an interruption are *unknown*, because nobody online is close enough to hear them.
 * **Early warning:** each relay also reports its battery and the quality of its links, one relay per round.
 
@@ -51,7 +55,7 @@ One lost relay leaves the others connected. Two consecutive lost relays cut the 
 
 ## Times
 
-Simulated in [relay-chain-001](../experiments/relay-chain-001.md) with one relay lost. Messages are 48 B out and 93 B back: a 16 B header, 11 B of presence bits, 2 B of confirmations and 64 B for two statuses or the alarms.
+Simulated in [relay-chain-001](../experiments/relay-chain-001.md) with one relay lost. These runs had a pause of 1 ms between turns. With 2 ms the round takes 3.9 s for LoRa with 10 people, and the 99th percentile is 6.2 s. Messages are 48 B out and 93 B back: a 16 B header, 11 B of presence bits, 2 B of confirmations and 64 B for two statuses or the alarms.
 
 | Radio | 75 relays, 10 people: round | Alarm at the entrance, 99th percentile / maximum |
 |---|---|---|
@@ -71,11 +75,12 @@ These checks assume that every node hears those one and two steps away. Radio lo
 
 ## Next
 
-1. Simulate clock errors.
-2. Cross-check in OMNeT++ with FLoRa, then on a few real boards.
+1. Cross-check in OMNeT++ with FLoRa.
+2. Measure timestamp errors and switching times on a few real boards.
 
 ## Open
 
 * How the two maps merge when an interrupted network is joined again, if relays were added in both parts.
 * Keys, and how a new relay proves that it belongs to the team (SEC-01, SEC-02).
+* How a part cut off, which kept its own time, takes the time of the entrance again.
 * Relays placed in two branches at the same time.

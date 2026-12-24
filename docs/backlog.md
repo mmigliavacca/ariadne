@@ -7,7 +7,8 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Slow curves. In a nickel mine they cut the 2.4 GHz reach from 380 m to 120 m.
 * Narrow points along the route. The loss per metre grows quickly below 1.5 m at 868 MHz.
 * Metal tunnels.
-* The scheduled relay chain with clock errors.
+* Two parts of a cut network that join again, each with its own time and map.
+* The energy spent listening early in the scheduled relay chain, see [relay-chain-003](experiments/relay-chain-003.md).
 * Cross-check the chain in OMNeT++ with FLoRa. Verify the licence of FLoRa first.
 * **Bends of 45°.** In a measured tunnel of 1.5 m × 1.5 m they cost up to 20 dB, and the simulator doesn't have them. See [rock-model-001](experiments/rock-model-001.md#check-in-a-measured-cave).
 * The loss of a 90° corner at 2.4 GHz: measurements give 27 dB to 47 dB, calculations more. See [rock-model-001](experiments/rock-model-001.md#corners).
