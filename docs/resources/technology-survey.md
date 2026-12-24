@@ -58,7 +58,7 @@ None of them can be used as it is: 50 hops in 10 s with an acknowledged alarm ne
 |---|---|
 | 169 MHz and 433 MHz radio | A narrow tunnel blocks long waves. At 455 MHz the concrete tunnel of similar size loses 56 dB to 78 dB every 100 m. No usable data was found at 169 MHz, but the trend is worse |
 | Wi-Fi mesh and military-style mesh radios | Power: 2.8 W idle for the lightest one found, against 0.35 W |
-| 5 GHz Wi-Fi, 5.8 GHz | Corners: 75 dB lost at one 90° corner, against 40 dB at 915 MHz. 25 mW limit in the short-range device rules |
+| 5 GHz Wi-Fi, 5.8 GHz | Corners: 75 dB lost at one 90° corner with horizontal transmitter, 40 dB with vertical antennas. 25 mW limit in the short-range device rules |
 | Radio through the rock (Nicola, Cavelink, QDX-M) [11] | Reaches 600 m to 1 km, not 10 km, with large antennas and very low data rate. Could serve as a separate emergency link in shallow tunnels |
 | Cable (telephone wire, leaky feeder) | Must be laid for 10 km and one break cuts off everyone beyond it. Flamingo uses wire segments to cross hard spots, which remains a useful option |
 | Optical fibre | As above, and it can't be collected easily. It is the lightest option though: 10 km of bare fibre weighs 0.95 kg with its spool [20], against 6 kg of relays. **In reserve** as an optional backbone |

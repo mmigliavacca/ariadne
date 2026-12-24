@@ -28,5 +28,5 @@ python3 -m venv /opt/vs && /opt/vs/bin/pip install sionna-rt==2.2.1
 
 * **openEMS: read its warnings.** A voxel file without the attribute `Version` is left out of the model with only a line of text, and the simulation goes on without the rock.
 * **openEMS: speed.** 550 to 700 million cells per second on 4 cores for a thin model, 250 to 300 for a complete tunnel. A complete tunnel section 14 m long at 869.5 MHz takes 4 to 10 minutes. At 2.44 GHz it needs more memory than the 15 GB available, so only facing walls were simulated there.
-* **Sionna RT: keep the antennas off the axis.** With both antennas exactly in the centre, rays that hit two walls in the same point are lost and the result is wrong by up to 6 dB.
+* **Sionna RT: keep the antennas off the axis.** With both antennas exactly in the centre, rays that hit two walls in the same point are lost and the result is wrong by up to 9 dB.
 * **Sionna RT: allow enough bounces.** At 869.5 MHz, 20 bounces are enough up to about 150 m in a tunnel 1.5 m × 2.0 m, but at 300 m they give 84 dB instead of 113 dB.
