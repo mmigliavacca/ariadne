@@ -12,3 +12,5 @@ These definitions apply to requirements, simulations and tests. Report every met
 | Energy per node | J | Energy taken from the battery over one mission, for each device. Report the worst device as well as the mean. |
 | Recovery time | s | Time from the loss of a node until every device that had a path has one again. If it never happens, report "not recovered". Relays collected on purpose are not losses. |
 | False contact-lost alarms | alarms per mission | Contact-lost alarms raised for a person whose device works and has a path. |
+| Relays needed | none | Relays placed to cover the whole route with a given placing rule. Report the median over the simulated tunnels and the value not exceeded in 90 % of them. |
+| Reach with 50 relays | m | Distance from the entrance to the last relay when 50 have been placed, or the whole route if fewer are enough. |

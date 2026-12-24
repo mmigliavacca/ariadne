@@ -1,0 +1,241 @@
+{
+ "run_id": "mesh-simulation-002",
+ "radios_file": "analysis/technology_screening.json",
+ "candidates": {
+  "A LoRa + 2.4 GHz": [
+   "LoRa 869.5 MHz SF7/250",
+   "LoRa 2.4 GHz SF7/812"
+  ],
+  "A FSK + 2.4 GHz": [
+   "FSK 869.5 MHz 50 kbit/s",
+   "LoRa 2.4 GHz SF7/812"
+  ],
+  "B LoRa 869.5 MHz": [
+   "LoRa 869.5 MHz SF7/250"
+  ],
+  "B FSK 869.5 MHz": [
+   "FSK 869.5 MHz 50 kbit/s"
+  ],
+  "C DECT NR+ 1.9 GHz": [
+   "DECT NR+ 1.9 GHz"
+  ],
+  "D LoRa 2.4 GHz": [
+   "LoRa 2.4 GHz SF7/812"
+  ],
+  "D 802.15.4 2.4 GHz": [
+   "802.15.4 2.4 GHz"
+  ]
+ },
+ "placement_seeds": 100,
+ "network_seeds": 30,
+ "alarms_per_seed": 100,
+ "max_relays": 50,
+ "max_relays_placed": 300,
+ "step_m": 5,
+ "length_m": 10000,
+ "max_link_m": 2500,
+ "coverage_window_m": 2500,
+ "give_up_m": 30,
+ "corner_loss_db": [
+  [
+   40,
+   56
+  ],
+  [
+   33,
+   33
+  ],
+  [
+   32,
+   38
+  ]
+ ],
+ "corner_reduction_10m": [
+  0.25,
+  0.3
+ ],
+ "walls": {
+  "rock": {
+   "size_factor": 0.875,
+   "tilt_deg": 0.7,
+   "spread_db": [
+    2.6,
+    1.2
+   ]
+  },
+  "concrete": {
+   "size_factor": 1.0,
+   "tilt_deg": 0.0,
+   "spread_db": [
+    0.3,
+    0.3
+   ]
+  }
+ },
+ "device_loss_db": 3,
+ "worn_loss_db": 3,
+ "fading_sigma_db": {
+  "915": 4.5,
+  "2450": 6.1
+ },
+ "body_loss_db": 7.5,
+ "body_sigma_db": 4,
+ "rice_k_fixed_db": 10,
+ "rice_k_moving_db": 0,
+ "transmissions": 3,
+ "capture_db": 3,
+ "beating_loss_db": 3,
+ "different_message_capture_db": 6,
+ "alarm_limit_s": 30,
+ "teams": {
+  "4 people": {
+   "people": 4,
+   "groups": 1,
+   "alarms": 1,
+   "person_gap_m": 8,
+   "group_gap_m": 0
+  },
+  "10 people": {
+   "people": 10,
+   "groups": 2,
+   "alarms": 3,
+   "person_gap_m": 8,
+   "group_gap_m": 500
+  }
+ },
+ "reference": {
+  "walls": "rock",
+  "section_m": [
+   1.5,
+   2.0
+  ],
+  "corners_per_km": 1,
+  "relay_position": "wall",
+  "rule": {
+   "margin_db": 10,
+   "hears": 2
+  }
+ },
+ "placement_scenarios": {
+  "reference": {},
+  "concrete": {
+   "walls": "concrete"
+  },
+  "rock 3.0 x 2.55 m": {
+   "section_m": [
+    3.0,
+    2.55
+   ]
+  },
+  "rock 6 x 5 m": {
+   "section_m": [
+    6.0,
+    5.0
+   ]
+  },
+  "no corners": {
+   "corners_per_km": 0
+  },
+  "5 corners per km": {
+   "corners_per_km": 5
+  },
+  "relays on the floor": {
+   "relay_position": "floor"
+  },
+  "relays 0.3 m from the wall": {
+   "relay_position": "off wall"
+  },
+  "relays in the centre": {
+   "relay_position": "centre"
+  },
+  "hears one relay": {
+   "rule": {
+    "margin_db": 10,
+    "hears": 1
+   }
+  },
+  "hears one, 15 dB": {
+   "rule": {
+    "margin_db": 15,
+    "hears": 1
+   }
+  },
+  "margin 6 dB": {
+   "rule": {
+    "margin_db": 6,
+    "hears": 2
+   }
+  },
+  "margin 15 dB": {
+   "rule": {
+    "margin_db": 15,
+    "hears": 2
+   }
+  },
+  "2.4 GHz at 20 dBm": {
+   "extra_power_db": {
+    "LoRa 2.4 GHz SF7/812": 10,
+    "802.15.4 2.4 GHz": 7
+   }
+  },
+  "0.3 m from the wall, hears one relay": {
+   "relay_position": "off wall",
+   "rule": {
+    "margin_db": 10,
+    "hears": 1
+   }
+  },
+  "0.3 m from the wall, 2.4 GHz at 20 dBm": {
+   "relay_position": "off wall",
+   "extra_power_db": {
+    "LoRa 2.4 GHz SF7/812": 10,
+    "802.15.4 2.4 GHz": 7
+   }
+  },
+  "concrete, 0.3 m from the wall": {
+   "walls": "concrete",
+   "relay_position": "off wall"
+  }
+ },
+ "network_scenarios": {
+  "reference": {},
+  "reference, relay lost": {
+   "lost_relay": true
+  },
+  "concrete, relay lost": {
+   "walls": "concrete",
+   "lost_relay": true
+  },
+  "5 corners per km, relay lost": {
+   "corners_per_km": 5,
+   "lost_relay": true
+  },
+  "hears one relay": {
+   "rule": {
+    "margin_db": 10,
+    "hears": 1
+   }
+  },
+  "hears one relay, relay lost": {
+   "rule": {
+    "margin_db": 10,
+    "hears": 1
+   },
+   "lost_relay": true
+  },
+  "links 10 dB worse later": {
+   "later_loss_db": 10
+  },
+  "hears one, links 10 dB worse later": {
+   "rule": {
+    "margin_db": 10,
+    "hears": 1
+   },
+   "later_loss_db": 10
+  },
+  "10 people, 3 alarms, relay lost": {
+   "team": "10 people",
+   "lost_relay": true
+  }
+ }
+}
