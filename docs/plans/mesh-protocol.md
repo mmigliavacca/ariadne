@@ -13,9 +13,40 @@ One message at a time is in the network. It leaves the entrance, passes from rel
 
 A network of n nodes, entrance and people included, takes 2 n - 1 turns, whatever the number of branches. A node works out its turns from the messages it hears, so it only has to keep time for a few rounds.
 
+## Messages
+
+| Part | Out, 48 B | Back, 99 B |
+|---|---|---|
+| Header: round 3, map version 1, turn 2, sender 1, age of the news 1, check code 8 | 16 B | 16 B |
+| Presence in this round, one bit for each node | 11 B | 11 B |
+| Relays not online, as known at the entrance | 11 B | |
+| Confirmations, one bit for each person | 2 B | 2 B |
+| Alarms, one bit for each person | 2 B | 2 B |
+| Evacuation order | 1 B | |
+| Change of the map | 4 B | |
+| Two statuses of 32 B, those of people with an alarm first | | 64 B |
+| Report of one relay: identity, battery, quality of its two links | | 4 B |
+| Free | 1 B | |
+
+A message never holds the state of everybody. Data are shared among rounds:
+
+| Data | Refreshed | With 75 relays and 10 people: FSK / LoRa 2.4 GHz |
+|---|---|---|
+| Alarms, presence of every relay and person | Every round | 2.6 s / 4.0 s |
+| Status of each person, two for each round | Every 5 rounds with 10 people, every 2 with 4 | 13 s / 20 s |
+| Battery and links of each relay, one for each round | Every 75 rounds with 75 relays | 3.3 min / 5 min |
+
+With 10 people and LoRa, the status arrives every 20 s against the 30 s of PER-05. One lost status is not made up for in time, so PER-06 must be checked.
+
+The simulations up to run 013 had 93 B messages back. They missed the alarm bits and the relay report.
+
 ## Time
 
 The entrance gives the time. A node sets its clock from each message it hears, if the news of that message is at least as recent as its own. The pause between two turns is 2 ms, and a node starts listening at least 1.3 ms early. Simulated: ordinary ±20 ppm crystals are then enough, see [relay-chain-003](../experiments/relay-chain-003.md). In ns-3, listening from 1.5 ms before to 1.5 ms after the expected start, clocks up to 80 ppm work and 100 ppm with 50 µs of timestamp error does not, see [relay-chain-004](../experiments/relay-chain-004.md).
+
+## Airtime
+
+**Proposed, not confirmed by the user.** At 869.5 MHz a node may transmit for 10 % of the time (RAD-02), and we plan with 8 % (RAD-03). A node with c branches sends 1 + c messages in each round, so short networks with rounds in a row would break the limit. The next round waits until no node goes over 8 %. Every node works out the same wait from the map. See the [plan](airtime-limit.md).
 
 ## Order of the relays
 
@@ -55,7 +86,7 @@ One lost relay leaves the others connected. Two consecutive lost relays cut the 
 
 ## Times
 
-Simulated in [relay-chain-001](../experiments/relay-chain-001.md) with one relay lost. These runs had a pause of 1 ms between turns. With 2 ms the round takes 3.9 s for LoRa with 10 people, and the 99th percentile is 6.2 s. Messages are 48 B out and 93 B back: a 16 B header, 11 B of presence bits, 2 B of confirmations and 64 B for two statuses or the alarms.
+Simulated in [relay-chain-001](../experiments/relay-chain-001.md) with one relay lost. These runs had a pause of 1 ms between turns. With 2 ms the round takes 3.9 s for LoRa with 10 people, and the 99th percentile is 6.2 s. Messages were 48 B out and 93 B back.
 
 | Radio | 75 relays, 10 people: round | Alarm at the entrance, 99th percentile / maximum |
 |---|---|---|

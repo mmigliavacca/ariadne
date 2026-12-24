@@ -32,6 +32,26 @@ def turn_time_s(cfg, radios, size_bytes):
                for r in radios)
 
 
+def airtime_per_round_s(cfg, radio, order, relays):
+    """Airtime of every node in a round, from the turns of one map. A node with c branches sends 1 + c times."""
+    messages = np.bincount(order)
+    out_s, back_s = (packet_airtime_s(cfg, radio, cfg["chain"][k]) for k in ("out_bytes", "back_bytes"))
+    return messages * back_s - (np.arange(len(messages)) < relays) * (back_s - out_s)
+
+
+def round_period_s(cfg, radios, order, relays, turns_s):
+    """Time from the start of a round to the next one. After the turns, the network may have to wait.
+
+    shortest_round_s in cfg["chain"] is a fixed minimum. airtime_share is the share of the time that no
+    node may exceed on a radio with a duty cycle limit: every node works out the wait from the map.
+    """
+    limits = [turns_s, cfg["chain"].get("shortest_round_s", 0)]
+    if "airtime_share" in cfg["chain"]:
+        limits += [airtime_per_round_s(cfg, r, order, relays).max() / cfg["chain"]["airtime_share"]
+                   for r in radios if r["duty_limit"]]
+    return max(limits)
+
+
 def attach_people(best_db, relays, needed_db, parents=None):
     """Map of one trial: each person after the relay or person they hear best.
 
@@ -75,7 +95,11 @@ class Chain:
         length_s = np.where(first & (self.order < self.relays), out_s, back_s)
         self.ends_s = np.cumsum(length_s, axis=1)
         self.starts_s = self.ends_s - length_s
-        self.round_s = float(self.ends_s[:, -1].max() + back_s)  # and the free turn
+        turns_s = float(self.ends_s[:, -1].max() + back_s)  # with the free turn, the same in all trials
+        self.round_s = np.array([round_period_s(cfg, radios, order, self.relays, turns_s) for order in self.order])
+        self.largest_duty = max((airtime_per_round_s(cfg, r, order, self.relays).max() / period
+                                 for r in radios if r["duty_limit"] for order, period in zip(self.order, self.round_s)),
+                                default=0.0)
         self.moving = kinds == WORN
         self.news = np.zeros((self.trials, self.n), int)  # latest round of the base known to each node
         self.round = 0
@@ -210,9 +234,9 @@ def follow_alarms(cfg, bands, margins, kinds, alive, team, rng, parents=None, cl
     limit_s = cfg["alarm_limit_s"]
     for _ in range(rounds_before):
         chain.run_round(alarms, np.full_like(raised_s, np.inf), confirmed)
-    for number in range(int(limit_s / chain.round_s) + 2):
+    for number in range(int(limit_s / chain.round_s.min()) + 2):
         start = number * chain.round_s - wait_s
-        learnt, known, _ = chain.run_round(alarms, raised_s - number * chain.round_s, confirmed)
+        learnt, known, _ = chain.run_round(alarms, raised_s - number * chain.round_s[:, None, None], confirmed)
         for times, stored in ((learnt, at_node), (known, back_at_node)):
             new = np.isfinite(times) & (times >= 0) & np.isinf(stored)
             stored[new] = (times + start[:, None, None])[new]
@@ -228,7 +252,7 @@ def follow_alarms(cfg, bands, margins, kinds, alive, team, rng, parents=None, cl
     receipt = back_at_node[rows, order[:, 0], 0]
     return {"latency_s": latency[has_path], "alarms": int(has_path.size), "with_path": int(has_path.sum()),
             "team_latency_s": team_latency[has_path[:, 0]], "receipt_s": receipt[has_path[:, 0]],
-            "round_s": chain.round_s, "turns": chain.order.shape[1]}
+            "round_s": float(chain.round_s.max()), "turns": chain.order.shape[1], "largest_duty": chain.largest_duty}
 
 
 def clear_stretches(nodes_m, kinds):
@@ -289,5 +313,5 @@ def simulate_presence(cfg, bands, route, relays_m, next_m, team, trials, lost, r
                 found[name][state[rows, first] & np.isinf(found[name])] = number
         statuses += int(bits[:, relays:].sum()), bits[:, relays:].size
     return {"rules": {name: [false_reports[name], found[name].tolist() if lost else []] for name in names},
-            "observed_s": trials * rounds * chain.round_s, "round_s": chain.round_s,
+            "observed_s": float(rounds * chain.round_s.sum()), "round_s": float(chain.round_s.max()),
             "status_received": statuses.tolist()}

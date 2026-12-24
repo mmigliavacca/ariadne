@@ -128,7 +128,7 @@ def compare(job):
         else:
             rng, nodes_m, kinds, margins, alive, _ = network(4)
             chain, people, has_path, wait_s = draw_alarms(cfg, bands, margins, kinds, alive, team, rng)
-            rounds = int(cfg["alarm_limit_s"] / chain.round_s) + 2
+            rounds = int(cfg["alarm_limit_s"] / chain.round_s[0]) + 2
             with open(path, "wb") as file:
                 for t in range(trials):
                     write_case(file, chain.maps[t], int(np.sum(kinds == RELAY)), people[t], clock["rounds_before"],

@@ -1,6 +1,6 @@
 """Compare the scheduled relay chain with flooding, and measure the reports of relays not online.
 
-Usage: python3 simulation/run_chain.py simulation/relay_chain.json OUTPUT_DIR [--steps alarms,presence,clocks]
+Usage: python3 simulation/run_chain.py simulation/relay_chain.json OUTPUT_DIR [--steps alarms,presence,clocks,airtime]
 With --read, print the summary of the results already in OUTPUT_DIR.
 """
 
@@ -14,10 +14,12 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import numpy as np  # noqa: E402
 
-from chain import simulate_chain_alarms, simulate_presence  # noqa: E402
+from chain import (airtime_per_round_s, round_period_s, simulate_chain_alarms, simulate_presence,  # noqa: E402
+                   turn_time_s)
 from mesh import place_relays, simulate_alarms  # noqa: E402
 from record import run_record  # noqa: E402
 from run import load, setup  # noqa: E402
+from turns import RelayMap, turns  # noqa: E402
 
 MISSION_S = 8 * 3600
 
@@ -60,6 +62,63 @@ def clocks(job):
         rows.append({"scenario": name, "candidate": candidate, "clock": clock_name, "seed": seed,
                      "relays": len(relays_m) - 1, **plain(result)})
     return rows
+
+
+def with_rule(cfg, rule):
+    return {**cfg, "chain": {**cfg["chain"], **cfg["period_rules"][rule]}}
+
+
+def airtime(job):
+    cfg, name, candidate, seed = job
+    scenario = cfg["airtime_scenarios"][name]
+    rows = []
+    for relays in cfg["airtime_relays"]:
+        bands, route, relays_m, next_m, team, trials = tunnel({**cfg, "max_relays": relays}, scenario, candidate, seed)
+        if len(relays_m) - 1 < relays:
+            continue  # the tunnel needs fewer
+        for rule in cfg["period_rules"]:
+            result = simulate_chain_alarms(with_rule(cfg, rule), bands, route, relays_m, next_m, team, trials,
+                                           scenario["lost"] if relays else 0)
+            rows.append({"scenario": name, "candidate": candidate, "relays": relays, "rule": rule, "seed": seed,
+                         **plain(result)})
+    return rows
+
+
+def crowded_map(relays, people, branches, crowded):
+    """Relays in a line, with everybody and any other branches of one relay after the same node."""
+    relay_map = RelayMap()
+    for relay in range(1, relays + 1):
+        relay_map.add(relay, relay - 1)
+    for branch in range(branches):
+        relay_map.add(relays + 1 + branch, crowded)
+    for person in range(people):
+        relay_map.add(relays + branches + 1 + person, crowded)
+    return turns(relay_map), relays + branches + 1
+
+
+def summarise_airtime(cfg, rows):
+    print("\ncalculated, everybody after the same node: share of the time in transmission, and round")
+    for candidate in cfg["presence_candidates"]:
+        radios = [cfg["radios"][name] for name in cfg["candidates"][candidate]]
+        for radio in (r for r in radios if r["duty_limit"]):
+            for relays, people, branches, crowded in cfg["crowded_networks"]:
+                order, fixed = crowded_map(relays, people, branches, crowded)
+                out_s, back_s = (turn_time_s(cfg, radios, cfg["chain"][k]) for k in ("out_bytes", "back_bytes"))
+                turns_s = fixed * out_s + (len(order) - fixed + 1) * back_s  # with the free turn
+                busy_s = airtime_per_round_s(cfg, radio, np.array(order), fixed).max()
+                text = f"{candidate:16} {relays:2d} relays, {branches} side branches, {people:2d} people after node {crowded}: "
+                for rule in cfg["period_rules"]:
+                    period_s = round_period_s(with_rule(cfg, rule), radios, np.array(order), fixed, turns_s)
+                    text += f"{rule} {100 * busy_s / period_s:5.1f} % {period_s:5.2f} s | "
+                print(text)
+    print("\nsimulated: alarms with a path | in 30 s | latency s: median, 99 %, max | receipt s | longest round s "
+          "| largest share of the time in transmission")
+    for (scenario, candidate, relays, rule), some in groups(rows, "scenario", "candidate", "relays", "rule").items():
+        latency = joined(some, "latency_s")
+        print(f"{scenario:36} {candidate:16} {relays:2d} relays {rule:12} {len(latency):5d} | "
+              f"{100 * np.mean(latency <= cfg['alarm_limit_s']):6.2f} % | {percentiles(latency)} | "
+              f"{percentiles(joined(some, 'receipt_s'))} | {max(r['round_s'] for r in some):5.2f} | "
+              f"{100 * max(r['largest_duty'] for r in some):5.1f} %")
 
 
 def plain(result):
@@ -139,7 +198,8 @@ def main():
         for step, work, scenarios, candidates, summarise in (
                 ("alarms", alarms, "network_scenarios", cfg["candidates"], summarise_alarms),
                 ("presence", presence, "presence_scenarios", cfg["presence_candidates"], summarise_presence),
-                ("clocks", clocks, "clock_scenarios", cfg["presence_candidates"], summarise_clocks)):
+                ("clocks", clocks, "clock_scenarios", cfg["presence_candidates"], summarise_clocks),
+                ("airtime", airtime, "airtime_scenarios", cfg["presence_candidates"], summarise_airtime)):
             path = args.output / f"{step}.json"
             if args.read:
                 if path.exists():
