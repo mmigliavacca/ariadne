@@ -15,6 +15,11 @@ KINDS = ("out", "back", "map", "request")
 HEADER_BYTES, CHECK_BYTES, STATUS_BYTES, REPORT_BYTES = 8, 8, 32, 4
 SIZE_BYTES = {"out": 48, "back": 99, "map": 99, "request": 52}
 STATUSES = 2  # in each back message
+# Bytes of each field of a status. See docs/requirements.md, whose five spare bytes hold the signals here
+STATUS_FIELDS = {"person": 1, "relay heard best": 1, "time": 4, "position": 4, "movement": 1, "heart rate": 1,
+                 "oxygen saturation": 1, "battery": 1, "temperature": 2, "four gas readings": 8, "sequence number": 2,
+                 "alarm types": 1, "signal of the relay heard best": 1, "second relay": 1,
+                 "signal of the second relay": 1, "free": 2}
 CHANGES = ("none", "end", "between", "replace", "remove", "move", "send map")
 REQUEST_BIT = 0x80  # in the first byte of the report: a request from a device, not a report of a relay
 

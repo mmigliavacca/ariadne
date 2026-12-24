@@ -88,6 +88,19 @@ def test_round_time_counts_every_turn():
     assert chain.round_s == pytest.approx(6 * out_s + 7 * back_s + back_s)
 
 
+def test_each_trial_has_the_round_of_its_own_map():
+    """Two people after the last relay, or one after the other: one more message goes out in the second case."""
+    margins = np.full((2, 6, 6), -200, np.float32)
+    for trial, links in enumerate(([(3, 4), (3, 5)], [(3, 4), (4, 5)])):
+        for a, b in [(0, 1), (1, 2), (2, 3), *links]:
+            margins[trial, a, b] = margins[trial, b, a] = 60
+    kinds = np.array([RELAY] * 4 + [WORN] * 2)
+    chain = Chain(QUIET, BANDS, [margins], kinds, np.ones((2, 6), bool), np.random.default_rng(0))
+    radio = [b.radio for b in BANDS]
+    shorter_s = turn_time_s(CFG, radio, 93) - turn_time_s(CFG, radio, 48)
+    assert chain.round_s[0] - chain.round_s[1] == pytest.approx(shorter_s)
+
+
 def test_airtime_of_the_reference_packet_is_the_one_of_the_screening():
     fsk = CFG["radios"]["FSK 869.5 MHz 50 kbit/s"]
     assert packet_airtime_s(CFG, fsk, 48) == pytest.approx(0.0096)

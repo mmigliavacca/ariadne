@@ -2,8 +2,9 @@ import random
 
 import pytest
 
-from messages import (BASE, CHANGES, KINDS, NUMBERS, PEOPLE, RELAYS, SIZE_BYTES, Change, Header, bits, kinds, numbers,
-                      owner_of_free_turn, pack_back, pack_map, pack_out, pack_request, unpack_map)
+from messages import (BASE, CHANGES, KINDS, NUMBERS, PEOPLE, RELAYS, SIZE_BYTES, STATUS_BYTES, STATUS_FIELDS,
+                      Change, Header, bits, kinds, numbers, owner_of_free_turn, pack_back, pack_map, pack_out,
+                      pack_request, unpack_map)
 from test_turns import chain, random_map, shared
 from turns import RelayMap, run_round, turns
 
@@ -14,10 +15,12 @@ def test_sizes_are_those_of_the_simulations():
     everybody = set(range(NUMBERS))
     people = {n - PEOPLE[0] for n in PEOPLE}
     change = Change("between", node=75, after=74, before=73)
-    assert len(pack_out(Header("out", 2**24 - 1, 255, 174, 87, 2), everybody, everybody, people, people, change, 255, 75)) == 48
+    header = Header("out", 2**24 - 1, 255, 174, 87, 2)
+    assert len(pack_out(header, everybody, everybody, people, people, change, 255, 75)) == 48
     assert len(pack_back(Header("back", 0, 0, 1, 1), everybody, people, people, [STATUS, STATUS], change.pack())) == 99
     assert len(pack_request(Header("request", 0, 0, 175, 87), change, STATUS)) == 52
     assert SIZE_BYTES == {"out": 48, "back": 99, "map": 99, "request": 52}
+    assert sum(STATUS_FIELDS.values()) == STATUS_BYTES
 
 
 def test_the_largest_network_fits():
@@ -33,7 +36,9 @@ def test_header_comes_back(kind):
 
 @pytest.mark.parametrize("kind", CHANGES)
 def test_change_comes_back(kind):
-    change = Change(kind, after=40, people=0b101, rounds_left=2) if kind == "move" else Change(kind, 41, 40, 42, rounds_left=1)
+    change = Change(kind, 41, 40, 42, rounds_left=1)
+    if kind == "move":
+        change = Change(kind, after=40, people=0b101, rounds_left=2)
     assert Change.unpack(change.pack()) == change and len(change.pack()) == 4
 
 

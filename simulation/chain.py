@@ -97,8 +97,8 @@ class Chain:
         length_s = np.where(out, out_s, back_s)
         self.ends_s = np.cumsum(length_s, axis=1)
         self.starts_s = self.ends_s - length_s
-        turns_s = float(self.ends_s[:, -1].max() + back_s)  # with the free turn, the same in all trials
-        self.round_s = np.array([round_period_s(cfg, radios, order, turns_s) for order in self.order])
+        turns_s = self.ends_s[:, -1] + back_s  # with the free turn
+        self.round_s = np.array([round_period_s(cfg, radios, order, t) for order, t in zip(self.order, turns_s)])
         self.largest_duty = max((airtime_per_round_s(cfg, r, order).max() / period
                                  for r in radios if r["duty_limit"] for order, period in zip(self.order, self.round_s)),
                                 default=0.0)

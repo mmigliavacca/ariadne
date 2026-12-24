@@ -48,7 +48,8 @@ class Drawing:
             if kind == "rect":
                 fill, stroke = (COLOURS.get(a[k], "none") for k in ("fill", "stroke"))
                 parts.append(f'<rect x="{a["x"]:g}" y="{a["y"]:g}" width="{a["w"]:g}" height="{a["h"]:g}" '
-                             f'rx="{a["radius"]}" fill="{fill}" fill-opacity="{a["opacity"]}" stroke="{stroke}"{dash}/>')
+                             f'rx="{a["radius"]}" fill="{fill}" fill-opacity="{a["opacity"]}" '
+                             f'stroke="{stroke}"{dash}/>')
             elif kind == "line":
                 parts.append(f'<line x1="{a["x1"]:g}" y1="{a["y1"]:g}" x2="{a["x2"]:g}" y2="{a["y2"]:g}" '
                              f'stroke="{COLOURS[a["stroke"]]}" stroke-width="{a["width"]}"{dash}/>')
@@ -222,12 +223,15 @@ def everything():
                     lost=["R2"], notes=["R3 and R5 also hear R1, so both branches stay connected."])
     yield turn_grid("turns-cut", "Two relays in a row are lost", ["E R1 R2 R3 R4 R5 R6 R7 P1"],
                     lost=["R3", "R4"], apart=["R5", "R6", "R7", "P1"],
-                    notes=["R5 leads the part beyond. Its rounds no longer start", "together with those of the entrance."])
+                    notes=["R5 leads the part beyond. Its rounds no longer start",
+                           "together with those of the entrance."])
     yield rounds("placing", "A new relay enters the network in five rounds", [
-        ("Round 1", "tint", ["R5 is switched on and listens to a whole round.", "Green: it hears the last two relays well.",
+        ("Round 1", "tint", ["R5 is switched on and listens to a whole round.",
+                             "Green: it hears the last two relays well.",
                              "In the free turn it asks to enter, after R4."]),
         ("Round 2", "tint", ["The relays that heard it, R4 and R3, carry the", "request back to the entrance."]),
-        ("Round 3", "out", ["First announcement: R5 comes after R4.", "In the free turn R4 sends the whole map to R5."]),
+        ("Round 3", "out", ["First announcement: R5 comes after R4.",
+                            "In the free turn R4 sends the whole map to R5."]),
         ("Round 4", "out", ["Second announcement. R4 sends the map again."]),
         ("Round 5", "back", ["The new map applies. R5 has its own turn."])])
     yield layout("message-out", "Message out: 48 B", OUT_FIELDS)
