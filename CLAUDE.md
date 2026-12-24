@@ -1,10 +1,6 @@
-# Ariadne
+# Rules for development with Claude
 
-Ariadne is a radio mesh that carries telemetry from a team moving through an underground tunnel, to monitor the team's status and report emergencies.
-
-**Current phase:** requirements, evaluation of candidate technologies, and simulation. Do not choose final hardware or write firmware in this phase.
-
-**Priority:** emergency alerts come first. When goals conflict, prefer the option that delivers an alert more reliably, and judge it on its worst cases, not its average.
+See `README.md` for what the project is.
 
 ## Research
 
@@ -13,6 +9,7 @@ Ariadne is a radio mesh that carries telemetry from a team moving through an und
 * Explore the state of the art, open source projects and commercial solutions, and gather metrics.
 * Say where each number comes from: measured, declared by the vendor, simulated or estimated. Keep the conditions it was obtained in, because a range measured outdoors says little about a tunnel.
 * Ask the user if a resource can't be downloaded. Give the link and the reason it is needed, and continue with the work that doesn't depend on it.
+* Emergency alerts come first. When goals conflict, prefer the option that delivers an alert more reliably, and judge it on its worst cases, not its average.
 * Perform preliminary analysis to select the most promising technical solutions. Score every candidate against the same requirements, and record why the others were rejected.
 * Check every candidate against the radio rules of the country of use (band, power, duty cycle) and, if the tunnel may contain explosive gas or dust, the rules for equipment used there.
 
