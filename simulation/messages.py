@@ -4,10 +4,8 @@ docs/plans/mesh-protocol.md describes the fields. Encryption is not done here: t
 """
 from dataclasses import dataclass
 
-from turns import BASE, RelayMap, turns
+from turns import BASE, PEOPLE, RELAYS, RelayMap, turns
 
-RELAYS = range(1, 76)
-PEOPLE = range(76, 88)
 NUMBERS = 1 + len(RELAYS) + len(PEOPLE)
 NOBODY = 127  # in 7 bits: not in the map
 
@@ -51,6 +49,8 @@ class Header:
 @dataclass
 class Change:
     """One change of the map. before is used by "between", people by "move" (bit k: person k).
+
+    "remove" takes away a relay and any relay beyond it. Their people go after the relay before it.
 
     rounds_left: rounds before it applies, counted from the round of the news. 0: already in force.
     """

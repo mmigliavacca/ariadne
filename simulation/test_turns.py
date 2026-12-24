@@ -2,7 +2,7 @@ import random
 
 import pytest
 
-from turns import ANNOUNCE_ROUNDS, BASE, RelayMap, may_send, not_online, placement, run_round, turns
+from turns import ANNOUNCE_ROUNDS, BASE, PEOPLE, RelayMap, may_send, not_online, placement, run_round, turns
 
 
 def chain(n):
@@ -58,9 +58,18 @@ def test_a_relay_added_in_the_middle_takes_its_turn_in_place():
     assert turns(relay_map) == [0, 1, 9, 2, 3, 2, 9, 1, 0]
 
 
-def test_a_relay_needed_by_others_cannot_be_collected():
+def test_collecting_a_relay_leaves_its_people_to_the_one_before():
+    relay_map = chain(3)
+    first, second, third = PEOPLE[:3]
+    relay_map.add(first, 3)
+    relay_map.add(second, first)
+    relay_map.add(third, 2)
+    relay_map.remove(3)
+    assert relay_map.children == {0: [1], 1: [2], 2: [third, first, second], first: [], second: [], third: []}
+    relay_map.move([first, third], 1)
+    assert relay_map.children[1] == [2, first, third] and relay_map.children[2] == [second]
     with pytest.raises(ValueError):
-        chain(3).remove(2)
+        relay_map.remove(first)
 
 
 def test_placement_defaults_to_a_branch():

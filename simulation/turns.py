@@ -6,6 +6,8 @@ See docs/plans/mesh-protocol.md for the protocol these functions describe.
 import copy
 
 BASE = 0
+RELAYS = range(1, 76)
+PEOPLE = range(76, 88)
 NEWS_ROUNDS = 3  # a node may send with news of the last three rounds, this one included
 ANNOUNCE_ROUNDS = NEWS_ROUNDS - 1  # a change is announced in these rounds, and applies from the next one
 
@@ -47,12 +49,38 @@ class RelayMap:
             self.parent[child] = new
         self.version += 1
 
+    def beyond(self, node):
+        """Everybody who comes after a node, at any distance."""
+        found = list(self.children[node])
+        for n in found:
+            found += self.children[n]
+        return found
+
+    def relays_beyond(self, node):
+        return [n for n in self.beyond(node) if n not in PEOPLE]
+
     def remove(self, node):
-        """Collect the last relay of a branch. Any other relay is still needed."""
-        if node == BASE or self.children[node]:
-            raise ValueError(f"{node} is still needed by the relays beyond it")
-        self.children[self.parent.pop(node)].remove(node)
-        del self.children[node]
+        """Collect a relay. The people after it go after the relay before it, in the order of their numbers.
+
+        Relays beyond it leave too. The entrance only accepts this if none of them is online, see node.py.
+        """
+        if node == BASE or node in PEOPLE:
+            raise ValueError(f"{node} is not a relay")
+        before, beyond = self.parent[node], self.beyond(node)
+        self.children[before].remove(node)
+        for n in [node, *beyond]:
+            del self.parent[n], self.children[n]
+        for person in sorted(set(beyond) & set(PEOPLE)):
+            self.parent[person], self.children[person] = before, []
+            self.children[before].append(person)
+        self.version += 1
+
+    def move(self, people, after):
+        """Attach people to another relay, in the order of their numbers. Who follows them stays with them."""
+        for person in people:
+            self.children[self.parent[person]].remove(person)
+            self.parent[person] = after
+            self.children[after].append(person)
         self.version += 1
 
     def neighbours(self, node):

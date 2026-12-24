@@ -1,0 +1,19 @@
+{
+ "run_id": "battery-001",
+ "extends": "simulation/relay_chain_final.json",
+ "chain": {"out_bytes": 48, "back_bytes": 99, "airtime_share": 0.08},
+ "compared": ["A FSK + 2.4 GHz", "B FSK 869.5 MHz", "D LoRa 2.4 GHz"],
+ "networks": [[75, 4], [75, 10], [20, 4], [5, 4], [5, 10]],
+ "cells_wh": {"new, 20 C": 11.9, "new, cold": 8.33, "old, cold": 6.66},
+ "power": {
+  "guard_s": 0.0015,
+  "converter_efficiency": 0.85,
+  "amplifier_rx_w": 0.0165,
+  "lights_w": 0.005,
+  "gas_w": 0.034,
+  "body_sensors_w": 0.015,
+  "display_and_alarm_w": 0.05
+ },
+ "relay_extras": ["lights_w"],
+ "worn_extras": ["gas_w", "body_sensors_w", "display_and_alarm_w"]
+}

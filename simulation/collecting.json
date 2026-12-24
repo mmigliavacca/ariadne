@@ -1,0 +1,17 @@
+{
+ "run_id": "collecting-001",
+ "extends": "simulation/relay_chain_final.json",
+ "chain": {"out_bytes": 48, "back_bytes": 99, "airtime_share": 0.08},
+ "relays": 75,
+ "seeds": 20,
+ "compared": ["D LoRa 2.4 GHz", "B FSK 869.5 MHz"],
+ "relay_groups": [[61, 75], [31, 60], [11, 30], [2, 10]],
+ "scenarios": [
+  {"procedure": "two changes", "people": 4, "loss": 0.1},
+  {"procedure": "one change", "people": 4, "loss": 0.0},
+  {"procedure": "one change", "people": 4, "loss": 0.1},
+  {"procedure": "one change", "people": 4, "loss": 0.3},
+  {"procedure": "two changes", "people": 10, "loss": 0.1},
+  {"procedure": "one change", "people": 10, "loss": 0.1}
+ ]
+}

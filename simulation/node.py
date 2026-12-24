@@ -1,11 +1,11 @@
-"""What each node decides alone: when to send, whose time to follow, which map to use.
+"""What each node decides alone: when to send, whose time to follow, which map to use, when it can be collected.
 
 Logic only, for the rules of docs/plans/mesh-protocol.md that chain.py does not cover: a part cut off
-from the entrance, and its return. Time goes in turns of the same length for everybody, but two parts
+from the entrance, its return, and collecting the relays. Time goes in turns of the same length for everybody, but two parts
 may be at different points of their rounds. A node that hears two senders at once hears nothing.
 """
 from messages import Change
-from turns import ANNOUNCE_ROUNDS, BASE, NEWS_ROUNDS, turns
+from turns import ANNOUNCE_ROUNDS, BASE, NEWS_ROUNDS, PEOPLE, turns
 
 LEAD_AFTER_ROUNDS = NEWS_ROUNDS + 1  # three silent rounds, and a whole one listening
 REPEATED_CHANGES = 4  # with nothing new to announce, the last changes are repeated one per round
@@ -20,6 +20,8 @@ def apply(relay_map, change):
         relay_map.replace(change.before, change.node)
     elif change.kind == "remove":
         relay_map.remove(change.node)
+    elif change.kind == "move":
+        relay_map.move([p for k, p in enumerate(PEOPLE) if change.people >> k & 1], change.after)
     else:
         raise ValueError(change.kind)
 
@@ -34,6 +36,10 @@ class Node:
         self.passing = None  # the change to pass on: version, change, first round in force
         self.applies = {}  # first round in force of the changes announced
         self.alarms, self.received = set(), set()
+        self.asked = None  # the change this node asks for, until it is announced
+        self.request = None  # the request to pass back in this round
+        self.reach = {}  # for each person heard directly: round, and the relays they hear well
+        self.hears_well = set()  # of a person: the relays heard well enough to use them
         self.schedule = turns(self.map)
 
     # --- time
@@ -45,6 +51,7 @@ class Node:
             self.start_round()
 
     def start_round(self):
+        self.request = self.asked
         if self.head == BASE:
             for version, first in self.applies.items():
                 if version == self.in_force + 1 and first <= self.round:
@@ -73,7 +80,12 @@ class Node:
             return None
         return {"round": self.round, "turn": self.turn, "sender": self.number, "news": self.news, "head": self.head,
                 "version": self.in_force, "change": self.passing, "alarms": set(self.alarms),
-                "received": set(self.received)}
+                "received": set(self.received), "request": self.request if self.goes_back() else None,
+                "hears_well": self.hears_well}
+
+    def goes_back(self):
+        """The first message of a node with somebody after it goes out. It has no room for a request."""
+        return not self.map.children[self.number] or self.schedule.index(self.number) < self.turn
 
     # --- hearing
 
@@ -93,6 +105,9 @@ class Node:
     def hear(self, message):
         self.alarms |= message["alarms"]
         self.received |= message["received"]
+        self.request = self.request or message["request"]
+        if message["sender"] in PEOPLE:
+            self.reach[message["sender"]] = self.round, message["hears_well"]
         if not self.follows(message):
             return
         self.head, self.news = message["head"], message["news"]
@@ -100,14 +115,65 @@ class Node:
         if message["change"]:
             version, change, first = message["change"]
             self.known[version], self.applies[version], self.passing = change, first, message["change"]
+            if change == self.asked:
+                self.asked = self.request = None
         self.catch_up()
         self.round, self.turn = message["round"], message["turn"]
+
+
+    # --- collecting
+
+    def announced_map(self):
+        """The map with the changes already announced, which can't be withdrawn."""
+        relay_map = self.map.copy()
+        while relay_map.version + 1 in self.known:
+            apply(relay_map, self.known[relay_map.version + 1])
+        return relay_map
+
+    def is_last(self):
+        """No relay comes after this one, or the entrance has announced that they leave."""
+        relay_map = self.announced_map()
+        return self.number in relay_map.parent and not relay_map.relays_beyond(self.number)
+
+    def can_be_collected(self):
+        """The signal on the relay: it is the last, and everybody after it hears the relay before it well.
+
+        A person this relay has not heard in the last rounds may be farther away, so they block it.
+        """
+        if self.head != BASE or not self.is_last():
+            return False
+        relay_map = self.announced_map()
+        before = relay_map.parent[self.number]
+        for person in relay_map.beyond(self.number):
+            heard, relays = self.reach.get(person, (-NEWS_ROUNDS, ()))
+            if self.round - heard >= NEWS_ROUNDS or before not in relays:
+                return False
+        return True
 
 
 class Entrance(Node):
     def __init__(self, relay_map):
         super().__init__(BASE, relay_map)
         self.waiting, self.history = [], []
+        self.offline = set()  # relays reported as not online
+
+    def hear(self, message):
+        super().hear(message)
+        request = message["request"]
+        if request and request not in self.waiting and self.accepts(request):
+            self.waiting.append(request)
+
+    def accepts(self, change):
+        """A request, against the map with everything announced or waiting. A repeated one no longer fits."""
+        relay_map = self.announced_map()
+        for other in self.waiting:
+            apply(relay_map, other)
+        if change.kind == "remove":
+            return change.node in relay_map.parent and set(relay_map.relays_beyond(change.node)) <= self.offline
+        if change.kind == "move":
+            return change.after in relay_map.parent and any(
+                relay_map.parent.get(p) != change.after for k, p in enumerate(PEOPLE) if change.people >> k & 1)
+        return change.node not in relay_map.parent and change.after in relay_map.parent
 
     def start_round(self):
         super().start_round()
