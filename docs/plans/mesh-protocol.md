@@ -32,9 +32,9 @@ A message never holds the state of everybody. Data are shared among rounds:
 
 | Data | Refreshed | With 75 relays and 10 people: FSK / LoRa 2.4 GHz |
 |---|---|---|
-| Alarms, presence of every relay and person | Every round | 2.6 s / 4.0 s |
-| Status of each person, two for each round | Every 5 rounds with 10 people, every 2 with 4 | 13 s / 20 s |
-| Battery and links of each relay, one for each round | Every 75 rounds with 75 relays | 3.3 min / 5 min |
+| Alarms, presence of every relay and person | Every round | 2.8 s / 4.0 s |
+| Status of each person, two for each round | Every 5 rounds with 10 people, every 2 with 4 | 14 s / 20 s |
+| Battery and links of each relay, one for each round | Every 75 rounds with 75 relays | 3.5 min / 5 min |
 
 With 10 people and LoRa, the status arrives every 20 s against the 30 s of PER-05. One lost status is not made up for in time, so PER-06 must be checked.
 
@@ -46,7 +46,7 @@ The entrance gives the time. A node sets its clock from each message it hears, i
 
 ## Airtime
 
-**Proposed, not confirmed by the user.** At 869.5 MHz a node may transmit for 10 % of the time (RAD-02), and we plan with 8 % (RAD-03). A node with c branches sends 1 + c messages in each round, so short networks with rounds in a row would break the limit. The next round waits until no node goes over 8 %. Every node works out the same wait from the map. See the [plan](airtime-limit.md).
+**Proposed, not confirmed by the user.** At 869.5 MHz a node may transmit for 10 % of the time (RAD-02), and we plan with 8 % (RAD-03). A node with c branches sends 1 + c messages in each round, so short networks with rounds in a row would break the limit. The next round waits until no node goes over 8 %. Every node works out the same wait from the map. Simulated: up to 44 % without the wait, 8 % with it, and the slowest alarms stay the same, see [relay-chain-006](../experiments/relay-chain-006.md).
 
 ## Order of the relays
 
