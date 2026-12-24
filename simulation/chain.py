@@ -32,14 +32,17 @@ def turn_time_s(cfg, radios, size_bytes):
                for r in radios)
 
 
-def airtime_per_round_s(cfg, radio, order, relays):
-    """Airtime of every node in a round, from the turns of one map. A node with c branches sends 1 + c times."""
+def airtime_per_round_s(cfg, radio, order):
+    """Airtime of every node in a round, from the turns of one map. A node with c branches sends 1 + c times.
+
+    Its first message goes out if it has a branch. All the others come back, see messages.kinds.
+    """
     messages = np.bincount(order)
     out_s, back_s = (packet_airtime_s(cfg, radio, cfg["chain"][k]) for k in ("out_bytes", "back_bytes"))
-    return messages * back_s - (np.arange(len(messages)) < relays) * (back_s - out_s)
+    return messages * back_s - (messages > 1) * (back_s - out_s)
 
 
-def round_period_s(cfg, radios, order, relays, turns_s):
+def round_period_s(cfg, radios, order, turns_s):
     """Time from the start of a round to the next one. After the turns, the network may have to wait.
 
     shortest_round_s in cfg["chain"] is a fixed minimum. airtime_share is the share of the time that no
@@ -47,7 +50,7 @@ def round_period_s(cfg, radios, order, relays, turns_s):
     """
     limits = [turns_s, cfg["chain"].get("shortest_round_s", 0)]
     if "airtime_share" in cfg["chain"]:
-        limits += [airtime_per_round_s(cfg, r, order, relays).max() / cfg["chain"]["airtime_share"]
+        limits += [airtime_per_round_s(cfg, r, order).max() / cfg["chain"]["airtime_share"]
                    for r in radios if r["duty_limit"]]
     return max(limits)
 
@@ -86,18 +89,17 @@ class Chain:
                 for t in range(self.trials)]
         self.maps = maps
         self.order = np.array([turns(m) for m in maps])
-        first = np.zeros(self.order.shape, bool)
+        out = np.zeros(self.order.shape, bool)
         for t, order in enumerate(self.order):
-            first[t, np.unique(order, return_index=True)[1]] = True
+            out[t, np.unique(order, return_index=True)[1]] = np.bincount(order) > 1  # somebody comes after it
         radios = [b.radio for b in bands]
-        # A person at the end of a branch sends once, with data
         out_s, back_s = (turn_time_s(cfg, radios, cfg["chain"][k]) for k in ("out_bytes", "back_bytes"))
-        length_s = np.where(first & (self.order < self.relays), out_s, back_s)
+        length_s = np.where(out, out_s, back_s)
         self.ends_s = np.cumsum(length_s, axis=1)
         self.starts_s = self.ends_s - length_s
         turns_s = float(self.ends_s[:, -1].max() + back_s)  # with the free turn, the same in all trials
-        self.round_s = np.array([round_period_s(cfg, radios, order, self.relays, turns_s) for order in self.order])
-        self.largest_duty = max((airtime_per_round_s(cfg, r, order, self.relays).max() / period
+        self.round_s = np.array([round_period_s(cfg, radios, order, turns_s) for order in self.order])
+        self.largest_duty = max((airtime_per_round_s(cfg, r, order).max() / period
                                  for r in radios if r["duty_limit"] for order, period in zip(self.order, self.round_s)),
                                 default=0.0)
         self.moving = kinds == WORN

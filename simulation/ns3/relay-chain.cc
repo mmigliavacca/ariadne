@@ -98,8 +98,8 @@ struct Schedule
         }
         std::vector<bool> spoke(net.nodes, false);
         auto add = [&](int node) {
-            // Out: a relay speaking for the first time. Everything else carries data back.
-            const uint32_t size = node < net.relays && !spoke[node] ? set.outBytes : set.backBytes;
+            // Out: the first message of a node that somebody comes after. All the others come back.
+            const uint32_t size = !branches[node].empty() && !spoke[node] ? set.outBytes : set.backBytes;
             spoke[node] = true;
             sender.push_back(node);
             bytes.push_back(size);

@@ -109,20 +109,20 @@ def test_a_branch_follows_its_junction_in_the_turns():
 def test_airtime_of_the_first_relay_with_everybody_after_it():
     """By hand: FSK at 50 kbit/s with 12 B besides the packet. 11 branches: 10 people and the next relay."""
     fsk = CFG["radios"]["FSK 869.5 MHz 50 kbit/s"]
-    order, relays = crowded_map(5, 10, 0, 1)
-    busy_s = airtime_per_round_s(CFG, fsk, np.array(order), relays)
+    order = crowded_map(5, 10, 0, 1)
+    busy_s = airtime_per_round_s(CFG, fsk, order)
     assert busy_s[1] == busy_s.max() == pytest.approx((60 + 11 * 105) * 8 / 50e3)
     assert busy_s[-1] == pytest.approx(105 * 8 / 50e3)  # a person sends once
 
 
 def test_the_wait_keeps_every_node_under_the_airtime_share():
     fsk, lora = CFG["radios"]["FSK 869.5 MHz 50 kbit/s"], CFG["radios"]["LoRa 2.4 GHz SF7/812"]
-    order, relays = crowded_map(1, 10, 2, 1)
+    order = crowded_map(1, 10, 2, 1)
     cfg = {**CFG, "chain": {**CFG["chain"], "airtime_share": 0.08}}
-    period_s = round_period_s(cfg, [fsk, lora], np.array(order), relays, 0.5)
-    assert airtime_per_round_s(cfg, fsk, np.array(order), relays).max() / period_s == pytest.approx(0.08)
-    assert round_period_s(cfg, [lora], np.array(order), relays, 0.5) == 0.5  # no limit at 2.4 GHz
-    assert round_period_s(cfg, [fsk], np.array(order), relays, 60) == 60
+    period_s = round_period_s(cfg, [fsk, lora], order, 0.5)
+    assert airtime_per_round_s(cfg, fsk, order).max() / period_s == pytest.approx(0.08)
+    assert round_period_s(cfg, [lora], order, 0.5) == 0.5  # no limit at 2.4 GHz
+    assert round_period_s(cfg, [fsk], order, 60) == 60
 
 
 def test_an_alarm_raised_during_the_wait_leaves_with_the_next_round():

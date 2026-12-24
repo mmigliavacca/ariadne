@@ -1,0 +1,72 @@
+import random
+
+import pytest
+
+from messages import (BASE, CHANGES, KINDS, NUMBERS, PEOPLE, RELAYS, SIZE_BYTES, Change, Header, bits, kinds, numbers,
+                      owner_of_free_turn, pack_back, pack_map, pack_out, pack_request, unpack_map)
+from test_turns import chain, random_map, shared
+from turns import RelayMap, run_round, turns
+
+STATUS = bytes(range(32))
+
+
+def test_sizes_are_those_of_the_simulations():
+    everybody = set(range(NUMBERS))
+    people = {n - PEOPLE[0] for n in PEOPLE}
+    change = Change("between", node=75, after=74, before=73)
+    assert len(pack_out(Header("out", 2**24 - 1, 255, 174, 87, 2), everybody, everybody, people, people, change, 255, 75)) == 48
+    assert len(pack_back(Header("back", 0, 0, 1, 1), everybody, people, people, [STATUS, STATUS], change.pack())) == 99
+    assert len(pack_request(Header("request", 0, 0, 175, 87), change, STATUS)) == 52
+    assert SIZE_BYTES == {"out": 48, "back": 99, "map": 99, "request": 52}
+
+
+def test_the_largest_network_fits():
+    assert len(RELAYS) == 75 and len(PEOPLE) >= 10 and NUMBERS == 88  # presence: 11 bytes
+    assert 2 * NUMBERS - 1 < 256  # turns, with the free one: 1 byte
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_header_comes_back(kind):
+    header = Header(kind, 123456, 200, 174, 87, 3, True, 41)
+    assert Header.unpack(header.pack()) == header
+
+
+@pytest.mark.parametrize("kind", CHANGES)
+def test_change_comes_back(kind):
+    change = Change(kind, after=40, people=0b101, rounds_left=2) if kind == "move" else Change(kind, 41, 40, 42, rounds_left=1)
+    assert Change.unpack(change.pack()) == change and len(change.pack()) == 4
+
+
+def test_bits_come_back():
+    assert numbers(bits({0, 7, 8, 87}, 11)) == {0, 7, 8, 87}
+
+
+@pytest.mark.parametrize("seed", range(200))
+def test_every_node_gets_the_same_turns_from_the_map_it_receives(seed):
+    relay_map = random_map(random.Random(seed))
+    received = unpack_map(pack_map(Header("map", 9, relay_map.version % 256, 0, 0), relay_map, 0))
+    assert received.parent == relay_map.parent
+    again = unpack_map(pack_map(Header("map", 9, received.version, 0, 0), received, 0))
+    assert turns(again) == turns(received) and len(turns(received)) == len(turns(relay_map))
+    senders, reached, at_base = run_round(received, shared(received))
+    assert max(map(len, senders)) == 1 and reached == at_base == set(relay_map.parent)
+
+
+def test_a_node_goes_out_once_then_comes_back():
+    relay_map = chain(3)
+    relay_map.add(4, 1)
+    assert kinds(relay_map) == [(0, "out"), (1, "out"), (2, "out"), (3, "back"), (2, "back"), (1, "back"),
+                                (4, "back"), (1, "back"), (0, "back")]
+
+
+def test_the_free_turn_has_one_owner_when_a_node_enters():
+    assert owner_of_free_turn(Change("end", 5, 4)) == 4
+    assert owner_of_free_turn(Change("move", after=4, people=3)) is None
+    assert owner_of_free_turn(Change()) is None
+
+
+def test_biggest_map_has_room():
+    relay_map = RelayMap()
+    for number in range(1, NUMBERS):
+        relay_map.add(number, number - 1)
+    assert unpack_map(pack_map(Header("map", 0, 87, 0, BASE), relay_map, 2**32 - 1)).parent == relay_map.parent
