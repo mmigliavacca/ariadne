@@ -1,5 +1,5 @@
 {
- "run_id": "technology-screening-001",
+ "run_id": "technology-screening-002",
  "tunnel": {
   "width_m": 1.5,
   "height_m": 2.0,
@@ -137,6 +137,33 @@
    "duty_limit": 0.1,
    "rx_power_w": 0.0178,
    "tx_power_w": 1.25
+  },
+  {
+   "name": "LoRa 868.3 MHz SF7/250",
+   "frequency_hz": 868300000.0,
+   "eirp_dbm": 16.15,
+   "sensitivity_dbm": -121,
+   "airtime_s": {
+    "lora": [
+     7,
+     250000.0
+    ]
+   },
+   "hop_time_s": null,
+   "duty_limit": 0.01,
+   "rx_power_w": 0.0175,
+   "tx_power_w": 0.084
+  },
+  {
+   "name": "FSK 868.3 MHz 50 kbit/s",
+   "frequency_hz": 868300000.0,
+   "eirp_dbm": 16.15,
+   "sensitivity_dbm": -110,
+   "airtime_s": 0.0096,
+   "hop_time_s": null,
+   "duty_limit": 0.01,
+   "rx_power_w": 0.0178,
+   "tx_power_w": 0.082
   },
   {
    "name": "Wi-Fi HaLow 1 MHz MCS10",
