@@ -2,7 +2,7 @@ import random
 
 import pytest
 
-from turns import BASE, RelayMap, may_send, not_online, placement, run_round, turns
+from turns import ANNOUNCE_ROUNDS, BASE, RelayMap, may_send, not_online, placement, run_round, turns
 
 
 def chain(n):
@@ -104,7 +104,7 @@ def test_never_two_senders_with_missed_messages_and_old_maps(seed):
 @pytest.mark.parametrize("loss", [0.3, 0.7])
 @pytest.mark.parametrize("seed", range(40))
 def test_never_two_senders_while_the_map_changes(seed, loss):
-    """Nodes that have news of the previous round may send, even before this round reaches them."""
+    """Nodes with recent news may send, even before this round reaches them."""
     rng = random.Random(seed)
     current = random_map(rng, 30)
     nodes = list(current.parent)
@@ -126,7 +126,7 @@ def test_never_two_senders_while_the_map_changes(seed, loss):
             moved = rng.choice([n for n in nodes if n != BASE and not pending.children[n]])
             pending.remove(moved)
             pending.add(moved, rng.choice([n for n in nodes if n != moved]))
-            announced, applies_at = {BASE: True}, number + 2
+            announced, applies_at = {BASE: True}, number + ANNOUNCE_ROUNDS
         news[BASE], in_force[BASE] = number, current.version
         schedule = {id(m): turns(m) for m in maps.values()}
         near = {n: current.neighbours(n) for n in nodes}

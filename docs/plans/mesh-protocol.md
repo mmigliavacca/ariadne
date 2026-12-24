@@ -11,7 +11,7 @@ One message at a time is in the network. It leaves the entrance, passes from rel
 * **Back:** alarms first, then the status of one or two people, and one presence bit for each node.
 * **Free turn:** at the end of each round, for devices that are not in the map yet.
 
-A network of n nodes, entrance and people included, takes 2 n - 1 turns, whatever the number of branches. A node works out its turns from the first message it hears in the round, so it needs no other clock.
+A network of n nodes, entrance and people included, takes 2 n - 1 turns, whatever the number of branches. A node works out its turns from the messages it hears, so it only has to keep time for a few rounds.
 
 ## Order of the relays
 
@@ -21,6 +21,8 @@ Every node keeps the same small map: who comes after whom. Each relay has a fixe
 2. It shows green if it hears the last two relays with enough margin. The person can walk on.
 3. It asks to join in the free turn. The entrance gives the change a number and sends it out in two consecutive rounds.
 4. Every node applies the change from the same round. A node with an old map stays silent, and asks a neighbour for what it missed.
+
+Every message says how recent the news from the entrance is. A node may send in its turn, even if this round has not reached it yet, while its news is of the last three rounds. A change is announced in two rounds and applies in the third, so a node that missed it is already silent by then.
 
 | Case | Where the new relay goes |
 |---|---|

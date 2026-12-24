@@ -1,6 +1,6 @@
 # Plan: the scheduled relay chain with radio losses
 
-Runs `relay-chain-001` (alarms) and `relay-chain-002` (relays not online). Written on 2026-12-24, before the recorded runs. It follows [decision 0004](../decisions/0004-scheduled-relay-chain.md) and rests on the rock model of `mesh-simulation-004`.
+Runs `relay-chain-001` (first attempt, alarms only) and `relay-chain-002` (alarms and relays not online). Written on 2026-12-24, before the recorded runs. It follows [decision 0004](../decisions/0004-scheduled-relay-chain.md) and rests on the rock model of `mesh-simulation-004`.
 
 ## Questions
 
@@ -27,7 +27,7 @@ Flooding is run again from the same code and seeds, so the two are compared on t
 
 * Turns as in `simulation/turns.py`. Each person is a branch of the relay they hear best, chosen before the relay is lost.
 * First transmission of a node in a round: 48 B. Later ones: 93 B, with 11 B of presence bits, 2 B of confirmations and room for two statuses or the alarms.
-* A node transmits in its turn if news from the base of this round or of the previous one has reached it, even through others. Otherwise it stays silent.
+* A node transmits in its turn if news from the base of this round or of the previous one (of the previous two, from run 002) has reached it, even through others. Otherwise it stays silent.
 * Relays remember an alarm until the base confirms it, and send it again in every round.
 * An alarm confirmation leaves the base in the next round.
 
@@ -48,3 +48,9 @@ Alarm delivery ratio while a path exists, latency, and delivery to the team, as 
 ## Not covered
 
 Bends of less than 90° (measurements show that a 45° bend can cost up to 20 dB), junctions with radio losses, interference from other networks, clock errors, and people walking past relays far from the team.
+
+## Changes during the work
+
+Run `relay-chain-001` lost up to 0.9 % of the alarms with 10 people, against 0.03 % at most with flooding. With a relay lost and several people between two relays, the only path can pass through a person whose turn comes after that of the next node. News from the base then arrives one round old for each such step, and with the rule of two rounds the node beyond stayed silent for good.
+
+From run `relay-chain-002` a node may send with news of the last three rounds. Announcing a change in two rounds is still enough. A trial of the 10-people scenario gave the same result with 3, 4 and 6 rounds, so 3 is used.

@@ -1,5 +1,5 @@
 {
- "run_id": "relay-chain-001",
+ "run_id": "relay-chain-002",
  "extends": "simulation/mesh_rock_model.json",
  "candidates": {
   "A FSK + 2.4 GHz": ["FSK 869.5 MHz 50 kbit/s", "LoRa 2.4 GHz SF7/812"],
@@ -8,7 +8,7 @@
   "D LoRa 2.4 GHz": ["LoRa 2.4 GHz SF7/812"],
   "D 802.15.4 2.4 GHz": ["802.15.4 2.4 GHz"]
  },
- "chain": {"out_bytes": 48, "back_bytes": 93, "news_rounds": 2, "longest_streak": 6},
+ "chain": {"out_bytes": 48, "back_bytes": 93, "longest_streak": 6},
  "presence_candidates": ["A FSK + 2.4 GHz", "D LoRa 2.4 GHz"],
  "presence_rounds": 100,
  "network_scenarios": {

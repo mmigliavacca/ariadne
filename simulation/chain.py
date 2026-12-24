@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from mesh import RELAY, WORN, connected, packet_success, rice_db, team_in_tunnel
-from turns import RelayMap, turns
+from turns import NEWS_ROUNDS, RelayMap, turns
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "analysis"))
 from link_budget import lora_airtime_s  # noqa: E402
@@ -88,12 +88,14 @@ class Chain:
             fade = rice_db(self.rng, (trials, n, n), self.cfg["rice_k_fixed_db"])
             fixed.append(margin + np.triu(fade, 1) + np.triu(fade, 1).transpose(0, 2, 1))
         learnt_s = np.where(alarms, -1.0, np.inf)
-        presence = np.broadcast_to(np.eye(n, dtype=bool), (trials, n, n)).copy()
+        bit = np.uint64(1) << np.arange(n, dtype=np.uint64) % np.uint64(64)
+        presence = np.zeros((trials, n, (n + 63) // 64), np.uint64)  # one bit for each node, 64 in a word
+        presence[:, np.arange(n), np.arange(n) // 64] = bit
         confirmed_s = np.where(confirmed, -1.0, np.inf)
         self.news[:, 0] = self.round
         for turn in range(self.order.shape[1]):
             sender, end_s = self.order[:, turn], self.ends_s[:, turn]
-            awake = self.round - self.news[rows, sender] < self.cfg["chain"]["news_rounds"]
+            awake = self.round - self.news[rows, sender] < NEWS_ROUNDS
             sending = awake & self.alive[rows, sender]
             own = raised_s[rows, sender] <= end_s[:, None]  # an alarm raised before this turn
             alarms[rows, sender] |= own & sending[:, None]
@@ -109,8 +111,8 @@ class Chain:
                 new = heard[:, :, None] & state[rows, sender][:, None, :] & ~state
                 state |= new
                 times[new] = np.broadcast_to(end_s[:, None, None], new.shape)[new]
-            presence |= heard[:, :, None] & presence[rows, sender][:, None, :]
-        return learnt_s, confirmed_s, presence[:, 0]
+            presence |= np.where(heard[:, :, None], presence[rows, sender][:, None, :], np.uint64(0))
+        return learnt_s, confirmed_s, presence[:, 0][:, np.arange(n) // 64] & bit > 0
 
 
 def lose(alive, relays, count, rng):
