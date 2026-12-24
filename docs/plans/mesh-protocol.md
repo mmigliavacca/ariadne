@@ -102,7 +102,7 @@ LoRa at 869.5 MHz is too slow: calculated without losses, one round takes about 
 * With every single relay lost in turn, all the others are reached and heard, and exactly the lost one is reported offline.
 * With 30 % of receptions lost and 20 % of the nodes on an old map, two nodes never send in the same turn.
 
-An independent version in ns-3, where each node decides alone, gives the same results: [relay-chain-004](../experiments/relay-chain-004.md).
+Independent versions in ns-3 and in OMNeT++, where each node decides alone, give the same results: [relay-chain-004](../experiments/relay-chain-004.md) and [005](../experiments/relay-chain-005.md).
 
 The checks in `test_turns.py` assume that every node hears those one and two steps away. Radio losses are in [relay-chain-001](../experiments/relay-chain-001.md).
 
