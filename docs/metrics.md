@@ -10,5 +10,5 @@ These definitions apply to requirements, simulations and tests. Report every met
 | Latency | s | Time from the event at the source to its display at the destination, including waiting, forwarding and repetitions. Report the median, the 99th percentile and the maximum. Undelivered messages are counted in the delivery ratio, never dropped without mention. |
 | Coverage | % | Positions along the route from which a path exists, divided by all positions tested. Positions are 5 m apart or less. |
 | Energy per node | J | Energy taken from the battery over one mission, for each device. Report the worst device as well as the mean. |
-| Recovery time | s | Time from the loss of a node until every device that had a path has one again. If it never happens, report "not recovered". |
+| Recovery time | s | Time from the loss of a node until every device that had a path has one again. If it never happens, report "not recovered". Relays collected on purpose are not losses. |
 | False contact-lost alarms | alarms per mission | Contact-lost alarms raised for a person whose device works and has a path. |
