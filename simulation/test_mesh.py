@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from mesh import Route, connected, flood, packet_success, place_relays, rice_db
+from mesh import (Band, Route, connected, flood, packet_success, place_relays, rice_db, rough_table)
+from propagation import Tunnel
 from run import load, setup
 
 CFG = load("simulation/mesh.json")
@@ -87,3 +88,32 @@ def test_same_seed_gives_the_same_tunnel_to_every_candidate():
     a, _ = setup(CFG, {}, "B FSK 869.5 MHz", 3)
     b, _ = setup(CFG, {}, "C DECT NR+ 1.9 GHz", 3)
     assert (a.corners_m == b.corners_m).all() and (a.wall_draws == b.wall_draws).all()
+
+
+ROCK = load("simulation/mesh_rock_model.json")
+
+
+def rough_band(roughness_m, position="off wall", frequency="LoRa 2.4 GHz SF7/812"):
+    route = Route(ROCK, {**ROCK["reference"], "relay_position": position, "corners_per_km": 0}, 0)
+    route.wall_draws[:] = route.roughness_draw = 0
+    ROCK["walls"][route.scenario["walls"]]["roughness_m"], before = (
+        roughness_m, ROCK["walls"][route.scenario["walls"]]["roughness_m"])
+    band = Band(ROCK, ROCK["radios"][frequency], route)
+    ROCK["walls"][route.scenario["walls"]]["roughness_m"] = before
+    return band
+
+
+def test_a_wall_without_roughness_loses_as_much_as_a_smooth_tunnel():
+    smooth = Tunnel(2.44e9, 1.5, 2.0)
+    assert rough_band(0).slope_db_per_m == pytest.approx(smooth.slope_db_per_m(), rel=0.02)
+
+
+def test_the_loss_in_the_simulator_is_the_one_of_the_table():
+    table = rough_table("simulation/rock_loss.json", 2.44e9, [1.5, 2.0])
+    at_10_cm = table["loss_db_per_100m"][table["roughness_m"].index(0.1)]
+    assert 100 * rough_band(0.1).slope_db_per_m == pytest.approx(at_10_cm, rel=0.02)
+
+
+def test_missing_table_is_an_error():
+    with pytest.raises(ValueError):
+        rough_table("simulation/rock_loss.json", 5.8e9, [1.5, 2.0])
