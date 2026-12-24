@@ -27,7 +27,7 @@ In reserve: optical fibre as an optional backbone.
 
 ## Reasons
 
-* Alarms come first, so the weakest link decides. Only the bands below 1 GHz pass a severe corner with a person in the way, and 869.5 MHz reaches farthest among them.
+* Alarms come first, so the weakest link decides. Only the bands below 1 GHz pass a severe corner with a person in the way, and 869.5 MHz reaches farthest among them. **Correction, 2026-12-24:** the corner losses behind this reason were read from the wrong columns. With the right ones, 2.4 GHz passes one of the three measured corners better than 915 MHz, one slightly better, and one 7 dB worse. The choice of candidates stays the same. See [rock-model-001](../experiments/rock-model-001.md#corners).
 * 2.4 GHz adds long reach in smooth tunnels, capacity for 10 people, and a second independent path for alarms.
 * B and D also show what each half of the dual-band relay is worth by itself.
 * DECT NR+ scores lower than some rejected options. It is kept because it has the longest calculated reach in rough rock (303 m), no duty cycle in the sources read, and higher legal power than 2.4 GHz.

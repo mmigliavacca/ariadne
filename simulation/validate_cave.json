@@ -1,0 +1,9 @@
+{
+ "run_id": "rock-model-002",
+ "cases": [
+  {"frequency_mhz": 1296.9, "size_m": 0.6, "walls": "parallel", "roughness_m": 0.05, "correlation_m": 0.6, "seeds": 2, "start_m": 3, "cells": 10, "length_m": 13},
+  {"frequency_mhz": 1296.9, "size_m": 0.6, "walls": "parallel", "roughness_m": 0.1, "correlation_m": 0.6, "seeds": 4, "start_m": 3, "cells": 10, "length_m": 13},
+  {"frequency_mhz": 2320.9, "size_m": 0.6, "walls": "parallel", "roughness_m": 0.05, "correlation_m": 0.6, "seeds": 2, "start_m": 3, "cells": 8, "length_m": 13},
+  {"frequency_mhz": 2320.9, "size_m": 0.6, "walls": "parallel", "roughness_m": 0.1, "correlation_m": 0.6, "seeds": 4, "start_m": 3, "cells": 8, "length_m": 13}
+ ]
+}

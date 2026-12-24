@@ -1,0 +1,31 @@
+{
+ "run_id": "rock-model-001",
+ "cases": [
+  {"frequency_mhz": 869.5, "size_m": 1.5, "walls": "parallel", "roughness_m": 0.0, "correlation_m": 1.0, "seeds": 1, "start_m": 4, "cells": 10, "length_m": 18},
+  {"frequency_mhz": 869.5, "size_m": 1.5, "walls": "parallel", "roughness_m": 0.05, "correlation_m": 0.15, "seeds": 2, "start_m": 4, "cells": 10, "length_m": 18},
+  {"frequency_mhz": 869.5, "size_m": 1.5, "walls": "parallel", "roughness_m": 0.05, "correlation_m": 0.3, "seeds": 2, "start_m": 4, "cells": 10, "length_m": 18},
+  {"frequency_mhz": 869.5, "size_m": 1.5, "walls": "parallel", "roughness_m": 0.1, "correlation_m": 0.3, "seeds": 2, "start_m": 4, "cells": 10, "length_m": 18},
+  {"frequency_mhz": 869.5, "size_m": 1.5, "walls": "parallel", "roughness_m": 0.1, "correlation_m": 0.6, "seeds": 2, "start_m": 4, "cells": 10, "length_m": 18},
+  {"frequency_mhz": 869.5, "size_m": 1.5, "walls": "parallel", "roughness_m": 0.15, "correlation_m": 0.6, "seeds": 2, "start_m": 4, "cells": 10, "length_m": 18},
+  {"frequency_mhz": 2440, "size_m": 1.5, "walls": "parallel", "roughness_m": 0, "correlation_m": 1.0, "seeds": 1, "start_m": 3, "cells": 8, "length_m": 12},
+  {"frequency_mhz": 2440, "size_m": 1.5, "walls": "parallel", "roughness_m": 0.05, "correlation_m": 0.3, "seeds": 1, "start_m": 3, "cells": 8, "length_m": 12},
+  {"frequency_mhz": 2440, "size_m": 1.5, "walls": "parallel", "roughness_m": 0.1, "correlation_m": 0.3, "seeds": 1, "start_m": 3, "cells": 8, "length_m": 12},
+  {"frequency_mhz": 2440, "size_m": 1.5, "walls": "parallel", "roughness_m": 0.1, "correlation_m": 0.6, "seeds": 1, "start_m": 3, "cells": 8, "length_m": 12},
+  {"frequency_mhz": 2440, "size_m": 1.5, "walls": "parallel", "roughness_m": 0.15, "correlation_m": 0.6, "seeds": 1, "start_m": 3, "cells": 8, "length_m": 12},
+  {"frequency_mhz": 869.5, "size_m": 2.0, "walls": "crossing", "roughness_m": 0.0, "correlation_m": 1.0, "seeds": 1, "start_m": 4, "cells": 10, "length_m": 18},
+  {"frequency_mhz": 869.5, "size_m": 2.0, "walls": "crossing", "roughness_m": 0.05, "correlation_m": 0.15, "seeds": 2, "start_m": 4, "cells": 10, "length_m": 18},
+  {"frequency_mhz": 869.5, "size_m": 2.0, "walls": "crossing", "roughness_m": 0.05, "correlation_m": 0.3, "seeds": 2, "start_m": 4, "cells": 10, "length_m": 18},
+  {"frequency_mhz": 869.5, "size_m": 2.0, "walls": "crossing", "roughness_m": 0.1, "correlation_m": 0.3, "seeds": 2, "start_m": 4, "cells": 10, "length_m": 18},
+  {"frequency_mhz": 869.5, "size_m": 2.0, "walls": "crossing", "roughness_m": 0.1, "correlation_m": 0.6, "seeds": 2, "start_m": 4, "cells": 10, "length_m": 18},
+  {"frequency_mhz": 869.5, "size_m": 2.0, "walls": "crossing", "roughness_m": 0.15, "correlation_m": 0.6, "seeds": 2, "start_m": 4, "cells": 10, "length_m": 18},
+  {"frequency_mhz": 2440, "size_m": 2.0, "walls": "crossing", "roughness_m": 0, "correlation_m": 1.0, "seeds": 1, "start_m": 3, "cells": 8, "length_m": 12},
+  {"frequency_mhz": 2440, "size_m": 2.0, "walls": "crossing", "roughness_m": 0.05, "correlation_m": 0.3, "seeds": 1, "start_m": 3, "cells": 8, "length_m": 12},
+  {"frequency_mhz": 2440, "size_m": 2.0, "walls": "crossing", "roughness_m": 0.1, "correlation_m": 0.3, "seeds": 1, "start_m": 3, "cells": 8, "length_m": 12},
+  {"frequency_mhz": 2440, "size_m": 2.0, "walls": "crossing", "roughness_m": 0.1, "correlation_m": 0.6, "seeds": 1, "start_m": 3, "cells": 8, "length_m": 12},
+  {"frequency_mhz": 2440, "size_m": 2.0, "walls": "crossing", "roughness_m": 0.15, "correlation_m": 0.6, "seeds": 1, "start_m": 3, "cells": 8, "length_m": 12},
+  {"frequency_mhz": 2440, "size_m": 2.0, "walls": "crossing", "roughness_m": 0.0, "correlation_m": 1.0, "seeds": 1, "start_m": 3, "cells": 14, "length_m": 6},
+  {"frequency_mhz": 869.5, "size_m": [1.5, 2.0], "walls": "all", "roughness_m": 0.0, "correlation_m": 1.0, "seeds": 1, "start_m": 4, "cells": 7, "length_m": 12},
+  {"frequency_mhz": 869.5, "size_m": [1.5, 2.0], "walls": "all", "roughness_m": 0.1, "correlation_m": 0.3, "seeds": 1, "start_m": 4, "cells": 7, "length_m": 12},
+  {"frequency_mhz": 869.5, "size_m": [1.5, 2.0], "walls": "all", "roughness_m": 0.1, "correlation_m": 0.6, "seeds": 1, "start_m": 4, "cells": 7, "length_m": 12}
+ ]
+}

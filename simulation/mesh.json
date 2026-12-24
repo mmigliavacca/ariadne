@@ -26,6 +26,8 @@
    "802.15.4 2.4 GHz"
   ]
  },
+ "link_tunnels": [["concrete", [1.5, 2.0]], ["rock", [1.5, 2.0]], ["rock", [3.0, 2.55]]],
+ "link_positions": ["centre", "wall", "floor"],
  "placement_seeds": 100,
  "network_seeds": 30,
  "alarms_per_seed": 100,

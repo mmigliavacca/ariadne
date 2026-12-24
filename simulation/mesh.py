@@ -4,7 +4,9 @@ Distances are along the route. Everything random comes from the seed of the tunn
 candidate meets the same corners, the same fading draws and the same alarm times.
 """
 
+import json
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +17,20 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "analysis"))
 from link_budget import DIPOLE_GAIN_DBI, airtime_s, interpolate_log  # noqa: E402
 
 RELAY, WORN = 0, 1
+
+
+@lru_cache
+def _tables(path):
+    with open(path) as file:
+        return json.load(file)["tables"]
+
+
+def rough_table(path, frequency_hz, section_m):
+    """Loss against roughness for one tunnel section and frequency, made by simulation/rock.py."""
+    for table in _tables(path):
+        if table["section_m"] == list(section_m) and abs(table["frequency_mhz"] * 1e6 - frequency_hz) < 10e6:
+            return table
+    raise ValueError(f"no rough wall table for {section_m} m at {frequency_hz / 1e6} MHz in {path}")
 
 
 class Route:
@@ -29,6 +45,7 @@ class Route:
         self.corners_m = np.sort(rng.choice(places, count, replace=False)) * float(self.step_m)
         self.corner_sites = rng.integers(len(cfg["corner_loss_db"]), size=count)
         self.wall_draws = rng.standard_normal(2)
+        self.roughness_draw = rng.standard_normal()
 
     def corner_loss_db(self, frequency_hz, from_m, to_m):
         """Corners between two points, or between a point and an array of points."""
@@ -55,7 +72,14 @@ class Band:
         self.group = 0 if f < 1.2e9 else 1  # 1.9 GHz and 2.4 GHz share the wall and fading draws
         walls = cfg["walls"][route.scenario["walls"]]
         spread = walls["spread_db"][self.group]
-        tunnel = Tunnel(f, *route.scenario["section_m"], size_factor=walls["size_factor"], tilt_deg=walls["tilt_deg"])
+        section_m = route.scenario["section_m"]
+        self.antenna_gain_db = {}
+        if "loss_table" in walls:
+            tunnel = Tunnel(f, *section_m)
+            self.roughen(tunnel, rough_table(walls["loss_table"], f, section_m),
+                         walls["roughness_m"] * np.exp(walls["roughness_spread"] * route.roughness_draw))
+        else:
+            tunnel = Tunnel(f, *section_m, size_factor=walls["size_factor"], tilt_deg=walls["tilt_deg"])
         tunnel.loss_np_per_m = tunnel.loss_np_per_m * 10 ** (spread * route.wall_draws[self.group] / 10)
         self.slope_db_per_m = tunnel.loss_np_per_m.min() * DB_PER_NEPER_POWER
         relay_xy = self.antenna(route.scenario["relay_position"])
@@ -64,10 +88,20 @@ class Band:
         distances = np.maximum(self.grid_m, 3.0)
         budget = (radio["eirp_dbm"] + route.scenario.get("extra_power_db", {}).get(radio["name"], 0)
                   + DIPOLE_GAIN_DBI - radio["sensitivity_dbm"] - cfg["device_loss_db"])
-        self.table = [budget - tunnel.loss_db(distances, relay_xy, relay_xy),
-                      budget - tunnel.loss_db(distances, relay_xy, worn_xy) - cfg["worn_loss_db"],
+        gain = self.antenna_gain_db.get(route.scenario["relay_position"], 0.0)
+        self.table = [budget - tunnel.loss_db(distances, relay_xy, relay_xy, 2 * gain),
+                      budget - tunnel.loss_db(distances, relay_xy, worn_xy, gain) - cfg["worn_loss_db"],
                       budget - tunnel.loss_db(distances, worn_xy, worn_xy) - 2 * cfg["worn_loss_db"]]
         self.sigma_db = interpolate_log(f, cfg["fading_sigma_db"])
+
+    def roughen(self, tunnel, table, roughness_m):
+        """Every mode takes the extra loss of the slowest one. Near a rough wall the field is stronger."""
+        self.roughness_m = float(np.clip(roughness_m, 0, table["roughness_m"][-1]))
+        def at(values):  # the effect grows with the square of the roughness
+            return float(np.interp(self.roughness_m**2, np.square(table["roughness_m"]), values))
+        extra = at(table["loss_db_per_100m"]) - table["loss_db_per_100m"][0]
+        tunnel.loss_np_per_m = tunnel.loss_np_per_m + max(extra, 0) / 100 / DB_PER_NEPER_POWER
+        self.antenna_gain_db = {position: at(values) for position, values in table["antenna_gain_db"].items()}
 
     def antenna(self, position):
         width_m, height_m = self.route.scenario["section_m"]

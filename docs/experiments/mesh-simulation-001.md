@@ -1,5 +1,7 @@
 # mesh-simulation-001 to 003: how the mesh performs
 
+> **Correction, 2026-12-24.** The corner losses used here (see `corner_loss_db` in `simulation/mesh.json`) were read from the wrong columns of source [13]: they were measured at 5.8 GHz. With vertical antennas the source gives 47 dB, 40 dB and 30 dB at 915 MHz, and 28 dB, 47 dB and 27 dB at 2450 MHz, in three sites. The comparison at corners is therefore wrong, and it was too favourable to 869.5 MHz. The new counts, also with a better model of rough rock, are in [rock-model-001](rock-model-001.md).
+
 **Result.** In smooth concrete, 50 relays cover 10 km and survive the loss of any relay, with dual band, 2.4 GHz LoRa or DECT NR+. In rough rock no candidate does it: the best one needs 71 relays in the median tunnel and 105 to cover 90 % of the tunnels. 869.5 MHz alone doesn't fit any scenario. Keeping the relay 0.3 m away from the wall saves about a quarter of the relays, more than any change of radio among A, C and D.
 
 ![Relays needed for 10 km](images/mesh-simulation-relays.png)
