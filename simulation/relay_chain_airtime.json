@@ -1,10 +1,9 @@
 {
- "run_id": "relay-chain-014",
+ "run_id": "relay-chain-015",
  "extends": "simulation/relay_chain.json",
  "chain": {"out_bytes": 48, "back_bytes": 99, "longest_streak": 6,
   "report_rounds": 3, "offline_signal_db": [3, 6, 10]},
- "traffic": {"packet_bytes": 48, "status_interval_s": 30, "team_sizes": [4, 10], "hops": 50,
-  "transmissions": 3, "turnaround_s": 0.002},
+ "pause_s": 0.002,
  "presence_candidates": ["B FSK 869.5 MHz", "A FSK + 2.4 GHz"],
  "alarms_per_seed": 100,
  "period_rules": {

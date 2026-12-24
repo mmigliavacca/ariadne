@@ -65,7 +65,8 @@ def clocks(job):
 
 
 def with_rule(cfg, rule):
-    return {**cfg, "chain": {**cfg["chain"], **cfg["period_rules"][rule]}}
+    return {**cfg, "chain": {**cfg["chain"], **cfg["period_rules"][rule]},
+            "traffic": {**cfg["traffic"], "turnaround_s": cfg["pause_s"]}}
 
 
 def airtime(job):
@@ -97,6 +98,7 @@ def crowded_map(relays, people, branches, crowded):
 
 
 def summarise_airtime(cfg, rows):
+    cfg = with_rule(cfg, "no wait")
     print("\ncalculated, everybody after the same node: share of the time in transmission, and round")
     for candidate in cfg["presence_candidates"]:
         radios = [cfg["radios"][name] for name in cfg["candidates"][candidate]]

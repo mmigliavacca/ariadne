@@ -1,6 +1,6 @@
 # Plan: airtime of each node at 869.5 MHz
 
-Run `relay-chain-014`. Written on 2026-12-24, after a trial with one tunnel and before the recorded run.
+Run `relay-chain-015`. Written on 2026-12-24, after a trial with one tunnel and before the recorded run.
 
 ## Question
 
@@ -33,3 +33,7 @@ The rule must keep every node at 8 % or less in every network. Among the rules t
 
 * Perfect clocks. With the expected ones the latencies were the same, see [relay-chain-003](../experiments/relay-chain-003.md).
 * Rare messages are not counted: a relay that joins, a node that asks for a map it missed. RAD-03 leaves room for them.
+
+## Changes during the work
+
+Run `relay-chain-014` had a pause of 1 ms between turns instead of 2 ms, because the configuration file couldn't change it. Its results are not used. Run `relay-chain-015` repeats it with the right pause.
