@@ -15,7 +15,7 @@ A network of n nodes, entrance and people included, takes 2 n - 1 turns, whateve
 
 ## Time
 
-The entrance gives the time. A node sets its clock from each message it hears, if the news of that message is at least as recent as its own. The pause between two turns is 2 ms, and a node starts listening at least 1.3 ms early. Simulated: ordinary ±20 ppm crystals are then enough, see [relay-chain-003](../experiments/relay-chain-003.md).
+The entrance gives the time. A node sets its clock from each message it hears, if the news of that message is at least as recent as its own. The pause between two turns is 2 ms, and a node starts listening at least 1.3 ms early. Simulated: ordinary ±20 ppm crystals are then enough, see [relay-chain-003](../experiments/relay-chain-003.md). In ns-3, listening from 1.5 ms before to 1.5 ms after the expected start, clocks up to 80 ppm work and 100 ppm with 50 µs of timestamp error does not, see [relay-chain-004](../experiments/relay-chain-004.md).
 
 ## Order of the relays
 
@@ -71,12 +71,13 @@ LoRa at 869.5 MHz is too slow: calculated without losses, one round takes about 
 * With every single relay lost in turn, all the others are reached and heard, and exactly the lost one is reported offline.
 * With 30 % of receptions lost and 20 % of the nodes on an old map, two nodes never send in the same turn.
 
-These checks assume that every node hears those one and two steps away. Radio losses are in [relay-chain-001](../experiments/relay-chain-001.md).
+An independent version in ns-3, where each node decides alone, gives the same results: [relay-chain-004](../experiments/relay-chain-004.md).
+
+The checks in `test_turns.py` assume that every node hears those one and two steps away. Radio losses are in [relay-chain-001](../experiments/relay-chain-001.md).
 
 ## Next
 
-1. Cross-check in OMNeT++ with FLoRa.
-2. Measure timestamp errors and switching times on a few real boards.
+1. Measure timestamp errors and switching times on a few real boards.
 
 ## Open
 

@@ -9,7 +9,8 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Metal tunnels.
 * Two parts of a cut network that join again, each with its own time and map.
 * The energy spent listening early in the scheduled relay chain, see [relay-chain-003](experiments/relay-chain-003.md).
-* Cross-check the chain in OMNeT++ with FLoRa. Verify the licence of FLoRa first.
+* Check in ns-3 a relay added during the work, junctions and the dual band.
+* Keep listening for longer after the expected start: it could make very bad clocks work, at the cost of battery.
 * **Bends of 45°.** In a measured tunnel of 1.5 m × 1.5 m they cost up to 20 dB, and the simulator doesn't have them. See [rock-model-001](experiments/rock-model-001.md#check-in-a-measured-cave).
 * The loss of a 90° corner at 2.4 GHz: measurements give 27 dB to 47 dB, calculations more. See [rock-model-001](experiments/rock-model-001.md#corners).
 * Wet rock, and rock with other electrical values.
