@@ -1,6 +1,6 @@
 # technology-screening-001: which radios to simulate
 
-**Result.** No single radio covers both corners and long distances. 869.5 MHz is the only band that crosses a severe corner with a person in the way. In smooth tunnels 2.4 GHz and 1.9 GHz reach much farther in a straight line. A relay with both 869.5 MHz and 2.4 GHz leads the weighted ranking under all three assumptions tested, and goes to the simulations with two alternatives. See the [decision](../decisions/0001-technologies-to-simulate.md).
+**Result.** No single radio covers both corners and long distances. Only the bands below 1 GHz cross a severe corner with a person in the way, and 869.5 MHz reaches farthest among them. In smooth tunnels 2.4 GHz and 1.9 GHz reach much farther in a straight line. A relay with both 869.5 MHz and 2.4 GHz leads the weighted ranking under all three assumptions tested, and goes to the simulations with some alternatives. See the [decision](../decisions/0001-technologies-to-simulate.md).
 
 | Run | Value |
 |---|---|
