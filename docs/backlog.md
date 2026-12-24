@@ -7,10 +7,10 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Slow curves. In a nickel mine they cut the 2.4 GHz reach from 380 m to 120 m.
 * Narrow points along the route. The loss per metre grows quickly below 1.5 m at 868 MHz.
 * Metal tunnels.
-* Two parts of a cut network that join again, each with its own time and map.
 * The energy spent listening early in the scheduled relay chain, see [relay-chain-003](experiments/relay-chain-003.md).
 * Check in ns-3 a relay added during the work, junctions and the dual band.
-* Status delivery with 10 people and LoRa: each status arrives every 20 s against the 30 s of PER-05, so a lost one is late. Check PER-06, and more than two statuses for each message.
+* Ask again for the statuses that are missing. In the worst tunnels fewer than 99 % arrive in their round (PER-06), see [relay-chain-007](experiments/relay-chain-007.md#statuses).
+* With radio losses: more than one junction, a relay that enters the network, people who change relay, and the temporary head of a part cut off. So far only the logic is checked, in `simulation/test_node.py`.
 * People who speak one after the other, with the relay only once at the end: less airtime and shorter rounds, see [relay-chain-006](experiments/relay-chain-006.md#a-further-step-not-simulated).
 * Keep listening for longer after the expected start: it could make very bad clocks work, at the cost of battery.
 * **Bends of 45°.** In a measured tunnel of 1.5 m × 1.5 m they cost up to 20 dB, and the simulator doesn't have them. See [rock-model-001](experiments/rock-model-001.md#check-in-a-measured-cave).

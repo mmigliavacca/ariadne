@@ -30,3 +30,5 @@ The numbers in the protocol document must come from the protocol it describes.
 * Alarms: 99th percentile of 10 s or less, and 99.9 % within 30 s.
 * Status: 99 % or more of the statuses arrive in their own round. If less, the document says so and lists the options.
 * Check: the limits of the earlier plans.
+
+_After run 017, run `relay-chain-018` repeated the exact check with `simulation/relay_chain_final_exact.json`, to confirm a correction in `chain.py`. See [relay-chain-007](../experiments/relay-chain-007.md)._
