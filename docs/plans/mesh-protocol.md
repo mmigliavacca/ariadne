@@ -11,7 +11,11 @@ One message at a time is in the network. It leaves the entrance, passes from rel
 * **Back:** alarms first, then the status of one or two people, and one presence bit for each node.
 * **Free turn:** at the end of each round, for devices that are not in the map yet.
 
-A network of n nodes, entrance and people included, takes 2 n - 1 turns, whatever the number of branches. A node works out its turns from the first message it hears in the round, so it needs no other clock.
+A network of n nodes, entrance and people included, takes 2 n - 1 turns, whatever the number of branches. A node works out its turns from the messages it hears, so it only has to keep time for a few rounds.
+
+## Time
+
+The entrance gives the time. A node sets its clock from each message it hears, if the news of that message is at least as recent as its own. The pause between two turns is 2 ms, and a node starts listening at least 1.3 ms early. Simulated: ordinary ±20 ppm crystals are then enough, see [relay-chain-003](../experiments/relay-chain-003.md).
 
 ## Order of the relays
 
@@ -21,6 +25,8 @@ Every node keeps the same small map: who comes after whom. Each relay has a fixe
 2. It shows green if it hears the last two relays with enough margin. The person can walk on.
 3. It asks to join in the free turn. The entrance gives the change a number and sends it out in two consecutive rounds.
 4. Every node applies the change from the same round. A node with an old map stays silent, and asks a neighbour for what it missed.
+
+Every message says how recent the news from the entrance is. A node may send in its turn, even if this round has not reached it yet, while its news is of the last three rounds. A change is announced in two rounds and applies in the third, so a node that missed it is already silent by then.
 
 | Case | Where the new relay goes |
 |---|---|
@@ -35,30 +41,28 @@ Only the last relay of a branch can be collected. For any other relay the system
 
 The map is a tree. The message goes down the first branch, comes back to the junction, then goes down the next one. People are handled as short moving branches of the relay they hear best.
 
-The first relay of each branch must hear the junction relay and the one before it. Then the loss of the junction relay cuts neither branch. This may need extra relays around the corner, not counted yet.
+The first relay of each branch must hear the junction relay and the one before it. Then the loss of the junction relay cuts neither branch. Simulated: a side tunnel at 90° needs 0 to 1 relays more than a straight one in the median tunnel, and up to 5. The best place for the first one is the crossing itself, see [relay-chain-002](../experiments/relay-chain-002.md).
 
 ## Relays not online
 
 Every relay sends in every round, even without data. Whoever hears it sets its presence bit.
 
-* **Missing for 3 rounds:** the relay is declared not online, to the entrance and to the team. The 3 is an assumption, to be set by the simulation.
+* **Missing for 3 rounds:** the relay is declared not online, to the entrance and to the team. Simulated: a real loss is always found, within 14 s with 75 relays, or 16 s with a pause of 2 ms and 10 people. It is then called *offline* only if a nearby relay used to hear it well and nobody is near that stretch. Otherwise it is *to check*, shown without an alarm sound. False *offline* reports are 0.1 per 8 h at most, see [relay-chain-002](../experiments/relay-chain-002.md).
 * **Offline or unknown:** if a node near the silent relay is online, that relay is *offline*. Relays beyond an interruption are *unknown*, because nobody online is close enough to hear them.
 * **Early warning:** each relay also reports its battery and the quality of its links, one relay per round.
 
 One lost relay leaves the others connected. Two consecutive lost relays cut the network. The part without the entrance elects the relay nearest to it as temporary head after 3 silent rounds, and alarms keep reaching the team there.
 
-## Estimated times
+## Times
 
-Calculated, without lost messages. LoRa uses SF7, 812 kHz at 2.4 GHz and 250 kHz at 869.5 MHz. Messages are 48 B out and 59 B back: a 16 B header, 11 B of presence bits and 32 B of status or alarms. Each turn adds 1 ms. The first and second attempts are the worst case for an alarm raised just after its turn.
+Simulated in [relay-chain-001](../experiments/relay-chain-001.md) with one relay lost. These runs had a pause of 1 ms between turns. With 2 ms the round takes 3.9 s for LoRa with 10 people, and the 99th percentile is 6.2 s. Messages are 48 B out and 93 B back: a 16 B header, 11 B of presence bits, 2 B of confirmations and 64 B for two statuses or the alarms.
 
-| Radio | Relays, people | Round | Alarm at the entrance, first / second attempt | Relay not online after 3 rounds |
-|---|---|---|---|---|
-| LoRa 2.4 GHz | 50, 4 | 1.9 s | 2.9 s / 4.8 s | 5.7 s |
-| LoRa 2.4 GHz | 75, 10 | 3.0 s | 4.5 s / 7.5 s | 8.9 s |
-| FSK 869.5 MHz, 50 kbit/s | 75, 10 | 2.0 s | 3.0 s / 5.0 s | 5.9 s |
-| LoRa 869.5 MHz | 75, 10 | 9.2 s | 14.2 s / 23.4 s | 27.7 s |
+| Radio | 75 relays, 10 people: round | Alarm at the entrance, 99th percentile / maximum |
+|---|---|---|
+| LoRa 2.4 GHz | 3.7 s | 6.0 s / 9.8 s |
+| FSK 869.5 MHz, 50 kbit/s | 2.5 s | 4.1 s / 6.3 s |
 
-With 75 relays and 10 people on LoRa at 2.4 GHz, 10 rounds fit in 30 s. That is exactly one status per person (PER-05), with no room for a repeat. Two statuses per message leave room, and bring the round to 3.6 s and the second attempt to 9.3 s. LoRa at 869.5 MHz misses PER-01.
+LoRa at 869.5 MHz is too slow: calculated without losses, one round takes about 11 s with 75 relays and 10 people, and an alarm up to 18 s.
 
 ## Checked so far
 
@@ -67,16 +71,16 @@ With 75 relays and 10 people on LoRa at 2.4 GHz, 10 rounds fit in 30 s. That is 
 * With every single relay lost in turn, all the others are reached and heard, and exactly the lost one is reported offline.
 * With 30 % of receptions lost and 20 % of the nodes on an old map, two nodes never send in the same turn.
 
-These checks assume that every node hears those one and two steps away. They say nothing about radio margins.
+These checks assume that every node hears those one and two steps away. Radio losses are in [relay-chain-001](../experiments/relay-chain-001.md).
 
 ## Next
 
-1. Simulate the chain in `mesh.py` with fading, people, failures and clock errors, and compare it with flooding on the same tunnels, seeds and traffic.
-2. Set from it the number of silent rounds, the statuses per message and the repeats of a change, and check false offline reports.
-3. Cross-check in OMNeT++ with FLoRa, then on a few real boards.
+1. Cross-check in OMNeT++ with FLoRa.
+2. Measure timestamp errors and switching times on a few real boards.
 
 ## Open
 
 * How the two maps merge when an interrupted network is joined again, if relays were added in both parts.
 * Keys, and how a new relay proves that it belongs to the team (SEC-01, SEC-02).
-* Relays around a corner at a junction.
+* How a part cut off, which kept its own time, takes the time of the entrance again.
+* Relays placed in two branches at the same time.

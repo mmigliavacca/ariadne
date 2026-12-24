@@ -21,12 +21,15 @@ from mesh import (Band, Route, airtime_s, coverage, place_relays, simulate_alarm
                   single_losses_survived, slot_time_s)
 
 
-def load(path):
+def read(path):
+    """A configuration file, on top of the one it extends."""
     with open(path) as file:
         cfg = json.load(file)
-    if "extends" in cfg:
-        with open(cfg["extends"]) as file:
-            cfg = {**json.load(file), **cfg}
+    return {**read(cfg["extends"]), **cfg} if "extends" in cfg else cfg
+
+
+def load(path):
+    cfg = read(path)
     with open(cfg["radios_file"]) as file:
         screening = json.load(file)
     cfg["traffic"] = screening["traffic"]

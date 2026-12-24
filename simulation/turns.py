@@ -6,6 +6,8 @@ See docs/plans/mesh-protocol.md for the protocol these functions describe.
 import copy
 
 BASE = 0
+NEWS_ROUNDS = 3  # a node may send with news of the last three rounds, this one included
+ANNOUNCE_ROUNDS = NEWS_ROUNDS - 1  # a change is announced in these rounds, and applies from the next one
 
 
 class RelayMap:
@@ -111,6 +113,16 @@ def run_round(true_map, copies, lost=(), heard=lambda sender, receiver: True):
                     reached.add(node)
                     knows[node] |= knows[active[0]]
     return senders, reached, knows[BASE]
+
+
+def may_send(round_now, news, map_version, version_in_force):
+    """Whether a node transmits in its turn.
+
+    news is the latest round whose news from the base has reached the node, directly or through others:
+    each message carries the news of its sender. A change is announced in ANNOUNCE_ROUNDS rounds
+    before it applies, so a node that has not heard of it is silent by then. version_in_force is what the node knows.
+    """
+    return round_now - news < NEWS_ROUNDS and map_version == version_in_force
 
 
 def not_online(relay_map, at_base):

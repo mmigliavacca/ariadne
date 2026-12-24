@@ -1,0 +1,17 @@
+{
+ "run_id": "relay-chain-006",
+ "extends": "simulation/relay_chain.json",
+ "clock_common": {"rounds_before": 4, "switch_s": 0.0003, "hop_delay_s": 1e-6},
+ "clocks": {
+  "perfect, pause 1 ms": {"error_ppm": 0, "timestamp_error_s": 0, "pause_s": 0.001},
+  "40 ppm, 15 us, pause 1 ms": {"error_ppm": 40, "timestamp_error_s": 15e-6, "pause_s": 0.001},
+  "40 ppm, 15 us, pause 2 ms": {"error_ppm": 40, "timestamp_error_s": 15e-6, "pause_s": 0.002},
+  "100 ppm, 50 us, pause 1 ms": {"error_ppm": 100, "timestamp_error_s": 50e-6, "pause_s": 0.001},
+  "100 ppm, 50 us, pause 2 ms": {"error_ppm": 100, "timestamp_error_s": 50e-6, "pause_s": 0.002}
+ },
+ "clock_scenarios": {
+  "rock, 4 people, relay lost": {"lost": 1},
+  "rock, 10 people, 3 alarms, relay lost": {"lost": 1, "team": "10 people"},
+  "rock, 4 people, links 10 dB worse, relay lost": {"lost": 1, "later_loss_db": 10}
+ }
+}

@@ -30,5 +30,5 @@ Relays already stand in a line and each one hears the two before it (PER-10). Th
 
 ## What could change this
 
-* The simulation with radio losses, not run yet, compared with flooding on the same scenarios.
+* The simulation with radio losses confirms the chain, see [relay-chain-001](../experiments/relay-chain-001.md). Flooding stays faster with 4 people.
 * A test on real boards. The closest published test of a similar chain has [7 nodes](https://pmc.ncbi.nlm.nih.gov/articles/PMC7867064/).

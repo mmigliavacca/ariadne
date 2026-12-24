@@ -1,0 +1,26 @@
+{
+ "run_id": "relay-chain-002",
+ "extends": "simulation/mesh_rock_model.json",
+ "candidates": {
+  "A FSK + 2.4 GHz": ["FSK 869.5 MHz 50 kbit/s", "LoRa 2.4 GHz SF7/812"],
+  "B FSK 869.5 MHz": ["FSK 869.5 MHz 50 kbit/s"],
+  "C DECT NR+ 1.9 GHz": ["DECT NR+ 1.9 GHz"],
+  "D LoRa 2.4 GHz": ["LoRa 2.4 GHz SF7/812"],
+  "D 802.15.4 2.4 GHz": ["802.15.4 2.4 GHz"]
+ },
+ "chain": {"out_bytes": 48, "back_bytes": 93, "longest_streak": 6,
+  "report_rounds": 3, "offline_signal_db": [3, 6, 10]},
+ "presence_candidates": ["A FSK + 2.4 GHz", "D LoRa 2.4 GHz"],
+ "presence_rounds": 100,
+ "network_scenarios": {
+  "rock, 4 people, relay lost": {"lost": 1},
+  "rock, 10 people, 3 alarms, relay lost": {"lost": 1, "team": "10 people"},
+  "rock, 4 people, links 10 dB worse, relay lost": {"lost": 1, "later_loss_db": 10},
+  "concrete, 4 people, relay lost": {"lost": 1, "walls": "concrete"}
+ },
+ "presence_scenarios": {
+  "rock, 4 people, relay lost": {"lost": 1},
+  "rock, 4 people, links 10 dB worse, relay lost": {"lost": 1, "later_loss_db": 10},
+  "rock, 4 people, two consecutive relays lost": {"lost": 2}
+ }
+}
