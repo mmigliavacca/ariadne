@@ -46,6 +46,18 @@ def test_an_alarm_takes_one_round_with_perfect_links():
     assert presence.all()
 
 
+def test_an_alarm_raised_while_the_person_is_sending_waits_for_the_next_round():
+    margins, kinds = network()
+    alive = np.ones((1, len(kinds)), bool)
+    chain = Chain(QUIET, BANDS, [margins], kinds, alive, np.random.default_rng(0))
+    alarms, confirmed = np.zeros((2, 1, len(kinds), 1), bool)
+    turn = chain.order[0].tolist().index(len(kinds) - 1)
+    raised_s = np.full((1, len(kinds), 1), np.inf)
+    raised_s[0, -1, 0] = chain.starts_s[0, turn] + 1e-4
+    assert np.isinf(chain.run_round(alarms, raised_s, confirmed)[0][0, 0, 0])
+    assert np.isfinite(chain.run_round(alarms, raised_s - chain.round_s, confirmed)[0][0, 0, 0])
+
+
 def test_the_confirmation_reaches_the_sender_in_the_next_round():
     margins, kinds = network()
     _, _, known, _ = one_alarm(margins, kinds, rounds=2)

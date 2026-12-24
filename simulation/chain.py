@@ -64,6 +64,7 @@ class Chain:
         best = np.max(margins, axis=0)
         maps = [attach_people(best[t], self.relays, cfg["reference"]["rule"]["margin_db"], parents)
                 for t in range(self.trials)]
+        self.maps = maps
         self.order = np.array([turns(m) for m in maps])
         first = np.zeros(self.order.shape, bool)
         for t, order in enumerate(self.order):
@@ -104,7 +105,7 @@ class Chain:
             sender, end_s = self.order[:, turn], self.ends_s[:, turn]
             awake = self.round - self.news[rows, sender] < NEWS_ROUNDS
             sending = awake & self.alive[rows, sender]
-            own = raised_s[rows, sender] <= end_s[:, None]  # an alarm raised before this turn
+            own = raised_s[rows, sender] <= self.starts_s[:, turn][:, None]  # an alarm raised before this turn
             alarms[rows, sender] |= own & sending[:, None]
             fail = np.ones((trials, n), np.float32)
             to_person = self.moving[None, :] | self.moving[sender][:, None]
@@ -159,15 +160,21 @@ def lose(alive, relays, count, rng):
     return first
 
 
+def network_after_loss(cfg, bands, route, relays_m, next_m, team, trials, lost, stream):
+    """Links and working nodes of every trial. stream separates the draws of different uses."""
+    rng = np.random.default_rng([route.seed, stream])
+    nodes_m, kinds, margins = team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng)
+    alive = np.ones((trials, len(kinds)), bool)
+    first = lose(alive, len(relays_m), lost, rng)
+    return rng, nodes_m, kinds, margins, alive, first
+
+
 def simulate_chain_alarms(cfg, bands, route, relays_m, next_m, team, trials, lost, clock=None):
     """The scenario of mesh.simulate_alarms, with the same draws for links, losses and alarms.
 
     clock: settings of the clocks, whose draws are separate from the others.
     """
-    rng = np.random.default_rng([route.seed, 4])
-    _, kinds, margins = team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng)
-    alive = np.ones((trials, len(kinds)), bool)
-    lose(alive, len(relays_m), lost, rng)
+    rng, _, kinds, margins, alive, _ = network_after_loss(cfg, bands, route, relays_m, next_m, team, trials, lost, 4)
     if clock is None:
         return follow_alarms(cfg, bands, margins, kinds, alive, team, rng)
     clocks = Clocks(clock, alive.shape, np.random.default_rng([route.seed, 9]))
@@ -176,20 +183,25 @@ def simulate_chain_alarms(cfg, bands, route, relays_m, next_m, team, trials, los
             "smallest_gap_s": float(clocks.smallest_gap_s), "largest_offset_s": float(clocks.largest_offset_s)}
 
 
+def draw_alarms(cfg, bands, margins, kinds, alive, team, rng, parents=None, clocks=None):
+    """The chain, the people who raise an alarm in each trial, the nodes with a path, and the time in the round."""
+    trials, n = alive.shape
+    relays = int(np.sum(kinds == RELAY))
+    order = np.argsort(rng.random((trials, n - relays)), axis=1)[:, :team["alarms"]] + relays
+    path = connected(margins, alive, np.zeros(trials, int), 0)
+    chain = Chain(cfg, bands, margins, kinds, alive, rng, parents, clocks)
+    return chain, order, path, rng.random(trials) * chain.round_s
+
+
 def follow_alarms(cfg, bands, margins, kinds, alive, team, rng, parents=None, clocks=None, rounds_before=0):
     """Alarms from random people at a random time, followed until the time limit.
 
     rounds_before: rounds without alarms that come first, so that clocks have time to drift.
     """
     trials, n = alive.shape
-    relays = int(np.sum(kinds == RELAY))
-    order = np.argsort(rng.random((trials, n - relays)), axis=1)[:, :team["alarms"]] + relays
+    chain, order, path, wait_s = draw_alarms(cfg, bands, margins, kinds, alive, team, rng, parents, clocks)
     rows = np.arange(trials)
-    path = connected(margins, alive, np.zeros(trials, int), 0)
-    chain = Chain(cfg, bands, margins, kinds, alive, rng, parents, clocks)
-
     count = order.shape[1]
-    wait_s = rng.random(trials) * chain.round_s
     raised_s = np.full((trials, n, count), np.inf)
     for a in range(count):
         raised_s[rows, order[:, a], a] = wait_s
@@ -239,12 +251,10 @@ def simulate_presence(cfg, bands, route, relays_m, next_m, team, trials, lost, r
     "offline x dB": the same for report_rounds, and that relay measured it at x dB or more with
     nobody near. "to check x dB": reported by silence, but not offline by that rule.
     """
-    rng = np.random.default_rng([route.seed, 6])
-    nodes_m, kinds, margins = team_in_tunnel(cfg, bands, route, relays_m, next_m, team, trials, rng)
+    rng, nodes_m, kinds, margins, alive, first = network_after_loss(
+        cfg, bands, route, relays_m, next_m, team, trials, lost, 6)
     n, relays = len(kinds), len(relays_m)
     rows = np.arange(trials)
-    alive = np.ones((trials, n), bool)
-    first = lose(alive, relays, lost, rng)
     chain = Chain(cfg, bands, margins, kinds, alive, rng)
     settings = cfg["chain"]
     signal_db = np.max(margins, axis=0)[:, :relays, :relays]

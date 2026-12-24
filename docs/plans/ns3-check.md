@@ -1,0 +1,44 @@
+# Plan: check the scheduled relay chain in ns-3
+
+Run `relay-chain-007`. Written on 2026-12-24, before the recorded run. It follows [decision 0004](../decisions/0004-scheduled-relay-chain.md) and the results in [relay-chain-001](../experiments/relay-chain-001.md) to [003](../experiments/relay-chain-003.md).
+
+## Why ns-3 and not OMNeT++
+
+OMNeT++ was the first choice. Its [license](https://github.com/omnetpp/omnetpp/blob/omnetpp-6.1.0/doc/License) is free only for noncommercial use, and names the "design of commercial hardware or software networking products" among the commercial ones. Ariadne is meant as a product, so OMNeT++ would need a paid license (OMNEST). FLoRa is LGPL-3.0, but needs OMNeT++.
+
+ns-3 is GPL-2.0-only, also for commercial use, and so is its LoRa module. Nothing was built or run with OMNeT++.
+
+## Question
+
+Does an independent, event-driven implementation of the protocol give the same results as `simulation/chain.py`?
+
+`chain.py` advances the whole network one turn at a time, and knows the state of every node. In ns-3 each node is a separate program with its own clock. It knows only the map and the bytes it received, and decides alone when to send and when to listen.
+
+## What is shared, and what is not
+
+| Part | Source |
+|---|---|
+| Tunnels, relays, losses of every link, people, lost relay, time of the alarm | Exported from our simulator, so it is **not** checked here |
+| Short-term fading and share of messages lost near the sensitivity | Same formulas, other random draws |
+| Turns, airtime, clocks, messages in bytes, listening, overlaps, half-duplex radio | Written again in C++, or taken from ns-3 and its LoRa module |
+
+## Steps
+
+1. **Exact check.** No fading, perfect clocks, and every link either works or does not. Nothing is random, so each alarm must arrive in the same turn in both simulators.
+2. **Alarms.** With fading and clocks of ±40 ppm, a pause of 2 ms: 4 people, and 10 people with 3 alarms, one relay lost, rock with 10 cm of roughness, LoRa 2.4 GHz. 30 tunnels with 20 trials each, the same in both.
+3. **Reports.** Relays reported as silent for 3 rounds, with links 10 dB worse, where false reports are frequent enough to compare: 30 tunnels, 3 trials, 100 rounds.
+
+## What settles it
+
+* Step 1: the same turn for every alarm. Any difference is explained, and fixed on the wrong side.
+* Step 2: the medians within 0.2 s, the 99th percentiles within 1 s, and the same alarms delivered in 30 s, apart from single cases.
+* Step 3: the counts of false reports within the spread expected from chance (two standard deviations of a Poisson count).
+* The messages fit in 48 B and 93 B when written as real bytes.
+
+## Not covered
+
+A wrong model of the tunnel would give the same wrong result in both. Only measurements can check that.
+
+## Changes during the work
+
+A trial with 4 tunnels showed that `chain.py` accepted an alarm raised while its sender was already transmitting, and put it in that same message. In ns-3 it waits for the next round, as it must. `chain.py` is corrected before the recorded run. The alarms of runs 002, 005 and 006 were a little optimistic: run `relay-chain-008` repeats the alarms of run 002 with the correction (`simulation/relay_chain_fixed.json`).

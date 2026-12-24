@@ -1,0 +1,14 @@
+{
+ "run_id": "relay-chain-007",
+ "extends": "simulation/relay_chain.json",
+ "ns3_candidate": "D LoRa 2.4 GHz",
+ "ns3_clock": {"rounds_before": 4, "switch_s": 0.0003, "hop_delay_s": 1e-6,
+  "error_ppm": 40, "timestamp_error_s": 15e-6, "pause_s": 0.002, "listen_early_s": 0.0015},
+ "ns3_scenarios": {
+  "exact, 4 people": {"step": "exact", "trials": 20, "lost": 1},
+  "exact, 10 people, 3 alarms": {"step": "exact", "trials": 20, "lost": 1, "team": "10 people"},
+  "alarms, 4 people": {"step": "alarms", "trials": 20, "lost": 1},
+  "alarms, 10 people, 3 alarms": {"step": "alarms", "trials": 20, "lost": 1, "team": "10 people"},
+  "reports, 4 people, links 10 dB worse": {"step": "reports", "trials": 3, "rounds": 100, "lost": 1, "later_loss_db": 10}
+ }
+}
