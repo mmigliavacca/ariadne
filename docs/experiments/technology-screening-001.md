@@ -1,5 +1,7 @@
 # technology-screening-001: which radios to simulate
 
+> **Correction, 2026-12-24.** The corner losses used here (40 dB at 915 MHz, 56 dB at 2450 MHz, and 33 dB in the milder corner) were read from the wrong columns of source [13]: they were measured at 5.8 GHz. With vertical antennas the source gives 47 dB, 40 dB and 30 dB at 915 MHz, and 28 dB, 47 dB and 27 dB at 2450 MHz, in three sites. The comparison at corners is therefore wrong, and it was too favourable to 869.5 MHz. The other results don't use these values. See [rock-model-001](rock-model-001.md#corners).
+
 **Result.** No single radio covers both corners and long distances. Only the bands below 1 GHz cross a severe corner with a person in the way, and 869.5 MHz reaches farthest among them. In smooth tunnels 2.4 GHz and 1.9 GHz reach much farther in a straight line. A relay with both 869.5 MHz and 2.4 GHz leads the weighted ranking under all three assumptions tested, and goes to the simulations with some alternatives. See the [decision](../decisions/0001-technologies-to-simulate.md).
 
 | Run | Value |

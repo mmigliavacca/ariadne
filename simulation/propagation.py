@@ -78,10 +78,15 @@ class Tunnel:
         # 4 pi / (2 beta) per mode, times the wavelength / 4 pi of an isotropic receiver
         return np.abs(self.wavelength_m / (2 * self.beta) * self.shape(*tx_xy_m) * self.shape(*rx_xy_m)) ** 2
 
-    def loss_db(self, distance_m, tx_xy_m, rx_xy_m):
-        """Local mean of the loss between isotropic antennas: the powers of the modes are added."""
+    def loss_db(self, distance_m, tx_xy_m, rx_xy_m, slowest_gain_db=0.0):
+        """Local mean of the loss between isotropic antennas: the powers of the modes are added.
+
+        slowest_gain_db: correction to the mode that travels farthest, for walls that change its shape.
+        """
         decay = np.exp(-np.outer(np.atleast_1d(distance_m), self.loss_np_per_m))
-        return -10 * np.log10(np.maximum(decay @ self.coupling(tx_xy_m, rx_xy_m), 1e-30))
+        coupling = self.coupling(tx_xy_m, rx_xy_m)
+        coupling[self.loss_np_per_m.argmin()] *= 10 ** (slowest_gain_db / 10)
+        return -10 * np.log10(np.maximum(decay @ coupling, 1e-30))
 
 
 def ray_loss_db(frequency_hz, width_m, height_m, distance_m, tx_xy_m, rx_xy_m,

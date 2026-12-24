@@ -1,0 +1,262 @@
+{
+ "run_id": "mesh-simulation-004",
+ "extends": "simulation/mesh.json",
+ "max_relays": 75,
+ "corner_loss_db": [
+  [
+   47,
+   28
+  ],
+  [
+   40,
+   47
+  ],
+  [
+   30,
+   27
+  ]
+ ],
+ "corner_reduction_10m": [
+  0.06,
+  -0.29
+ ],
+ "walls": {
+  "concrete": {
+   "size_factor": 1.0,
+   "tilt_deg": 0.0,
+   "spread_db": [
+    0.3,
+    0.3
+   ]
+  },
+  "rock, first model": {
+   "size_factor": 0.875,
+   "tilt_deg": 0.7,
+   "spread_db": [
+    2.6,
+    1.2
+   ]
+  },
+  "rock 3 cm": {
+   "loss_table": "simulation/rock_loss.json",
+   "roughness_m": 0.03,
+   "roughness_spread": 0.22,
+   "spread_db": [
+    1.5,
+    1.0
+   ]
+  },
+  "rock 5 cm": {
+   "loss_table": "simulation/rock_loss.json",
+   "roughness_m": 0.05,
+   "roughness_spread": 0.22,
+   "spread_db": [
+    1.5,
+    1.0
+   ]
+  },
+  "rock 7.5 cm": {
+   "loss_table": "simulation/rock_loss.json",
+   "roughness_m": 0.075,
+   "roughness_spread": 0.22,
+   "spread_db": [
+    1.5,
+    1.0
+   ]
+  },
+  "rock 10 cm": {
+   "loss_table": "simulation/rock_loss.json",
+   "roughness_m": 0.1,
+   "roughness_spread": 0.22,
+   "spread_db": [
+    1.5,
+    1.0
+   ]
+  },
+  "rock 12.5 cm": {
+   "loss_table": "simulation/rock_loss.json",
+   "roughness_m": 0.125,
+   "roughness_spread": 0.22,
+   "spread_db": [
+    1.5,
+    1.0
+   ]
+  },
+  "rock 15 cm": {
+   "loss_table": "simulation/rock_loss.json",
+   "roughness_m": 0.15,
+   "roughness_spread": 0.22,
+   "spread_db": [
+    1.5,
+    1.0
+   ]
+  },
+  "rock 19 cm": {
+   "loss_table": "simulation/rock_loss.json",
+   "roughness_m": 0.19,
+   "roughness_spread": 0.22,
+   "spread_db": [
+    1.5,
+    1.0
+   ]
+  }
+ },
+ "reference": {
+  "walls": "rock 10 cm",
+  "section_m": [
+   1.5,
+   2.0
+  ],
+  "corners_per_km": 1,
+  "relay_position": "off wall",
+  "rule": {
+   "margin_db": 10,
+   "hears": 2
+  }
+ },
+ "placement_scenarios": {
+  "rock 10 cm": {},
+  "concrete": {
+   "walls": "concrete"
+  },
+  "first rock model": {
+   "walls": "rock, first model"
+  },
+  "rock 3 cm": {
+   "walls": "rock 3 cm"
+  },
+  "rock 5 cm": {
+   "walls": "rock 5 cm"
+  },
+  "rock 7.5 cm": {
+   "walls": "rock 7.5 cm"
+  },
+  "rock 12.5 cm": {
+   "walls": "rock 12.5 cm"
+  },
+  "rock 15 cm": {
+   "walls": "rock 15 cm"
+  },
+  "first rock model, 0.1 m from the wall": {
+   "walls": "rock, first model",
+   "relay_position": "wall"
+  },
+  "rock 5 cm, 0.1 m from the wall": {
+   "walls": "rock 5 cm",
+   "relay_position": "wall"
+  },
+  "rock 10 cm, 0.1 m from the wall": {
+   "walls": "rock 10 cm",
+   "relay_position": "wall"
+  },
+  "rock 15 cm, 0.1 m from the wall": {
+   "walls": "rock 15 cm",
+   "relay_position": "wall"
+  },
+  "rock 10 cm, relays on the floor": {
+   "relay_position": "floor"
+  },
+  "rock 10 cm, hears one relay": {
+   "walls": "rock 10 cm",
+   "rule": {
+    "margin_db": 10,
+    "hears": 1
+   }
+  },
+  "rock 15 cm, hears one relay": {
+   "walls": "rock 15 cm",
+   "rule": {
+    "margin_db": 10,
+    "hears": 1
+   }
+  },
+  "rock 10 cm, no corners": {
+   "corners_per_km": 0
+  },
+  "rock 10 cm, 5 corners per km": {
+   "corners_per_km": 5
+  },
+  "rock 10 cm, 2.4 GHz at 20 dBm": {
+   "walls": "rock 10 cm",
+   "extra_power_db": {
+    "LoRa 2.4 GHz SF7/812": 10,
+    "802.15.4 2.4 GHz": 7
+   }
+  },
+  "rock 15 cm, 2.4 GHz at 20 dBm": {
+   "walls": "rock 15 cm",
+   "extra_power_db": {
+    "LoRa 2.4 GHz SF7/812": 10,
+    "802.15.4 2.4 GHz": 7
+   }
+  },
+  "mine 3.0 x 2.55 m, 19 cm": {
+   "walls": "rock 19 cm",
+   "section_m": [
+    3.0,
+    2.55
+   ]
+  },
+  "mine 6 x 5 m, 19 cm": {
+   "walls": "rock 19 cm",
+   "section_m": [
+    6.0,
+    5.0
+   ]
+  }
+ },
+ "link_tunnels": [
+  [
+   "concrete",
+   [
+    1.5,
+    2.0
+   ]
+  ],
+  [
+   "rock, first model",
+   [
+    1.5,
+    2.0
+   ]
+  ],
+  [
+   "rock 5 cm",
+   [
+    1.5,
+    2.0
+   ]
+  ],
+  [
+   "rock 10 cm",
+   [
+    1.5,
+    2.0
+   ]
+  ],
+  [
+   "rock 15 cm",
+   [
+    1.5,
+    2.0
+   ]
+  ]
+ ],
+ "link_positions": [
+  "wall",
+  "off wall"
+ ],
+ "network_scenarios": {
+  "rock 10 cm, relay lost": {
+   "lost_relay": true
+  },
+  "rock 10 cm, links 10 dB worse later, relay lost": {
+   "lost_relay": true,
+   "later_loss_db": 10
+  },
+  "rock 10 cm, 10 people, 3 alarms, relay lost": {
+   "team": "10 people",
+   "lost_relay": true
+  }
+ }
+}

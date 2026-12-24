@@ -43,12 +43,12 @@ def setup(cfg, scenario, candidate, seed):
 def links(cfg):
     """Longest link with the placing margin, in an average tunnel, without fading. No random part."""
     result = {}
-    for walls, section in (("concrete", [1.5, 2.0]), ("rock", [1.5, 2.0]), ("rock", [3.0, 2.55])):
-        for position in ("centre", "wall", "floor"):
+    for walls, section in cfg["link_tunnels"]:
+        for position in cfg["link_positions"]:
             scenario = {"walls": walls, "section_m": section, "relay_position": position, "corners_per_km": 0}
             for name in dict.fromkeys(r for c in cfg["candidates"].values() for r in c):
                 route = Route(cfg, {**cfg["reference"], **scenario}, 0)
-                route.wall_draws[:] = 0
+                route.wall_draws[:] = route.roughness_draw = 0
                 band = Band(cfg, cfg["radios"][name], route)
                 margin = band.table[0] - cfg["reference"]["rule"]["margin_db"]
                 row = {"straight": reach(band.grid_m, margin)}

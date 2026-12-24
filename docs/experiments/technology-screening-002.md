@@ -1,5 +1,7 @@
 # technology-screening-002: the 868.0 MHz to 868.6 MHz band
 
+> **Correction, 2026-12-24.** The corner losses used here (40 dB at 915 MHz, 56 dB at 2450 MHz, and 33 dB in the milder corner) were read from the wrong columns of source [13]: they were measured at 5.8 GHz. With vertical antennas the source gives 47 dB, 40 dB and 30 dB at 915 MHz, and 28 dB, 47 dB and 27 dB at 2450 MHz, in three sites. The comparison at corners is therefore wrong, and it was too favourable to 869.5 MHz. The other results don't use these values. See [rock-model-001](rock-model-001.md#corners).
+
 **Result.** With 25 mW, this band reaches 40 m to 50 m less than 869.5 MHz with 500 mW. Its 1 % duty cycle also excludes LoRa SF7, even with 4 people, unless status messages are combined or the radio listens before transmitting. FSK fits with 4 people.
 
 Same method, assumptions and limits as [technology-screening-001](technology-screening-001.md), with two settings added. All earlier values are unchanged.
