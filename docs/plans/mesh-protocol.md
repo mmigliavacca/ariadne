@@ -37,13 +37,13 @@ Only the last relay of a branch can be collected. For any other relay the system
 
 The map is a tree. The message goes down the first branch, comes back to the junction, then goes down the next one. People are handled as short moving branches of the relay they hear best.
 
-The first relay of each branch must hear the junction relay and the one before it. Then the loss of the junction relay cuts neither branch. This may need extra relays around the corner, not counted yet.
+The first relay of each branch must hear the junction relay and the one before it. Then the loss of the junction relay cuts neither branch. Simulated: a side tunnel at 90° needs 0 to 1 relays more than a straight one in the median tunnel, and up to 5. The best place for the first one is the crossing itself, see [relay-chain-002](../experiments/relay-chain-002.md).
 
 ## Relays not online
 
 Every relay sends in every round, even without data. Whoever hears it sets its presence bit.
 
-* **Missing for 3 rounds:** the relay is declared not online, to the entrance and to the team. Simulated: a real loss is always found, within 14 s with 75 relays. False reports are 0.5 to 1.4 per 8 h, more than the 0.1 wanted, and come from the last relays when the team stands before them.
+* **Missing for 3 rounds:** the relay is declared not online, to the entrance and to the team. Simulated: a real loss is always found, within 14 s with 75 relays. It is then called *offline* only if a nearby relay used to hear it well and nobody is near that stretch. Otherwise it is *to check*, shown without an alarm sound. False *offline* reports are 0.1 per 8 h at most, see [relay-chain-002](../experiments/relay-chain-002.md).
 * **Offline or unknown:** if a node near the silent relay is online, that relay is *offline*. Relays beyond an interruption are *unknown*, because nobody online is close enough to hear them.
 * **Early warning:** each relay also reports its battery and the quality of its links, one relay per round.
 
@@ -71,12 +71,11 @@ These checks assume that every node hears those one and two steps away. Radio lo
 
 ## Next
 
-1. Tell a last relay hidden by the team from one that is offline.
-2. Simulate a junction with radio losses, and clock errors.
-3. Cross-check in OMNeT++ with FLoRa, then on a few real boards.
+1. Simulate clock errors.
+2. Cross-check in OMNeT++ with FLoRa, then on a few real boards.
 
 ## Open
 
 * How the two maps merge when an interrupted network is joined again, if relays were added in both parts.
 * Keys, and how a new relay proves that it belongs to the team (SEC-01, SEC-02).
-* Relays around a corner at a junction.
+* Relays placed in two branches at the same time.

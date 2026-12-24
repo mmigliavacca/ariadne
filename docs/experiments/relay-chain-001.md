@@ -54,7 +54,7 @@ False reports per 8 h while the team stands at the far end, and time from a real
 * Two consecutive relays lost are both reported, in every trial, within the same time.
 * Each line covers 30 missions of 8 h, in only 30 tunnels, so rates below about 0.1 can't be told from zero.
 
-**Proposed rule:** three silent rounds. If the relay is one of the last two and people stand before it, say "check the last relay" instead of "offline". This change is not simulated.
+**Proposed rule:** three silent rounds. If the relay is one of the last two and people stand before it, say "check the last relay" instead of "offline". Tested later in [relay-chain-002](relay-chain-002.md), which meets the target with a more precise rule.
 
 ## Differences and limits
 
