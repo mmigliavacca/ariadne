@@ -1,5 +1,5 @@
 {
- "run_id": "mesh-simulation-001",
+ "run_id": "mesh-simulation-002",
  "radios_file": "analysis/technology_screening.json",
  "candidates": {
   "A LoRa + 2.4 GHz": [
@@ -34,7 +34,7 @@
  "step_m": 5,
  "length_m": 10000,
  "max_link_m": 2500,
- "coverage_window_m": 600,
+ "coverage_window_m": 2500,
  "give_up_m": 30,
  "corner_loss_db": [
   [
@@ -173,6 +173,20 @@
    }
   },
   "2.4 GHz at 20 dBm": {
+   "extra_power_db": {
+    "LoRa 2.4 GHz SF7/812": 10,
+    "802.15.4 2.4 GHz": 7
+   }
+  },
+  "0.3 m from the wall, hears one relay": {
+   "relay_position": "off wall",
+   "rule": {
+    "margin_db": 10,
+    "hears": 1
+   }
+  },
+  "0.3 m from the wall, 2.4 GHz at 20 dBm": {
+   "relay_position": "off wall",
    "extra_power_db": {
     "LoRa 2.4 GHz SF7/812": 10,
     "802.15.4 2.4 GHz": 7
