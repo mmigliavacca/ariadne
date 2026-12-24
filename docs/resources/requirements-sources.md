@@ -1,4 +1,4 @@
-# Sources for the requirements
+# Sources for the requirements and the first calculations
 
 All sources were consulted on 2026-12-24. They were read online through a tool that extracts and summarises the text, because the cloud environment could not download the original files. **Check the values in the original documents before using them for a hardware decision.** No copy is kept in this repository.
 
@@ -16,6 +16,10 @@ All sources were consulted on 2026-12-24. They were read online through a tool t
 | 10 | European Union, [Directive 2014/34/EU, Annex I](https://legislation.gov.uk/eudr/2014/34/annex/I?view=plain) | 2014 | Public law, UK copy | Equipment categories for explosive atmospheres |
 | 11 | Italy, [Presidential Decree 320 of 20 March 1956](https://www.normativasicurezzalavoro.it/d-p-r-20-marzo-1956-n-320-norme-per-la-prevenzione-degli-infortuni-e-ligiene-del-lavoro-in-sotterraneo/), articles 11, 71, 73 and 79 | 1956, later changes not checked | Public law, copy on a third-party site | Explosion-proof equipment, signalling to the outside |
 | 12 | European Union, [Regulation (EU) 2016/679, Article 9](https://gdpr-info.eu/art-9/) | 2016 | Public law | Health data is a special category (Article 9(1)) |
+| 13 | Jacksha, Zhou, [Measurement of RF propagation around corners in underground mines and tunnels](https://pmc.ncbi.nlm.nih.gov/articles/PMC5472338/), Transactions of SME 340(1) | 2016 | Free to read, no reuse license stated | Measured corner loss |
+| 14 | Emslie, Lagace, Strong, [Theory of the Propagation of UHF Radio Waves in Coal Mine Tunnels](https://minesafety.wv.gov/PDFs/Additional%20Information%20Table/Theory.pdf), IEEE Transactions on Antennas and Propagation 23 | 1975 | Free to read, reuse terms not checked | Tunnel loss formulas, antenna loss (table IV) |
+| 15 | European Commission, [Delegated Regulation (EU) 2026/339](https://eur-lex.europa.eu/eli/reg_del/2026/339/oj/eng) | 16 February 2026 | Public law | Replaces the cybersecurity rules of Regulation (EU) 2022/30, which apply from 1 August 2025 to 10 December 2027, with Regulation (EU) 2024/2847 |
+| 16 | Molicel, [INR18650M35A datasheet](https://cdn.shopify.com/s/files/1/1820/0269/files/INR18650M35A-V3-80096.pdf), copy on a reseller's site | V3 | Free to read, reuse terms not checked | Example cell: 48 g maximum, 11.9 Wh minimum. Declared by the vendor |
 
 ## Measured values for the next phases
 

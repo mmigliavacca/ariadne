@@ -1,6 +1,6 @@
 # Requirements
 
-Version 0.2, 2026-12-24. Draft: the user has confirmed the scope, the environment and the team. Most numeric limits are still assumptions.
+Version 0.3, 2026-12-24. Draft: the user has confirmed the scope, the environment and the team. Most numeric limits are still assumptions.
 
 Ariadne is a radio mesh that carries telemetry from a team moving through an underground tunnel, to monitor the team's status and report emergencies. These requirements are used to compare radio technologies, to set up the simulations, and in the end to define the hardware. They do not choose a technology.
 
@@ -17,11 +17,9 @@ These answers can change the choice of technology. Until they arrive, the work c
 
 | # | Question | Why it matters | Assumption used now |
 |---|---|---|---|
-| Q1 | How many relays, or how much weight, can each person carry? | Sets the distance each radio link must cover on a 10 km route. This is the hardest requirement of the project, see [relay spacing](#relay-spacing). | 5 kg per person in a team of 2, so 20 relays of 500 g (HW-03, HW-04) |
-| Q2 | What are the smallest cross-section and the water level while the team is inside? | Small sections weaken low frequencies most. Water changes the section, and a relay under water does not work. | At least 1.8 m wide and 1.7 m high, water up to 0.3 m deep (ENV-03, ENV-11) |
-| Q3 | Which country? | Sets bands, power and duty cycle. | Italy (RAD-01) |
+| Q1 | Are 50 relays, about 3 kg per person in a team of 2, acceptable to carry? | Sets the distance each radio link must cover on a 10 km route, see [relay spacing](#relay-spacing). | Yes (HW-03, HW-04) |
 
-Answered by the user on 2026-12-24: type of tunnel, gas, route length, team size, destination of data and alarms, use of relays, voice and video.
+Answered by the user on 2026-12-24: type of tunnel, gas, route length, team size, destination of data and alarms, use of relays, voice and video, smallest cross-section, water level, market, light relays.
 
 ## Environment and operation
 
@@ -29,7 +27,7 @@ Answered by the user on 2026-12-24: type of tunnel, gas, route length, team size
 |---|---|---|---|---|
 | ENV-01 | Tunnel type | Water channel or mine tunnel. Walls of concrete or bare rock, rarely of metal. Dry to wet. | I | User. Wetness: Assumed |
 | ENV-02 | Route length from the entrance | Up to 10 000 m. A 2000 m route is also simulated, as an easier case. | I | 10 000 m: User. 2000 m: Assumed |
-| ENV-03 | Cross-section | Width 1.8 m to 6 m, height 1.7 m to 5 m | I | Assumed (Q2). The measured tunnels in [1] and [2] are 1.8 m to 6.1 m wide and 1.7 m to 4 m high |
+| ENV-03 | Cross-section | Reference: 1.5 m wide, 2.0 m high. Wider tunnels up to 6 m × 5 m are also simulated. | I | Reference: User. Wider tunnels: Assumed |
 | ENV-04 | Bends and junctions | At least one 90° bend and one junction in the reference route. A straight route is only the best case. | I | Assumed |
 | ENV-05 | Team size | Usually 2 to 4 people, 10 at most | I | User |
 | ENV-06 | Team layout | One group within 100 m, or two groups up to 500 m apart | I | Assumed |
@@ -37,7 +35,8 @@ Answered by the user on 2026-12-24: type of tunnel, gas, route length, team size
 | ENV-08 | Mission length | 8 h. Walking 10 000 m and back at 1.2 m/s takes 4.6 h without stops. | I | Assumed |
 | ENV-09 | Air | -10 °C to 40 °C, up to 100 % relative humidity, dust, smoke possible | I | Assumed |
 | ENV-10 | Existing infrastructure | No power, cable, GNSS or cellular coverage in the tunnel | I | Assumed |
-| ENV-11 | Water on the floor | 0 m to 0.3 m deep | I | Assumed (Q2) |
+| ENV-11 | Water on the floor | Usually puddles, up to 0.3 m deep | I | User |
+| ENV-12 | People in the tunnel | One person can block much of the 1.5 m width, so every run includes people between the antennas | I | Derived from ENV-03 |
 
 ## Functions
 
@@ -79,10 +78,11 @@ Each value applies to every required scenario separately, not to an average over
 
 | ID | Requirement | Value | Verify | Origin |
 |---|---|---|---|---|
-| RAD-01 | Every radio must respect the rules for short-range devices in Italy, also during an emergency. | Table below | A, I | Source [7], [8], [9]. Country: Assumed (Q3) |
+| RAD-01 | Every radio must respect the rules for short-range devices in the European Union, also during an emergency. | Table below | A, I | Market in Europe: User. Rules: Source [7], [8] |
 | RAD-02 | Duty cycle must be calculated for each transmitter over any continuous hour, counting forwarded messages, confirmations and network control. | Limit of the band used | A, S | Source [7] |
 | RAD-03 | Part of the allowed airtime must stay reserved for alarms. | 20 % or more of the limit | A, S | Assumed |
-| RAD-04 | The design should need no individual licence. | None | I | Assumed |
+| RAD-04 | The same hardware should be usable in every EU country with no individual licence. National exceptions must be listed for each candidate band. | No licence, one hardware version | I | Market: User. One version: Assumed. The exact list of countries is still to be set, for example the United Kingdom, Switzerland and Norway |
+| RAD-05 | The design must allow the declarations needed to sell it in the EU. | Radio equipment (Directive 2014/53/EU), explosive atmospheres for the certified version (Directive 2014/34/EU), cybersecurity (Regulation (EU) 2024/2847, in full from 11 December 2027) | I | Market: User. Dates: Source [15] |
 
 Main candidate bands, from [7]:
 
@@ -95,7 +95,7 @@ Main candidate bands, from [7]:
 | 2400 MHz to 2483.5 MHz, any use | 10 mW (10 dBm) e.i.r.p. | None |
 | 2400 MHz to 2483.5 MHz, wideband data | 100 mW (20 dBm) e.i.r.p., with density limits | Listening or similar techniques |
 
-* **Italian exception to check.** The national plan allows non-specific short-range use of 862 MHz to 870 MHz without a licence (note 110B), but asks for a general authorisation for LPWAN systems in 865 MHz to 868 MHz, 868.0 MHz to 868.6 MHz and 869.40 MHz to 869.65 MHz (note 110F) [9]. It is not clear whether a private LoRa mesh counts as an LPWAN system. This must be settled before one is chosen.
+* **Italian exception to check.** The national plan allows non-specific short-range use of 862 MHz to 870 MHz without a licence (note 110B), but asks for a general authorisation for LPWAN systems in 865 MHz to 868 MHz, 868.0 MHz to 868.6 MHz and 869.40 MHz to 869.65 MHz (note 110F) [9]. It is not clear whether a private LoRa mesh counts as an LPWAN system. This must be settled before one is chosen, and the plans of the other countries must be checked in the same way.
 * Other bands, such as 5 GHz and ultra-wideband, have not been checked yet. A candidate that uses them needs its own check.
 
 ## Safety and security
@@ -118,11 +118,12 @@ These are limits for the later hardware definition, not a design.
 |---|---|---|---|---|
 | HW-01 | Battery life of a worn device | 12 h or more at 40 °C and at -10 °C | A, T | Source [4]: normal shift plus 4 h, 12 h minimum |
 | HW-02 | Battery life of a relay | 24 h or more | A, T | Source [4], adapted: standby power of fixed equipment |
-| HW-03 | Mass | Worn device 300 g or less, relay 500 g or less | I, T | Assumed (Q1) |
-| HW-04 | Relays for the 10 000 m route | 20 or fewer, and 5 kg or less per person in a team of 2 | A, S | Assumed (Q1) |
-| HW-05 | Protection against water and dust | Worn device IP67. Relay IP68, 1 m for 24 h | T | Assumed (Q2) |
+| HW-03 | Mass | Worn device 300 g or less, relay 120 g or less | I, T | Light relay with one 18650 cell: User. 120 g: Assumed, with a 48 g cell [16]. A version certified for explosive gas may weigh more |
+| HW-04 | Relays for the 10 000 m route | 50 or fewer, and 3 kg or less per person in a team of 2 | A, S | Assumed (Q1) |
+| HW-05 | Protection against water and dust | Worn device IP67. Relay IP68, 1 m for 24 h | T | Assumed, from ENV-11 |
 | HW-06 | Radio performance must be met with the worn device on the body and the relay on a wall or on the floor above the water, not only in open space. | Antenna position and body loss included in every run | S, T | Assumed |
 | HW-07 | Parts should be available from more than one supplier, or have an equivalent. | Radio module and battery | I | Assumed |
+| HW-08 | Average power of a relay, from one 18650 cell | 0.35 W or less, receiving included | A, T | Derived: 11.9 Wh minimum [16], 70 % usable in the cold (assumed), over 24 h (HW-02) |
 
 ## What these values imply
 
@@ -141,29 +142,22 @@ These are limits for the later hardware definition, not a design.
 
 ### Relay spacing
 
-On a 10 000 m route, the number of relays and the weight they add pull in opposite directions. To survive the loss of any one relay (PER-10), each link must also work over two intervals.
+On a 10 000 m route, more relays make each radio link shorter but add weight. To survive the loss of any one relay (PER-10), each link must also work over two intervals.
 
-| Relays | Average spacing | Two intervals | Weight per person at 500 g, team of 2 | Team of 4 |
+| Relays | Average spacing | Two intervals | Weight per person at 120 g, team of 2 | Team of 4 |
 |---|---|---|---|---|
-| 20 | 500 m | 1000 m | 5 kg | 2.5 kg |
-| 50 | 200 m | 400 m | 12.5 kg | 6.3 kg |
-| 100 | 100 m | 200 m | 25 kg | 12.5 kg |
+| 20 | 500 m | 1000 m | 1.2 kg | 0.6 kg |
+| 50 | 200 m | 400 m | 3 kg | 1.5 kg |
+| 100 | 100 m | 200 m | 6 kg | 3 kg |
 
-The slopes measured in [1] give a first idea of the loss along a straight tunnel. These are estimates: they extend the slopes beyond the measured distances, and leave out the extra loss near the antennas, bends, water and bodies.
+Light relays make a spacing of 200 m realistic, and this changes the comparison between bands. In the reference tunnel, 2450 MHz is better than 869.5 MHz only beyond about 160 m to 200 m, or 230 m to 290 m with a 90° corner. At 200 m the two are close, at 400 m 2450 MHz is better. See [band-comparison-001](experiments/band-comparison-001.md). Both bands go on to the simulations.
 
-| Tunnel | Loss over 500 m at 915 MHz | Loss over 500 m at 2450 MHz |
-|---|---|---|
-| Concrete, 1.8 m × 2.4 m | 71 dB to 125 dB | 10 dB to 18 dB |
-| Hard rock, 3.0 m × 2.4 m to 2.7 m | 134 dB to 142 dB | 26 dB to 32 dB |
-| High coal mine, 6.1 m × 2.1 m to 2.7 m | 34 dB to 58 dB | 25 dB to 35 dB |
-
-* In narrow straight tunnels, a spacing of 500 m looks very hard around 868 MHz and possible at 2400 MHz. Bends reduce the advantage of 2400 MHz. The simulations must settle this, before a band is chosen.
-* If no technology reaches 1000 m with bends, the options are lighter relays, more relays, closer pairs of relays, or a weaker PER-10. That choice belongs to the user.
+If no technology covers 400 m with corners, the options are more relays, closer pairs of relays near corners, or a weaker PER-10. That choice belongs to the user.
 
 ### What a long chain requires
 
-* With 20 hops, a delivery ratio of 99.9 % from end to end needs 99.995 % on each hop, after repetitions.
-* With 20 hops, 10 s from end to end leaves 0.5 s for each hop, repetitions included. The 2 s goal leaves 0.1 s.
+* With 50 hops, a delivery ratio of 99.9 % from end to end needs 99.998 % on each hop, after repetitions.
+* With 50 hops, 10 s from end to end leaves 0.2 s for each hop, repetitions included. The 2 s goal leaves 0.04 s, which excludes slow radios.
 
 ### Why status needs 99 %
 
@@ -187,3 +181,4 @@ To show a delivery ratio of 99.9 % with 95 % confidence, a scenario needs about 
 |---|---|---|
 | 0.1 | 2026-12-24 | First draft, before the user's answers |
 | 0.2 | 2026-12-24 | User's answers: water channels and mines, 10 km, 2 to 4 people, relays collected on the way back, gas possible, voice only if feasible. New: ENV-11, FUN-10, FUN-11, FUN-12, SAF-05. Open questions renumbered. |
+| 0.3 | 2026-12-24 | User's answers: reference tunnel 1.5 m × 2.0 m, puddles, product for Europe, light relays with one 18650 cell. Up to 50 relays of 120 g. Band comparison added. New: ENV-12, RAD-05, HW-08. |
