@@ -1,6 +1,6 @@
 # Requirements
 
-Version 0.3, 2026-12-24. Draft: the user has confirmed the scope, the environment and the team. Most numeric limits are still assumptions.
+Version 0.4, 2026-12-24. Draft: the user has confirmed the scope, the environment and the team. Most numeric limits are still assumptions.
 
 Ariadne is a radio mesh that carries telemetry from a team moving through an underground tunnel, to monitor the team's status and report emergencies. These requirements are used to compare radio technologies, to set up the simulations, and in the end to define the hardware. They do not choose a technology.
 
@@ -13,13 +13,9 @@ Ariadne is a radio mesh that carries telemetry from a team moving through an und
 
 ## Open questions
 
-These answers can change the choice of technology. Until they arrive, the work continues with the assumption in the last column.
+None at the moment. Values marked `Assumed` can still be changed by the user.
 
-| # | Question | Why it matters | Assumption used now |
-|---|---|---|---|
-| Q1 | Are 50 relays, about 3 kg per person in a team of 2, acceptable to carry? | Sets the distance each radio link must cover on a 10 km route, see [relay spacing](#relay-spacing). | Yes (HW-03, HW-04) |
-
-Answered by the user on 2026-12-24: type of tunnel, gas, route length, team size, destination of data and alarms, use of relays, voice and video, smallest cross-section, water level, market, light relays.
+Answered by the user on 2026-12-24: type of tunnel, gas, route length, team size, destination of data and alarms, use of relays, voice and video, smallest cross-section, water level, market, light relays, limit of 50 relays.
 
 ## Environment and operation
 
@@ -119,7 +115,7 @@ These are limits for the later hardware definition, not a design.
 | HW-01 | Battery life of a worn device | 12 h or more at 40 °C and at -10 °C | A, T | Source [4]: normal shift plus 4 h, 12 h minimum |
 | HW-02 | Battery life of a relay | 24 h or more | A, T | Source [4], adapted: standby power of fixed equipment |
 | HW-03 | Mass | Worn device 300 g or less, relay 120 g or less | I, T | Light relay with one 18650 cell: User. 120 g: Assumed, with a 48 g cell [16]. A version certified for explosive gas may weigh more |
-| HW-04 | Relays for the 10 000 m route | 50 or fewer, and 3 kg or less per person in a team of 2 | A, S | Assumed (Q1) |
+| HW-04 | Relays for the 10 000 m route | 50 or fewer, and 3 kg or less per person in a team of 2 | A, S | 50 relays: User. Weight: Derived from HW-03 |
 | HW-05 | Protection against water and dust | Worn device IP67. Relay IP68, 1 m for 24 h | T | Assumed, from ENV-11 |
 | HW-06 | Radio performance must be met with the worn device on the body and the relay on a wall or on the floor above the water, not only in open space. | Antenna position and body loss included in every run | S, T | Assumed |
 | HW-07 | Parts should be available from more than one supplier, or have an equivalent. | Radio module and battery | I | Assumed |
@@ -182,3 +178,4 @@ To show a delivery ratio of 99.9 % with 95 % confidence, a scenario needs about 
 | 0.1 | 2026-12-24 | First draft, before the user's answers |
 | 0.2 | 2026-12-24 | User's answers: water channels and mines, 10 km, 2 to 4 people, relays collected on the way back, gas possible, voice only if feasible. New: ENV-11, FUN-10, FUN-11, FUN-12, SAF-05. Open questions renumbered. |
 | 0.3 | 2026-12-24 | User's answers: reference tunnel 1.5 m × 2.0 m, puddles, product for Europe, light relays with one 18650 cell. Up to 50 relays of 120 g. Band comparison added. New: ENV-12, RAD-05, HW-08. |
+| 0.4 | 2026-12-24 | User confirmed the limit of 50 relays. No open questions left. |
