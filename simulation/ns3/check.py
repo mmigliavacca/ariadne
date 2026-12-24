@@ -52,7 +52,7 @@ def run_ns3(program, case_file, cfg, clock, exact, run):
 def compare(job):
     cfg, program, name, seed = job
     scenario = cfg["ns3_scenarios"][name]
-    clock = cfg["ns3_clock"]
+    clock = {**cfg["ns3_clock"], **scenario.get("clock", {})}
     exact = scenario["step"] == "exact"
     cfg = {**cfg, "traffic": {**cfg["traffic"], "turnaround_s": clock["pause_s"]}}
     if exact:
@@ -125,8 +125,7 @@ def summarise(cfg, rows):
             for what in ("latency_s", "receipt_s"):
                 ours, theirs = (joined([r[side] for r in some], what) for side in ("chain.py", "ns-3"))
                 # chain.py counts the pause after the message, ns-3 stops at its end
-                gap = np.abs(ours - pause_s - theirs)
-                same = (gap < 1e-3) | (np.isinf(ours) & np.isinf(theirs))
+                same = np.isclose(ours - pause_s, theirs, rtol=0, atol=1e-3)
                 for side, values in (("chain.py", ours), ("ns-3", theirs)):
                     print(f"  {what:9} {side:8} {len(values):5d} | in {cfg['alarm_limit_s']} s "
                           f"{100 * np.mean(values <= cfg['alarm_limit_s']):6.2f} % | median, 99 %, max {percentiles(values)}")
