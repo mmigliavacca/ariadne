@@ -245,5 +245,18 @@
  "link_positions": [
   "wall",
   "off wall"
- ]
+ ],
+ "network_scenarios": {
+  "rock 10 cm, relay lost": {
+   "lost_relay": true
+  },
+  "rock 10 cm, links 10 dB worse later, relay lost": {
+   "lost_relay": true,
+   "later_loss_db": 10
+  },
+  "rock 10 cm, 10 people, 3 alarms, relay lost": {
+   "team": "10 people",
+   "lost_relay": true
+  }
+ }
 }
