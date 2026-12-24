@@ -148,6 +148,8 @@ On a 10 000 m route, more relays make each radio link shorter but add weight. To
 
 Light relays make a spacing of 200 m realistic, and this changes the comparison between bands. In the reference tunnel, 2450 MHz is better than 869.5 MHz only beyond about 160 m to 200 m, or 230 m to 290 m with a 90° corner. At 200 m the two are close, at 400 m 2450 MHz is better. See [band-comparison-001](experiments/band-comparison-001.md). Both bands go on to the simulations.
 
+The [mesh simulation](experiments/mesh-simulation-001.md) finds that 50 relays with a spare path cover 10 000 m in smooth concrete, but not in rough rock. PER-10 or HW-04 will have to change for rough rock.
+
 If no technology covers 400 m with corners, the options are more relays, closer pairs of relays near corners, or a weaker PER-10. That choice belongs to the user.
 
 ### What a long chain requires

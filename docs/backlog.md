@@ -2,11 +2,14 @@
 
 ## For the simulations
 
-* Model the antenna near the floor or a wall, and people in a 1.5 m wide tunnel. Both matter more than the choice of chip.
-* Improve the rough rock model, now wrong by about a factor of 2, and check whether 50 relays on 10 km can survive the loss of one relay (PER-10, HW-04).
-* Explain why cave rescue teams measure 40 m to 100 m between relays.
-* Simulate synchronous flooding over 50 hops, with LoRa and FSK. No measurement was found at this length.
-* Cover metal tunnels.
+Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near the floor or a wall, people, the rock model with its error, the cave rescue distances, flooding over 50 relays.
+
+* Slow curves. In a nickel mine they cut the 2.4 GHz reach from 380 m to 120 m.
+* Narrow points along the route. The loss per metre grows quickly below 1.5 m at 868 MHz.
+* Metal tunnels.
+* Flooding with clock errors, and a better rule for repeating alarms after a collision between two groups.
+* Relays placed with a spare path only where relays are left over.
+* A thin stand or hook that keeps the antenna 0.3 m from the wall without blocking a 1.5 m wide passage.
 
 ## To verify
 
@@ -19,5 +22,5 @@
 
 ## Ideas
 
-* Measure two or three links in a real tunnel with low-cost LoRa boards at 868 MHz and 2.4 GHz.
+* **Measure links in a real rock tunnel** about 1.5 m wide with low-cost boards at 869.5 MHz and 2.4 GHz, with the antenna at 0.1 m and 0.3 m from the wall. This is the most useful next step: it replaces the largest uncertainty of the simulation.
 * Ask Sybet for the range and band of SpellCom.
