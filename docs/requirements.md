@@ -1,6 +1,6 @@
 # Requirements
 
-Version 0.6, 2026-12-24. Draft: the user has confirmed the scope, the environment and the team. Most numeric limits are still assumptions.
+Version 0.7, 2026-12-25. Draft: the user has confirmed the scope, the environment and the team. Most numeric limits are still assumptions.
 
 Ariadne is a radio mesh that carries telemetry from a team moving through an underground tunnel, to monitor the team's status and report emergencies. These requirements are used to compare radio technologies, to set up the simulations, and in the end to define the hardware. They do not choose a technology.
 
@@ -148,7 +148,7 @@ On a 10 000 m route, more relays make each radio link shorter but add weight. To
 
 Light relays make a spacing of 200 m realistic, and this changes the comparison between bands. In the reference tunnel, 2450 MHz is better than 869.5 MHz only beyond about 160 m to 200 m, or 230 m to 290 m with a 90° corner. At 200 m the two are close, at 400 m 2450 MHz is better. See [band-comparison-001](experiments/band-comparison-001.md). Both bands go on to the simulations.
 
-The [mesh simulation](experiments/mesh-simulation-001.md) finds that 50 relays with a spare path cover 10 000 m in smooth concrete, but not in rough rock. There the user raised the limit to 75, with the antenna 0.3 m from the wall. A [better model of the rock](experiments/rock-model-001.md) shows that this covers 90 % of the simulated tunnels only up to a wall roughness of about 8 cm RMS. At 10 cm, 75 relays reach 8 km or more in 90 % of the tunnels. The user chose to keep 75 relays and guarantee a shorter route there.
+The [mesh simulation](experiments/mesh-simulation-001.md) finds that 50 relays with a spare path cover 10 000 m in smooth concrete, but not in rough rock. There the user raised the limit to 75, with the antenna 0.3 m from the wall. A [better model of the rock](experiments/rock-model-001.md) shows that this covers 90 % of the simulated tunnels only up to a wall roughness of about 8 cm RMS. At 10 cm, 75 relays reach 7.7 km or more in 90 % of the tunnels with LoRa at 2.4 GHz alone, the radio of [decision 0005](decisions/0005-one-band.md), and 8 km with both bands. The user chose to keep 75 relays and guarantee a shorter route there.
 
 If no technology covers 400 m with corners, the options are more relays, closer pairs of relays near corners, or a weaker PER-10. That choice belongs to the user.
 
@@ -183,3 +183,4 @@ To show a delivery ratio of 99.9 % with 95 % confidence, a scenario needs about 
 | 0.4 | 2026-12-24 | User confirmed the limit of 50 relays. No open questions left. |
 | 0.5 | 2026-12-24 | User raised the limit to 75 relays in rough rock (HW-04), after the mesh simulation. |
 | 0.6 | 2026-12-24 | HW-04: in rock rougher than about 8 cm RMS the user accepts a route shorter than 10 km. Relay spacing updated with the new rock model. |
+| 0.7 | 2026-12-25 | The user excluded the dual band. Shorter route in rough rock updated for one band. |

@@ -79,7 +79,7 @@ Relays for 10 km, median / enough for 90 % of 100 tunnels. Relays 0.3 m from the
 Bold candidates fit in 75 relays in 90 % of the tunnels. A with LoRa at 869.5 MHz needs from 0 to 6 relays fewer than A with FSK.
 
 * **2.4 GHz alone (D) is now a real alternative.** Up to 10 cm it needs 0 to 7 relays more than A, with one band, one antenna and half the power of the relay (217 h of battery against 120 h). A needs 9 % to 12 % fewer in rougher rock, 6 % to 8 % fewer with many corners, and keeps a second independent path. Of the three sites with measured corners, one stops 2.4 GHz completely.
-* **A remains the proposal**, because alarms are judged on the worst cases. The gain is smaller than the first report said for wide tunnels: there A and D now need almost the same relays.
+* **A remained the proposal** at the time of this report (D was chosen later, see [decision 0005](../decisions/0005-one-band.md)), because alarms are judged on the worst cases. The gain is smaller than the first report said for wide tunnels: there A and D now need almost the same relays.
 * **869.5 MHz alone still doesn't fit**, except in wide tunnels.
 * **0.3 m from the wall still helps:** 20 % fewer relays than at 0.1 m, against 28 % in the first model. A rough wall strengthens the field close to it, by 3 dB to 4 dB for each antenna.
 

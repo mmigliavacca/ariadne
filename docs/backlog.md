@@ -8,7 +8,7 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Narrow points along the route. The loss per metre grows quickly below 1.5 m at 868 MHz.
 * Metal tunnels.
 * Measure on a board the power of a relay and of a worn device. The sensors, display and lights are assumed so far, see [battery-and-collecting-001](experiments/battery-and-collecting-001.md).
-* Check in ns-3 a relay added during the work, junctions and the dual band.
+* Check in ns-3 a relay added during the work, and junctions.
 * Ask again for the statuses that are missing. In the worst tunnels fewer than 99 % arrive in their round (PER-06), see [relay-chain-007](experiments/relay-chain-007.md#statuses).
 * With radio losses: more than one junction, a relay that enters the network, people who change relay, and the temporary head of a part cut off. So far only the logic is checked, in `simulation/test_node.py`.
 * A person far behind the others while the relays are collected: how the system should warn, see [collecting-radio-001](experiments/collecting-radio-001.md).
@@ -24,6 +24,7 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 ## To verify
 
 * Italian rules for a private LoRa mesh (notes 110B and 110F). Ask the ministry.
+* **Interference at 2.4 GHz,** for example Wi-Fi at the entrance or devices carried by the team. With one band there is no second path, and it is not simulated.
 * DECT NR+: licence exemption in Italy and the EU, and certification with EN 301 406-2 cited with restrictions.
 * 2.4 GHz: when 20 dBm is allowed (EN 300 328).
 * 865 MHz to 868 MHz at 500 mW: whether a relay is an access point.

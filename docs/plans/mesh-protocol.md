@@ -13,7 +13,7 @@ The relays stand in a line, and one node speaks at a time. A message leaves the 
 | One round with 75 relays and 10 people | 4.0 s | 2.8 s |
 | One round with 20 relays and 4 people | 1.2 s | 0.8 s |
 
-The radio is not chosen yet. The protocol works with either one, or with both bands sending the same message together.
+**The radio is LoRa at 2.4 GHz alone,** see [decision 0005](../decisions/0005-one-band.md). FSK at 869.5 MHz stays in the tables for comparison. The protocol works with either one.
 
 ## 2. Nodes, numbers and the map
 
@@ -207,7 +207,7 @@ The person walks on after the green light, in round 1. The rest goes on alone, i
 On the way back only the last relay of a branch can be taken away. It decides alone whether to show **"collect me"**, and does so when all of this holds:
 
 * **No relay comes after it,** in its own map and in the changes already announced, apart from those reported as not online. An announced change can't be withdrawn, so there is no need to wait until it applies.
-* **The whole team is here.** Every person after it has a strong link (20 dB of margin) with this relay, or with somebody who has one, and so on from person to person. Somebody who was not heard for 3 rounds, and whom nobody else hears, turns the signal off.
+* **The whole team is here.** Every person after it has a strong link (10 dB of margin) with this relay, or with somebody who has one, and so on from person to person. Somebody who was not heard for 3 rounds, and whom nobody else hears, turns the signal off.
 * It is not cut off from the entrance.
 
 **The relay taken stays on.** The team carries it, and it goes on working until nobody needs it: somebody hears well (10 dB) a relay that stays, and all the others are linked to them. Then it asks to leave by itself. If the team is around a corner, this happens a few steps later, without stopping.
@@ -217,10 +217,11 @@ On the way back only the last relay of a branch can be taken away. It decides al
 | Somebody takes relay 75 and presses its button | |
 | Relay 75 sees that it is no longer needed. Its next message back carries the request | Usually at once |
 | The entrance checks that no relay online comes after 75, and announces the change in the next message out | Within 1 round |
-| Relay 74 hears the announcement: **it knows that it is the last** | Typically 5 s after the button, 13 s at most |
+| Relay 74 hears the announcement: **it knows that it is the last** | Typically 4 s after the button, 8 s at most |
 | The change applies everywhere, and relay 75 turns itself off | 2 rounds later |
-| The team reaches relay 74, which shows "collect me" | At once in 84 % of the cases, within 7 s in the others, with both bands |
+| The team reaches relay 74, which shows "collect me" | At once in 84 % of the cases, within 7 s in the others, if the team is gathered |
 
+* **If the signal stays off,** the team comes close to the relay, about 2 m from one person to the next. With people 8 m apart the relay stays dark in 1.6 % of the cases with 4 people and 4.1 % with 10. Gathered, in 0.8 % and 0.4 %.
 * **One change.** Removing a relay also moves its people to the relay before it. Without this rule a relay with the team next to it would always have somebody after it, and would never be the last.
 * **Why one person is enough.** People block those who walk behind them. Next to the last relay, usually only the first person hears the relay before well. If everybody had to, the signal would stay off in about half of the cases. The others are reached through the first person, so this needs worn devices to repeat the messages of others.
 * **A lost relay** does not block the others. The entrance also accepts to remove a relay when all those after it are reported as not online. They leave the map with the same change.
@@ -313,7 +314,9 @@ If two parts have different heads, the one nearer the entrance wins.
 
 ## 11. Airtime at 869.5 MHz
 
-**The wait is a proposal, not confirmed by the user.** At 869.5 MHz a node may transmit for 10 % of the time (RAD-02), and we plan with 8 % (RAD-03). At 2.4 GHz there is no such limit.
+**Not needed with LoRa at 2.4 GHz,** the radio chosen in [decision 0005](../decisions/0005-one-band.md): there the rounds follow each other without a wait. This section only matters if 869.5 MHz comes back.
+
+At 869.5 MHz a node may transmit for 10 % of the time (RAD-02), and we plan with 8 % (RAD-03). At 2.4 GHz there is no such limit.
 
 A node with c branches sends 1 + c messages in each round. In a short network the rounds follow each other quickly, and a node with many people around would break the limit. So the next round waits until no node goes over 8 %. Every node works out the same wait from the map.
 
@@ -356,23 +359,21 @@ A node sets its clock from each message it hears, if the news of that message is
 | Better relay for a person | 6 dB for 3 rounds | Assumed |
 | A request passed back for | 3 rounds | Simulated |
 | A relay is heard well | 10 dB of margin | As when placing. Simulated |
-| A strong link between people | 20 dB of margin | Simulated |
-| Largest airtime at 869.5 MHz | 8 % | From RAD-03, to be confirmed |
+| A strong link between people | 10 dB of margin | Simulated |
+| Largest airtime at 869.5 MHz | 8 % | From RAD-03. Not used at 2.4 GHz |
 
 ### Battery
 
-A relay may listen all the time: with one 18650 cell it lasts 32 h in the worst case (old cell, cold, both bands, a whole team attached to it), over the 24 h of HW-02. Listening only in the turns of the nodes one or two steps away, and in the free turn, uses about a third of the energy for an ordinary relay with both bands. It is worth having, but nothing depends on it.
+A relay may listen all the time: with one 18650 cell it lasts 96 h in the worst case (LoRa at 2.4 GHz, old cell, cold, a whole team attached to it), over the 24 h of HW-02, and an ordinary relay 238 h with a new cell. A worn device lasts 41 h in the worst case. Listening only in the turns of the nodes one or two steps away, and in the free turn, more than halves the energy of an ordinary relay. It is worth having, but nothing depends on it.
 
 ## 14. To confirm
 
-**Decided by the user:** the scheduled chain as the base, an order found while placing, data grouped on the way back, relays not online recognised, junctions handled if possible.
+**Decided by the user:** the scheduled chain as the base, an order found while placing, data grouped on the way back, relays not online recognised, junctions handled if possible, one band only.
 
 **Proposed, for the user to choose:**
 
 | Question | Proposal | Otherwise |
 |---|---|---|
-| Wait between rounds at 869.5 MHz | Wait only as long as needed to stay under 8 % | A fixed 3 s: simpler, but alarms are slower in short networks and one case stays over 8 % |
-| Radio | Open: LoRa at 2.4 GHz alone, or both bands | |
 | Worn devices repeat the messages of others | Yes, for people beyond the last relay and while collecting the relays. The main path never depends on them | People must stay within reach of a relay, and collecting needs everybody to hear the relay before the last one |
 | Devices paired with the entrance before the mission | Yes. It gives the number and the key | A device from outside could not enter anyway, without the key |
 | At most 75 relays, spares included, and 12 people | Yes. All fit in 88 bits | Longer messages |
@@ -387,7 +388,7 @@ A relay may listen all the time: with one 18650 cell it lasts 32 h in the worst 
 | Alarms with radio losses | Simulated in rock, one relay lost | 99 % within 6.4 s with LoRa and 4.5 s with FSK, 10 people and 3 alarms. All those with a path within 13.1 s, see [relay-chain-007](../experiments/relay-chain-007.md) |
 | The same alarms in other simulators | ns-3 and OMNeT++ | Without fading, all 2400 alarms arrive in the same turn. With fading, the 99th percentiles are 6.4 s to 6.5 s in all three |
 | One junction at 90° | Simulated in rock and concrete, [relay-chain-002](../experiments/relay-chain-002.md) | All alarms with a path arrive |
-| Collecting | Radio signal of 30 rock tunnels, and logic with up to 30 % of the messages lost | With both bands and 4 people no relay stayed dark, and the longest wait was 6.6 s. LoRa alone: 1.6 % dark with 4 people, 6.5 % with 10 |
+| Collecting | Radio signal of 30 rock tunnels, and logic with up to 30 % of the messages lost | With LoRa and the team gathered, the relay stayed dark in 0.8 % of the cases with 4 people and 0.4 % with 10. The longest wait on arrival was 6.9 s |
 | Battery life | Calculated from the turns and the datasheets | A relay lasts 32 h and a worn device 29 h in the worst case, see [battery-and-collecting-001](../experiments/battery-and-collecting-001.md) |
 | Real boards | Not done | |
 
@@ -397,7 +398,7 @@ A relay may listen all the time: with one 18650 cell it lasts 32 h in the worst 
 
 ## 16. Open
 
-* **Statuses with 10 people and LoRa,** see [section 5](#5-what-is-sent-and-how-often). Three statuses in each message back, 131 B, would bring each one about every 16 s instead of 20 s, but a round would take 4.7 s instead of 4.0 s, and alarms would be slower. Asking again only for the missing statuses looks better, and is not designed yet.
+* **Statuses with 10 people and LoRa.** This must be solved now that LoRa is the only radio, see [section 5](#5-what-is-sent-and-how-often). Three statuses in each message back, 131 B, would bring each one about every 16 s instead of 20 s, but a round would take 4.7 s instead of 4.0 s, and alarms would be slower. Asking again only for the missing statuses looks better, and is not designed yet.
 * How a new key reaches the others after a device is stolen.
 * A second alarm of a different kind from the same person: the confirmation does not tell them apart.
 * A relay that works but is heard by nobody because its receiver is broken.
