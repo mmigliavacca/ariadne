@@ -1,0 +1,14 @@
+{
+ "run_id": "collecting-radio-003",
+ "extends": "simulation/collecting_radio.json",
+ "compared": ["D LoRa 2.4 GHz"],
+ "cases": {
+  "4 people, strong is 15 dB": {"close_db": 15},
+  "4 people, strong is 10 dB": {"close_db": 10},
+  "10 people, strong is 15 dB": {"people": 10, "close_db": 15},
+  "10 people, strong is 10 dB": {"people": 10, "close_db": 10},
+  "links 10 dB worse, 10 dB": {"later_loss_db": 10, "close_db": 10},
+  "the last 100 m behind, 10 dB": {"straggler_m": 92, "close_db": 10}
+ },
+ "loss_cases": []
+}
