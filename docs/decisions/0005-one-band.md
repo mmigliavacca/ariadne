@@ -42,7 +42,7 @@ FSK at 869.5 MHz alone is out because it needs almost twice the relays or more, 
 
 With 10 people a lost status takes 40 s to be replaced, over the 30 s of PER-05. This is not a cost of the choice: with both bands the round has the same length.
 
-About the two antennas: 869.5 MHz and 2.4 GHz are far apart, so they would disturb each other less than two antennas on the same band, and single antennas for both exist. This is an estimate, not studied, and it does not change the choice.
+**About the two antennas:** they could work side by side, with 50 mm between them and a filter, or as one antenna for both bands. See [two-antennas-001](../experiments/two-antennas-001.md), simulated. So they are not the reason of this choice: the battery life and the second radio are.
 
 ## What could change this
 

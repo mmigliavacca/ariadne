@@ -6,6 +6,7 @@ Acquired on 2026-12-24 for [rock-model-001](../experiments/rock-model-001.md). N
 |---|---|---|---|---|
 | openEMS | 0.37.0.post1.dev1, commit `234dbb6` of openEMS, `4f37125` of CSXCAD, `4b9c845` of fparser | [openEMS-Project](https://github.com/thliebig/openEMS-Project), commit `dc75b9e` | GPLv3 (openEMS), LGPLv3 (CSXCAD, fparser) | Full-wave simulation: solves Maxwell's equations on a grid, in time |
 | Sionna RT | 2.2.1, with Mitsuba 3.9.1 and Dr.Jit 1.5.0 | [PyPI](https://pypi.org/project/sionna-rt/), [technical report](https://arxiv.org/pdf/2504.21719) | Apache 2.0 (Sionna RT) | Ray tracing in a 3D geometry |
+| PyNEC | 2.4.1 | [PyPI](https://pypi.org/project/PyNEC/) | GPL-3.0-only | Wire antennas (NEC-2), acquired on 2026-12-25 for [two-antennas-001](../experiments/two-antennas-001.md). Installs with `simulation/requirements-antennas.txt` |
 
 ## Installing them
 
