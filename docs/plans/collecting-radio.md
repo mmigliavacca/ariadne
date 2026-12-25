@@ -1,6 +1,6 @@
 # Plan: collecting the relays with the radio signal of the tunnel
 
-Runs `collecting-radio-*`. Written on 2026-12-25, before the runs.
+Runs `collecting-radio-*`. Written on 2026-12-25, before the runs. The rule chosen in the end was added after the first run, see [collecting-radio-001](../experiments/collecting-radio-001.md).
 
 ## Why
 

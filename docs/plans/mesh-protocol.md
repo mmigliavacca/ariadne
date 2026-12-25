@@ -89,7 +89,7 @@ The evacuation order is in every header, so a node learns it from any message it
 | 3 | Evacuation seen | 2 | One bit for each person who confirmed the order |
 | 4 | Alarms | 2 | One bit for each person with an alarm |
 | 5, 6 | Two statuses | 64 | First those of people with an alarm not received yet, then those due in this round |
-| 7 | Report | 4 | A request, or the report of one relay |
+| 7 | Report | 4 | A request, the report of one relay, or the links of the person who sends |
 | 8 | Check code | 8 | |
 
 ### Status of one person, 32 B
@@ -113,6 +113,9 @@ The list of the data is an assumption, see FUN-05 in the [requirements](../requi
 |---|---|
 | Number of a relay | Battery, and the signal of its two best links towards the entrance: 1 B each |
 | Bit 7 set | A request to change the map, in the same format as a change. It goes before any report |
+| Relay heard best, when the sender is a person | The second relay (7 bits), whether each of the two is heard well (2 bits), and one bit for each person with a strong link: 3 B in all |
+
+People send their links in every message, because the last relay needs them fresh to know when it can be collected. They only send their own requests. Relays pass on those of others.
 
 ### Change of the map, 4 B
 
@@ -201,26 +204,30 @@ The person walks on after the green light, in round 1. The rest goes on alone, i
 
 ### Collecting
 
-On the way back only the last relay of a branch can be taken away. Each relay decides alone whether to show **"collect me"**, and does so when all of this holds:
+On the way back only the last relay of a branch can be taken away. It decides alone whether to show **"collect me"**, and does so when all of this holds:
 
-* **No relay comes after it,** in its own map and in the changes already announced. An announced change can't be withdrawn, so there is no need to wait until it applies.
-* **Everybody after it hears the relay before it well.** People say in their status which two relays they hear best. If somebody is farther away and still depends on this relay, or has not been heard for 3 rounds, it does not signal.
+* **No relay comes after it,** in its own map and in the changes already announced, apart from those reported as not online. An announced change can't be withdrawn, so there is no need to wait until it applies.
+* **The whole team is here.** Every person after it has a strong link (20 dB of margin) with this relay, or with somebody who has one, and so on from person to person. Somebody who was not heard for 3 rounds, and whom nobody else hears, turns the signal off.
 * It is not cut off from the entrance.
+
+**The relay taken stays on.** The team carries it, and it goes on working until nobody needs it: somebody hears well (10 dB) a relay that stays, and all the others are linked to them. Then it asks to leave by itself. If the team is around a corner, this happens a few steps later, without stopping.
 
 | Step | When, with 75 relays |
 |---|---|
-| Somebody presses the button on relay 75. Its next message back carries the request | |
-| The request reaches the entrance, which checks that no relay online comes after 75, and announces the change in the next message out | 1 round |
-| Relay 74 hears the announcement: **it knows that it is the last** | 1 to 2 rounds after the button: typically 5 s to 7 s, 99 % within 12 s |
+| Somebody takes relay 75 and presses its button | |
+| Relay 75 sees that it is no longer needed. Its next message back carries the request | Usually at once |
+| The entrance checks that no relay online comes after 75, and announces the change in the next message out | Within 1 round |
+| Relay 74 hears the announcement: **it knows that it is the last** | Typically 5 s after the button, 13 s at most |
 | The change applies everywhere, and relay 75 turns itself off | 2 rounds later |
-| The team reaches relay 74, and relay 74 hears that they all receive relay 73 well: it shows "collect me" | Usually already true on arrival, or within about a round, 11 s at most |
+| The team reaches relay 74, which shows "collect me" | At once in 84 % of the cases, within 7 s in the others, with both bands |
 
 * **One change.** Removing a relay also moves its people to the relay before it. Without this rule a relay with the team next to it would always have somebody after it, and would never be the last.
+* **Why one person is enough.** People block those who walk behind them. Next to the last relay, usually only the first person hears the relay before well. If everybody had to, the signal would stay off in about half of the cases. The others are reached through the first person, so this needs worn devices to repeat the messages of others.
 * **A lost relay** does not block the others. The entrance also accepts to remove a relay when all those after it are reported as not online. They leave the map with the same change.
 * **At a junction,** the relay where the branches start waits until all of them have been collected.
-* A node passes a request back for 3 rounds, and the relay repeats it until it hears the announcement.
+* A relay passes a request back for 3 rounds, and the one that asks repeats it until it hears the announcement.
 
-Times are simulated on whole networks collected one relay at a time, with one message in ten lost at random, see [battery-and-collecting-001](../experiments/battery-and-collecting-001.md).
+Times are simulated with the radio signal of 30 rock tunnels, see [collecting-radio-001](../experiments/collecting-radio-001.md).
 
 ## 8. Junctions
 
@@ -348,6 +355,8 @@ A node sets its clock from each message it hears, if the news of that message is
 | Signal for *offline* | 6 dB of margin | Simulated |
 | Better relay for a person | 6 dB for 3 rounds | Assumed |
 | A request passed back for | 3 rounds | Simulated |
+| A relay is heard well | 10 dB of margin | As when placing. Simulated |
+| A strong link between people | 20 dB of margin | Simulated |
 | Largest airtime at 869.5 MHz | 8 % | From RAD-03, to be confirmed |
 
 ### Battery
@@ -364,7 +373,7 @@ A relay may listen all the time: with one 18650 cell it lasts 32 h in the worst 
 |---|---|---|
 | Wait between rounds at 869.5 MHz | Wait only as long as needed to stay under 8 % | A fixed 3 s: simpler, but alarms are slower in short networks and one case stays over 8 % |
 | Radio | Open: LoRa at 2.4 GHz alone, or both bands | |
-| Worn devices repeat the messages of others | Yes, for people beyond the last relay. The main path never depends on them | People must stay within reach of a relay |
+| Worn devices repeat the messages of others | Yes, for people beyond the last relay and while collecting the relays. The main path never depends on them | People must stay within reach of a relay, and collecting needs everybody to hear the relay before the last one |
 | Devices paired with the entrance before the mission | Yes. It gives the number and the key | A device from outside could not enter anyway, without the key |
 | At most 75 relays, spares included, and 12 people | Yes. All fit in 88 bits | Longer messages |
 
@@ -378,7 +387,7 @@ A relay may listen all the time: with one 18650 cell it lasts 32 h in the worst 
 | Alarms with radio losses | Simulated in rock, one relay lost | 99 % within 6.4 s with LoRa and 4.5 s with FSK, 10 people and 3 alarms. All those with a path within 13.1 s, see [relay-chain-007](../experiments/relay-chain-007.md) |
 | The same alarms in other simulators | ns-3 and OMNeT++ | Without fading, all 2400 alarms arrive in the same turn. With fading, the 99th percentiles are 6.4 s to 6.5 s in all three |
 | One junction at 90° | Simulated in rock and concrete, [relay-chain-002](../experiments/relay-chain-002.md) | All alarms with a path arrive |
-| Collecting 75 relays one by one | Logic, with up to 30 % of the messages lost | The next relay knows it is the last long before the team arrives, except with 30 % lost and more than 60 relays |
+| Collecting | Radio signal of 30 rock tunnels, and logic with up to 30 % of the messages lost | With both bands and 4 people no relay stayed dark, and the longest wait was 6.6 s. LoRa alone: 1.6 % dark with 4 people, 6.5 % with 10 |
 | Battery life | Calculated from the turns and the datasheets | A relay lasts 32 h and a worn device 29 h in the worst case, see [battery-and-collecting-001](../experiments/battery-and-collecting-001.md) |
 | Real boards | Not done | |
 
@@ -392,5 +401,5 @@ A relay may listen all the time: with one 18650 cell it lasts 32 h in the worst 
 * How a new key reaches the others after a device is stolen.
 * A second alarm of a different kind from the same person: the confirmation does not tell them apart.
 * A relay that works but is heard by nobody because its receiver is broken.
-* How well a person must hear the relay before, for "collect me". The margin of a relay placed is the starting point, but a body can weaken the signal.
+* **A person far behind the others while collecting.** 100 m behind, they have no path for 4 % to 10 % of the walk, and the last relay does not always warn, see [collecting-radio-001](../experiments/collecting-radio-001.md).
 * The format of the position.

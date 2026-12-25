@@ -4,6 +4,8 @@
 * **Plan:** [battery-and-collecting](../plans/battery-and-collecting.md)
 * **Kind of numbers:** battery life is calculated from datasheets and assumptions. Collecting is simulated as logic with random losses, without radio propagation. Nothing is measured.
 
+> **Collecting is superseded** by [collecting-radio-001](collecting-radio-001.md) (2026-12-25), which uses the radio signal and corrects the rule for "collect me". The battery results hold.
+
 ## Result
 
 * **One 18650 cell is enough.** In the worst case a relay lasts 32 h (HW-02 asks 24 h) and a worn device 29 h (HW-01 asks 12 h), with an old cell in the cold, both bands, and radios that listen all the time.
