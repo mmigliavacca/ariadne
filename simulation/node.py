@@ -38,8 +38,10 @@ class Node:
         self.alarms, self.received = set(), set()
         self.asked = None  # the change this node asks for, until it is announced
         self.request, self.request_round = None, 0  # the request to pass back, and when it arrived
-        self.reach = {}  # for each person heard directly: round, and the relays they hear well
-        self.hears_well = set()  # of a person: the relays heard well enough to use them
+        self.reach = {}  # for each person heard directly: round, the relays they hear well, and whether they are close
+        self.hears_well = set()  # of a person: which of the two relays heard best are heard well
+        self.offline = set()  # relays reported as not online
+        self.leaving = None  # taken by the team, which carries it on. "everybody" or "group": who must hear another
         self.schedule = turns(self.map)
 
     # --- time
@@ -51,8 +53,8 @@ class Node:
             self.start_round()
 
     def start_round(self):
-        if self.asked or self.round - self.request_round >= NEWS_ROUNDS:
-            self.request = self.asked
+        if self.round - self.request_round >= NEWS_ROUNDS:
+            self.request = None
         if self.head == BASE:
             for version, first in self.applies.items():
                 if version == self.in_force + 1 and first <= self.round:
@@ -79,10 +81,13 @@ class Node:
             self.head, self.news = self.number, self.round
         if self.round - self.news >= NEWS_ROUNDS:
             return None
+        if self.leaving and self.number in self.announced_map().parent:
+            free = self.everybody_hears_another() if self.leaving == "everybody" else self.group_hears_another()
+            self.asked = Change("remove", self.number) if free else None
         return {"round": self.round, "turn": self.turn, "sender": self.number, "news": self.news, "head": self.head,
                 "version": self.in_force, "change": self.passing, "alarms": set(self.alarms),
-                "received": set(self.received), "request": self.request if self.goes_back() else None,
-                "hears_well": self.hears_well}
+                "received": set(self.received), "request": (self.asked or self.request) if self.goes_back() else None,
+                "hears_well": self.hears_well, "offline": self.offline}
 
     def goes_back(self):
         """The first message of a node with somebody after it goes out. It has no room for a request."""
@@ -103,17 +108,18 @@ class Node:
     def position(self, node):
         return self.schedule.index(node) if node in self.map.parent else len(self.schedule)
 
-    def hear(self, message):
+    def hear(self, message, close=False):
+        """close: the signal is strong enough to say that the sender is next to this node."""
         self.alarms |= message["alarms"]
         self.received |= message["received"]
         if message["request"] and not self.request:
             self.request, self.request_round = message["request"], self.round
         if message["sender"] in PEOPLE:
-            self.reach[message["sender"]] = self.round, message["hears_well"]
+            self.reach[message["sender"]] = self.round, message["hears_well"], close
         if not self.follows(message):
             return
         self.head, self.news = message["head"], message["news"]
-        self.in_force = message["version"]
+        self.in_force, self.offline = message["version"], message["offline"]
         if message["change"]:
             version, change, first = message["change"]
             self.known[version], self.applies[version], self.passing = change, first, message["change"]
@@ -128,48 +134,62 @@ class Node:
     # --- collecting
 
     def announced_map(self):
-        """The map with the changes already announced, which can't be withdrawn."""
+        """The map with the changes already announced, which can't be withdrawn. Only to be read."""
+        if self.map.version + 1 not in self.known:
+            return self.map
         relay_map = self.map.copy()
         while relay_map.version + 1 in self.known:
             apply(relay_map, self.known[relay_map.version + 1])
         return relay_map
 
     def is_last(self):
-        """No relay comes after this one, or the entrance has announced that they leave."""
+        """No relay online comes after this one, or the entrance has announced that they leave."""
         relay_map = self.announced_map()
-        return self.number in relay_map.parent and not relay_map.relays_beyond(self.number)
+        return self.number in relay_map.parent and set(relay_map.relays_beyond(self.number)) <= self.offline
+
+    def people_after(self):
+        """For each person after this relay: the relays they hear well, and whether they are close. Nothing if not heard lately."""
+        for person in self.announced_map().beyond(self.number):
+            if person in PEOPLE:
+                heard, well, close = self.reach.get(person, (-NEWS_ROUNDS, set(), False))
+                yield (well, close) if self.round - heard < NEWS_ROUNDS else (set(), False)
+
+    def everybody_hears_another(self):
+        """Everybody after this relay hears well a relay that stays."""
+        leave = self.leaving_with_it()
+        return all(well - leave for well, _ in self.people_after())
+
+    def group_hears_another(self):
+        """Somebody after this relay hears well a relay that stays, and the others are close to them."""
+        leave, people = self.leaving_with_it(), list(self.people_after())
+        return all(close for _, close in people) and (not people or any(well - leave for well, _ in people))
+
+    def leaving_with_it(self):
+        return {self.number, *self.announced_map().beyond(self.number)} | self.offline
 
     def can_be_collected(self):
-        """The signal on the relay: it is the last, and everybody after it hears the relay before it well.
+        """The signal on the relay, if the team waits next to it until nobody needs it."""
+        return self.head == BASE and self.is_last() and self.everybody_hears_another()
 
-        A person this relay has not heard in the last rounds may be farther away, so they block it.
-        """
-        if self.head != BASE or not self.is_last():
-            return False
-        relay_map = self.announced_map()
-        before = relay_map.parent[self.number]
-        for person in relay_map.beyond(self.number):
-            heard, relays = self.reach.get(person, (-NEWS_ROUNDS, ()))
-            if self.round - heard >= NEWS_ROUNDS or before not in relays:
-                return False
-        return True
+    def can_be_carried(self):
+        """The signal on the relay, if the team carries it on: nobody after it is farther away."""
+        return self.head == BASE and self.is_last() and all(close for _, close in self.people_after())
 
 
 class Entrance(Node):
     def __init__(self, relay_map):
         super().__init__(BASE, relay_map)
         self.waiting, self.history = [], []
-        self.offline = set()  # relays reported as not online
 
-    def hear(self, message):
-        super().hear(message)
+    def hear(self, message, close=False):
+        super().hear(message, close)
         request = message["request"]
         if request and request not in self.waiting and self.accepts(request):
             self.waiting.append(request)
 
     def accepts(self, change):
         """A request, against the map with everything announced or waiting. A repeated one no longer fits."""
-        relay_map = self.announced_map()
+        relay_map = self.announced_map().copy()
         for other in self.waiting:
             apply(relay_map, other)
         if change.kind == "remove":

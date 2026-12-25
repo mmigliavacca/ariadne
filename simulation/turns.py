@@ -3,8 +3,6 @@
 Logic only: a link works or it does not. Radio margins belong to mesh.py.
 See docs/plans/mesh-protocol.md for the protocol these functions describe.
 """
-import copy
-
 BASE = 0
 RELAYS = range(1, 76)
 PEOPLE = range(76, 88)
@@ -21,7 +19,10 @@ class RelayMap:
         self.children = {BASE: []}
 
     def copy(self):
-        return copy.deepcopy(self)
+        other = RelayMap()
+        other.version, other.parent = self.version, dict(self.parent)
+        other.children = {node: list(after) for node, after in self.children.items()}
+        return other
 
     def add(self, node, after, before=None):
         """Append node after a relay, as its last branch, or insert it between two consecutive relays."""
