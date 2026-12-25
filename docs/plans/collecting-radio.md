@@ -41,3 +41,5 @@ The way with the shorter waits in the worst cases, if it doesn't leave people wi
 ## LoRa alone (added on 2026-12-25)
 
 The user prefers to exclude the dual band unless it is strictly necessary. With LoRa at 2.4 GHz alone the last relay stayed dark in 1.6 % of the cases with 4 people and 6.5 % with 10, with 20 dB asked for a strong link. Run `collecting-radio-003` tries 15 dB and 10 dB. A lower value is accepted if the relay stays dark less often, and nobody is without a path for longer.
+
+Run `collecting-radio-004` asks whether the cases left are solved by gathering: people 2 m apart instead of 8 m, with 10 dB for a strong link. It uses the same tunnels, so the dark cases can be compared one by one.
