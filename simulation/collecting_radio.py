@@ -15,7 +15,6 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
 
 from collecting import Timer, line  # noqa: E402
-from messages import Change  # noqa: E402
 from mesh import packet_success, place_relays, rice_db  # noqa: E402
 from node import Entrance, Node  # noqa: E402
 from record import run_record  # noqa: E402
@@ -78,6 +77,7 @@ class WalkingTeam:
             for node in self.nodes.values():
                 node.offline = self.offline
         self.gap_m = np.arange(count) * float(cfg["person_gap_m"])
+        self.close_db = scenario.get("close_db", cfg["close_db"])
         self.gap_m[-1] += scenario.get("straggler_m", 0)
         self.front_m, self.goal_m = relays_m[-1], relays_m[-1]
         self.carried = False
@@ -86,7 +86,7 @@ class WalkingTeam:
         self.numbers = [*range(self.last + 1), *self.people]
         self.place = {n: k for k, n in enumerate(self.numbers)}
         self.off = set(self.offline)
-        self.without_path, self.person_rounds = 0, 0
+        self.without_path, self.rounds = np.zeros(count), 0
         self.look_around()
 
     # --- signal
@@ -119,11 +119,13 @@ class WalkingTeam:
         self.report()
 
     def report(self):
-        """What each person says in their status about the two relays they hear best."""
+        """What each person says in every message about their links."""
+        r = self.last + 1
         for person in self.people:
-            heard = self.best[self.place[person], :self.last + 1]
-            self.nodes[person].hears_well = {int(k) for k in np.argsort(heard)[-2:]
-                                             if heard[k] >= self.scenario["well_db"]}
+            heard = self.best[self.place[person]]
+            node = self.nodes[person]
+            node.hears_well = {int(k) for k in np.argsort(heard[:r])[-2:] if heard[k] >= self.cfg["well_db"]}
+            node.near = {p for p in self.people if heard[self.place[p]] >= self.close_db}
 
     def count_paths(self):
         """People with no chain of links to the entrance in this round."""
@@ -132,8 +134,8 @@ class WalkingTeam:
         reached[0] = True
         while (new := reached | links[reached].any(0)).sum() > reached.sum():
             reached = new
-        self.without_path += int((~reached[self.last + 1:]).sum())
-        self.person_rounds += len(self.people)
+        self.without_path += ~reached[self.last + 1:]
+        self.rounds += 1
 
     # --- time
 
@@ -167,7 +169,7 @@ class WalkingTeam:
             node.advance()
 
     def close(self, sender, receiver):
-        return self.best[self.place[sender], self.place[receiver]] >= self.cfg["close_db"]
+        return self.best[self.place[sender], self.place[receiver]] >= self.close_db
 
     def moving(self):
         return self.front_m > self.goal_m
@@ -199,18 +201,12 @@ class WalkingTeam:
         """Take the last relay, walk to the one before it, and see when that one can be taken."""
         last, before = self.nodes[self.last], self.nodes[self.last - 1]
         limit_s = self.cfg["blocked_after_s"]
-        way = self.scenario["way"]  # "wait", or who must hear another relay before the one carried on leaves
-        signal = Node.can_be_collected if way == "wait" else Node.can_be_carried
         for _ in range(4 * (len(last.schedule) + 1) + int(self.rng.integers(len(last.schedule) + 1))):
             self.turn()
-        first_wait_s = self.until(lambda: signal(last), limit_s)
-        self.without_path = self.person_rounds = 0
+        first_wait_s = self.until(lambda: last.can_be_collected(), limit_s)
+        self.without_path[:], self.rounds = 0, 0
         start_s = self.time_s
-        if way == "wait":
-            last.asked = Change("remove", self.last)
-        else:
-            last.leaving = way
-        self.carried = True
+        last.leaving = self.carried = True
         self.goal_m = self.relays_m[-2]
         self.look_around()
         distance_m = float(self.front_m - self.goal_m)
@@ -223,12 +219,12 @@ class WalkingTeam:
                 arrived_s = self.time_s - start_s
                 self.look_around()
                 break
-        wait_s = self.until(lambda: self.leave() or signal(before), limit_s)
+        wait_s = self.until(lambda: self.leave() or before.can_be_collected(), limit_s)
         if told_s is None and before.is_last():
             told_s = self.time_s - start_s
         return {"relays": self.last, "distance_m": distance_m, "first_wait_s": first_wait_s, "told_s": told_s,
                 "arrived_s": arrived_s, "wait_s": wait_s,
-                "without_path": self.without_path / self.person_rounds if self.person_rounds else 0.0}
+                "rounds": self.rounds, "without_path": self.without_path.tolist()}
 
     def leave(self):
         """The relay taken turns itself off when it is out of its own map."""
@@ -255,7 +251,7 @@ def lost_messages(cfg, bands, relays_m, scenario, rng, draws=400):
 
 def tunnel(job):
     cfg, name, candidate, seed = job
-    scenario = {"well_db": 10, **cfg["cases"][name]}
+    scenario = cfg["cases"][name]
     route, bands = setup(cfg, {}, candidate, seed)
     placed_m, _ = place_relays(cfg, bands, route)
     relays_m = placed_m[:cfg["max_relays"] + 1]
@@ -280,9 +276,10 @@ def summarise(cfg, rows, losses):
                 print(f"{name:34} {candidate:18} {kind:12} {v.mean():6.2f} / {np.percentile(v, 95):5.1f} / {v.max():5.1f}"
                       f"   {100 * np.mean(v > 10):5.1f} %  {100 * np.mean(v > 30):5.1f} %")
     print("\ndark: the last relay does not say that it can be taken, with the team next to it for "
-          f"{cfg['blocked_after_s']} s\ntold: from taking a relay until the one before knows it is the last. wait: on arrival, until it can be taken")
+          f"{cfg['blocked_after_s']} s\ntold: from taking a relay until the one before knows it is the last. wait: on arrival, until it can be taken"
+          "\nno path: share of the time without a path to the entrance while walking, for the last person apart")
     print(f"{'case':34} {'candidate':18} {'cases':>5} {'dark':>6} {'told: median':>12} {'p99':>6} {'wait: none':>10} {'median':>6} "
-          f"{'p90':>6} {'p99':>6} {'max':>6} {'blocked':>8} {'no path':>8}")
+          f"{'p90':>6} {'p99':>6} {'max':>6} {'blocked':>8} {'no path':>8} {'last one':>8}")
     for name in cfg["cases"]:
         for candidate in cfg["compared"]:
             chosen = [r for r in rows if r["case"] == name and r["candidate"] == candidate]
@@ -290,12 +287,13 @@ def summarise(cfg, rows, losses):
                 continue
             told = np.array([np.inf if r["told_s"] is None else r["told_s"] for r in chosen])
             wait = np.array([np.inf if r["wait_s"] is None else r["wait_s"] for r in chosen])
+            paths = sum(np.array(r["without_path"]) for r in chosen) / sum(r["rounds"] for r in chosen)
             q = lambda v, p: np.percentile(v, p, method="higher")  # noqa: E731
             print(f"{name:34} {candidate:18} {len(chosen):5} "
                   f"{100 * np.mean([r['first_wait_s'] is None for r in chosen]):5.1f}% {q(told, 50):12.1f} {q(told, 99):6.1f} "
                   f"{100 * np.mean(wait == 0):9.1f}% {q(wait, 50):6.1f} {q(wait, 90):6.1f} {q(wait, 99):6.1f} "
                   f"{wait.max():6.1f} {100 * np.mean(np.isinf(wait)):7.1f}% "
-                  f"{100 * np.mean([r['without_path'] for r in chosen]):7.1f}%")
+                  f"{100 * paths[:-1].mean():7.2f}% {100 * paths[-1]:7.2f}%")
 
 
 def main():

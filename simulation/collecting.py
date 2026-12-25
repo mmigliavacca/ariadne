@@ -68,9 +68,9 @@ class Retreat:
 
     def stand(self, relay):
         """The team hears this relay and the one before it, and each other."""
-        near = {relay, relay - 1}
+        self.at, near = relay, {relay, relay - 1}
         for person in self.people:
-            self.nodes[person].hears_well = near
+            self.nodes[person].hears_well, self.nodes[person].near = near, set(self.people) - {person}
             self.links[person] = near | set(self.people) - {person}
         for relay in range(max(self.links) + 1):
             if relay in self.links and relay not in PEOPLE:
@@ -78,7 +78,8 @@ class Retreat:
 
     def turn(self):
         self.time_s += self.timer.turn_s(self.nodes[BASE])
-        step(list(self.nodes.values()), self.links, lambda *_: self.rng.random() >= self.loss)
+        step(list(self.nodes.values()), self.links, lambda *_: self.rng.random() >= self.loss,
+             lambda sender, receiver: receiver == self.at)
 
     def run(self, turns_taken):
         for _ in range(turns_taken):

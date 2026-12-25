@@ -38,10 +38,10 @@ class Node:
         self.alarms, self.received = set(), set()
         self.asked = None  # the change this node asks for, until it is announced
         self.request, self.request_round = None, 0  # the request to pass back, and when it arrived
-        self.reach = {}  # for each person heard directly: round, the relays they hear well, and whether they are close
-        self.hears_well = set()  # of a person: which of the two relays heard best are heard well
+        self.reach = {}  # for each person heard directly: round, their links, and whether they are close to this node
+        self.hears_well, self.near = set(), set()  # links of a person: relays heard well, of the best two, people close
         self.offline = set()  # relays reported as not online
-        self.leaving = None  # taken by the team, which carries it on. "everybody" or "group": who must hear another
+        self.leaving = False  # taken by the team, which carries it on until nobody needs it
         self.schedule = turns(self.map)
 
     # --- time
@@ -82,16 +82,21 @@ class Node:
         if self.round - self.news >= NEWS_ROUNDS:
             return None
         if self.leaving and self.number in self.announced_map().parent:
-            free = self.everybody_hears_another() if self.leaving == "everybody" else self.group_hears_another()
-            self.asked = Change("remove", self.number) if free else None
+            self.asked = Change("remove", self.number) if self.is_no_longer_needed() else None
         return {"round": self.round, "turn": self.turn, "sender": self.number, "news": self.news, "head": self.head,
                 "version": self.in_force, "change": self.passing, "alarms": set(self.alarms),
-                "received": set(self.received), "request": (self.asked or self.request) if self.goes_back() else None,
-                "hears_well": self.hears_well, "offline": self.offline}
+                "received": set(self.received), "request": self.request_to_send(),
+                "hears_well": self.hears_well, "near": self.near, "offline": self.offline}
 
     def goes_back(self):
         """The first message of a node with somebody after it goes out. It has no room for a request."""
         return not self.map.children[self.number] or self.schedule.index(self.number) < self.turn
+
+    def request_to_send(self):
+        """A person only sends their own: the same bytes hold their links."""
+        if not self.goes_back():
+            return None
+        return self.asked if self.number in PEOPLE else self.asked or self.request
 
     # --- hearing
 
@@ -115,7 +120,7 @@ class Node:
         if message["request"] and not self.request:
             self.request, self.request_round = message["request"], self.round
         if message["sender"] in PEOPLE:
-            self.reach[message["sender"]] = self.round, message["hears_well"], close
+            self.reach[message["sender"]] = self.round, message["hears_well"], message["near"], close
         if not self.follows(message):
             return
         self.head, self.news = message["head"], message["news"]
@@ -147,33 +152,27 @@ class Node:
         relay_map = self.announced_map()
         return self.number in relay_map.parent and set(relay_map.relays_beyond(self.number)) <= self.offline
 
-    def people_after(self):
-        """For each person after this relay: the relays they hear well, and whether they are close. Nothing if not heard lately."""
-        for person in self.announced_map().beyond(self.number):
-            if person in PEOPLE:
-                heard, well, close = self.reach.get(person, (-NEWS_ROUNDS, set(), False))
-                yield (well, close) if self.round - heard < NEWS_ROUNDS else (set(), False)
+    def team_is_linked(self, starts):
+        """Whether everybody after this relay is linked, person by person, to somebody who meets the condition.
 
-    def everybody_hears_another(self):
-        """Everybody after this relay hears well a relay that stays."""
-        leave = self.leaving_with_it()
-        return all(well - leave for well, _ in self.people_after())
-
-    def group_hears_another(self):
-        """Somebody after this relay hears well a relay that stays, and the others are close to them."""
-        leave, people = self.leaving_with_it(), list(self.people_after())
-        return all(close for _, close in people) and (not people or any(well - leave for well, _ in people))
-
-    def leaving_with_it(self):
-        return {self.number, *self.announced_map().beyond(self.number)} | self.offline
+        starts(relays heard well, close to this relay). Somebody not heard lately counts if others say they are close.
+        """
+        people = set(self.announced_map().beyond(self.number)) & set(PEOPLE)
+        reports = {p: r[1:] for p, r in self.reach.items() if p in people and self.round - r[0] < NEWS_ROUNDS}
+        linked = {p for p, (well, _, close) in reports.items() if starts(well, close)}
+        while more := {p for p in people - linked if (p in reports and reports[p][1] & linked)
+                       or any(p in reports[q][1] for q in linked & set(reports))}:
+            linked |= more
+        return linked == people
 
     def can_be_collected(self):
-        """The signal on the relay, if the team waits next to it until nobody needs it."""
-        return self.head == BASE and self.is_last() and self.everybody_hears_another()
+        """The signal on the relay: it is the last, and the whole team is here. The relay stays on when it is taken."""
+        return self.head == BASE and self.is_last() and self.team_is_linked(lambda _, close: close)
 
-    def can_be_carried(self):
-        """The signal on the relay, if the team carries it on: nobody after it is farther away."""
-        return self.head == BASE and self.is_last() and all(close for _, close in self.people_after())
+    def is_no_longer_needed(self):
+        """For a relay carried by the team: somebody hears well a relay that stays, and the others are linked to them."""
+        leave = {self.number, *self.announced_map().beyond(self.number)} | self.offline
+        return self.team_is_linked(lambda well, _: bool(well - leave))
 
 
 class Entrance(Node):
@@ -215,13 +214,13 @@ class Entrance(Node):
             self.passing = last[self.round % len(last)]
 
 
-def step(nodes, links, heard=lambda sender, receiver: True):
-    """One turn for everybody. links[node]: who is close enough to hear. Returns the senders."""
+def step(nodes, links, heard=lambda sender, receiver: True, close=lambda sender, receiver: False):
+    """One turn for everybody. links[node]: who is near enough to hear. Returns the senders."""
     sent = {n.number: m for n in nodes if (m := n.message())}
     for node in nodes:
         near = [s for s in sent if s in links[node.number]]
         if node.number not in sent and len(near) == 1 and heard(near[0], node.number):
-            node.hear(sent[near[0]])
+            node.hear(sent[near[0]], close(near[0], node.number))
     for node in nodes:
         node.advance()
     return set(sent)

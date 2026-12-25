@@ -74,6 +74,30 @@ class Change:
         return cls(kind, node=data[1], after=data[3], before=data[2], rounds_left=left)
 
 
+@dataclass
+class Links:
+    """What a person hears, in the report of each message they send. A person has no relay to report about.
+
+    best, second: the two relays heard best. Well: with enough margin to use them. near: people with a strong link.
+    """
+
+    best: int
+    best_well: bool
+    second: int
+    second_well: bool
+    near: frozenset = frozenset()
+
+    def pack(self):
+        mask = sum(1 << PEOPLE.index(p) for p in self.near) | self.best_well << len(PEOPLE)
+        return bytes([self.best, self.second | self.second_well << 7]) + mask.to_bytes(2, "big")
+
+    @classmethod
+    def unpack(cls, data):
+        mask = int.from_bytes(data[2:4], "big")
+        return cls(data[0], bool(mask >> len(PEOPLE) & 1), data[1] & 127, bool(data[1] >> 7),
+                   frozenset(p for k, p in enumerate(PEOPLE) if mask >> k & 1))
+
+
 def bits(numbers, size_bytes):
     return sum(1 << n for n in numbers).to_bytes(size_bytes, "little")
 

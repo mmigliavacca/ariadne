@@ -1,5 +1,5 @@
 {
- "run_id": "collecting-002",
+ "run_id": "collecting-003",
  "extends": "simulation/relay_chain_final.json",
  "chain": {"out_bytes": 48, "back_bytes": 99, "airtime_share": 0.08},
  "relays": 75,

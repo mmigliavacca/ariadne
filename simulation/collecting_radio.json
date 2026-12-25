@@ -1,5 +1,5 @@
 {
- "run_id": "collecting-radio-001",
+ "run_id": "collecting-radio-002",
  "extends": "simulation/relay_chain_final.json",
  "chain": {
   "out_bytes": 48,
@@ -15,27 +15,36 @@
  "person_gap_m": 8,
  "walking_speed_m_per_s": 1.0,
  "blocked_after_s": 60,
- "close_db": 30,
+ "close_db": 20,
  "cases": {
-  "wait, 4 people": {
-   "way": "wait"
+  "4 people": {},
+  "4 people, one relay lost": {
+   "lost": 1
   },
-  "wait, 4 people, 3 dB": {
-   "way": "wait",
-   "well_db": 3
+  "4 people, links 10 dB worse": {
+   "later_loss_db": 10
   },
-  "everybody, 4 people": {
-   "way": "everybody"
+  "4 people, facing away": {
+   "faces_entrance": false
   },
-  "group, 4 people": {
-   "way": "group"
-  },
-  "wait, 10 people": {
-   "way": "wait",
+  "10 people": {
    "people": 10
+  },
+  "4 people, the last 100 m behind": {
+   "straggler_m": 92
+  },
+  "10 people, strong is 30 dB": {
+   "people": 10,
+   "close_db": 30
+  },
+  "the last 100 m behind, 30 dB": {
+   "straggler_m": 92,
+   "close_db": 30
   }
  },
  "loss_cases": [
-  "wait, 4 people"
- ]
+  "4 people",
+  "4 people, links 10 dB worse"
+ ],
+ "well_db": 10
 }

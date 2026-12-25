@@ -2,8 +2,8 @@ import random
 
 import pytest
 
-from messages import (BASE, CHANGES, KINDS, NUMBERS, PEOPLE, RELAYS, SIZE_BYTES, STATUS_BYTES, STATUS_FIELDS,
-                      Change, Header, bits, kinds, numbers, owner_of_free_turn, pack_back, pack_map, pack_out,
+from messages import (BASE, CHANGES, KINDS, NUMBERS, PEOPLE, RELAYS, REPORT_BYTES, REQUEST_BIT, SIZE_BYTES,
+                      STATUS_BYTES, STATUS_FIELDS, Change, Header, Links, bits, kinds, numbers, owner_of_free_turn, pack_back, pack_map, pack_out,
                       pack_request, unpack_map)
 from test_turns import chain, random_map, shared
 from turns import RelayMap, run_round, turns
@@ -40,6 +40,13 @@ def test_change_comes_back(kind):
     if kind == "move":
         change = Change(kind, after=40, people=0b101, rounds_left=2)
     assert Change.unpack(change.pack()) == change and len(change.pack()) == 4
+
+
+def test_the_links_of_a_person_come_back():
+    links = Links(75, True, 74, False, frozenset({PEOPLE[0], PEOPLE[-1]}))
+    data = links.pack()
+    assert Links.unpack(data) == links and len(data) == REPORT_BYTES
+    assert not data[0] & REQUEST_BIT  # told apart from a request
 
 
 def test_bits_come_back():

@@ -25,17 +25,32 @@ def test_the_last_relay_signals_and_the_others_do_not():
 
 
 def test_a_relay_does_not_signal_while_somebody_is_farther_away():
-    network = team()
-    away = PEOPLE[1]
-    network.nodes[away].hears_well = {6}  # hears the last relay, but not the one before
+    network = team(people=3)
+    first, second, away = (network.nodes[p] for p in PEOPLE[:3])
+    network.links[6] = network.links[6] - {away.number}  # only the others hear them
+    network.run(100)
+    assert network.nodes[6].can_be_collected()  # the others say that they are close
+    first.near, second.near = {second.number}, {first.number}
     network.run(100)
     assert not network.nodes[6].can_be_collected()
-    network.stand(6)
+
+
+def test_a_relay_carried_on_leaves_when_somebody_hears_another():
+    network = team(people=3)
+    first, second, third = (network.nodes[p] for p in PEOPLE[:3])
+    for person in (first, second, third):
+        person.hears_well = {6}
     network.run(100)
-    assert network.nodes[6].can_be_collected()
-    network.links[6] = network.links[6] - {away}  # beyond the last relay, reached only through the other person
+    network.nodes[6].leaving = True
     network.run(100)
-    assert not network.nodes[6].can_be_collected()
+    assert 6 in network.nodes[BASE].map.parent
+    third.hears_well = {5, 6}
+    second.near, first.near, third.near = {third.number}, set(), set()  # nobody is linked to the first
+    network.run(100)
+    assert 6 in network.nodes[BASE].map.parent
+    first.near = {second.number}
+    network.run(100)
+    assert 6 not in network.nodes[BASE].map.parent and network.nodes[5].is_last()
 
 
 @pytest.mark.parametrize("loss", [0.0, 0.3])
