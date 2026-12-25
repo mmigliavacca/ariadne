@@ -1,10 +1,11 @@
 {
- "run_id": "collecting-radio-004",
+ "run_id": "collecting-radio-005",
  "extends": "simulation/collecting_radio_lora.json",
  "close_db": 10,
+ "person_gap_m": 2,
  "cases": {
-  "4 people, 2 m apart": {"person_gap_m": 2},
-  "10 people, 2 m apart": {"people": 10, "person_gap_m": 2},
-  "2 m apart, links 10 dB worse": {"later_loss_db": 10, "person_gap_m": 2}
+  "4 people, 2 m apart": {},
+  "10 people, 2 m apart": {"people": 10},
+  "2 m apart, links 10 dB worse": {"later_loss_db": 10}
  }
 }
