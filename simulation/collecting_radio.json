@@ -46,5 +46,6 @@
   "4 people",
   "4 people, links 10 dB worse"
  ],
- "well_db": 10
+ "well_db": 10,
+ "hearing_every": 2
 }

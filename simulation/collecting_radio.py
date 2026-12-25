@@ -1,7 +1,7 @@
 """Collecting the relays, with the radio signal of the tunnel and a team that walks out.
 
 Usage: python3 simulation/collecting_radio.py simulation/collecting_radio.json OUTPUT_DIR
-With --read, print the summary of the results already in OUTPUT_DIR. See docs/plans/collecting-radio.md.
+With --hearing, only how well a team next to the last relay hears the one before it. With --read, print the summary of the results already in OUTPUT_DIR. See docs/plans/collecting-radio.md.
 """
 
 import argparse
@@ -265,6 +265,27 @@ def tunnel(job):
                   **lost_messages(cfg, bands, relays_m, scenario, rng)}
 
 
+def hearing(job):
+    """Margin of the relay before the last one, for each person of a team next to the last one."""
+    cfg, name, candidate, seed = job
+    route, bands = setup(cfg, {}, candidate, seed)
+    relays_m = place_relays(cfg, bands, route)[0][:cfg["max_relays"] + 1]
+    rng = np.random.default_rng([seed, 12])
+    timer = Timer(cfg, [b.radio for b in bands])
+    teams = [WalkingTeam(cfg, cfg["cases"][name], bands, relays_m[:last + 1], timer, rng)
+             for last in range(len(relays_m) - 1, 1, -cfg["hearing_every"])]
+    return candidate, [t.best[t.last + 1:, t.last - 1].tolist() for t in teams]
+
+
+def summarise_hearing(cfg, done):
+    for candidate in cfg["compared"]:
+        margin_db = np.array(sum((rows for c, rows in done if c == candidate), []))
+        well = margin_db >= cfg["well_db"]
+        print(f"{candidate:18} {len(margin_db)} teams. Median, dB:", np.median(margin_db, 0).round(),
+              "lowest tenth:", np.percentile(margin_db, 10, axis=0).round(),
+              "heard well, %:", (100 * well.mean(0)).round(), f"by all: {100 * well.all(1).mean():.0f}")
+
+
 def summarise(cfg, rows, losses):
     print("messages lost between relays, % of messages: mean / 95th percentile of the links / worst link; "
           "links over 10 % and over 30 %")
@@ -301,6 +322,7 @@ def main():
     parser.add_argument("config")
     parser.add_argument("output", type=Path)
     parser.add_argument("--read", action="store_true")
+    parser.add_argument("--hearing", action="store_true")
     args = parser.parse_args()
     cfg = load(args.config)
     cfg["traffic"] = {**cfg["traffic"], "turnaround_s": cfg["pause_s"]}
@@ -311,6 +333,13 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     head = run_record(cfg["run_id"])
     print(json.dumps(head))
+    if args.hearing:
+        jobs = [(cfg, "4 people", c, seed) for c in cfg["compared"] for seed in range(cfg["network_seeds"])]
+        with Pool() as pool:
+            done = pool.map(hearing, jobs)
+        with open(args.output / "hearing.json", "w") as file:
+            json.dump({**head, "results": done}, file)
+        return summarise_hearing(cfg, done)
     jobs = [(cfg, name, c, seed) for seed in range(cfg["network_seeds"]) for name in cfg["cases"]
             for c in cfg["compared"]]
     with Pool() as pool:
