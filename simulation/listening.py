@@ -19,7 +19,6 @@ from moving_team import farther_relays
 from record import run_record
 from run import load
 from run_chain import groups, tunnel
-from turns import NEWS_ROUNDS
 
 FAR = 99
 
@@ -61,7 +60,7 @@ class Listening:
 
     def awake(self, chain, turn, start_s):
         rows, sender = chain.rows, chain.order[:, turn]
-        everything = self.always | self.all_time | (chain.round - chain.news >= NEWS_ROUNDS)
+        everything = self.always | self.all_time | (chain.round - chain.news >= chain.news_rounds)
         some = self.expected[rows, :, sender]
         length_s = (chain.ends_s - chain.starts_s)[:, turn][:, None]
         # The turn already includes the pause. Who sleeps wakes up before the turn, and waits after it
@@ -159,8 +158,8 @@ def follow(job):
             received[int(lost)] += int((presence[:, relays:] & due).sum()), int(due.sum())
             if lost:
                 unheard = np.where(presence, 0, unheard + 1)
-                false_reports += int(((unheard == NEWS_ROUNDS) & path)[:, :relays].sum())
-                silent += int((path & (chain.round - chain.news >= NEWS_ROUNDS)).sum())
+                false_reports += int(((unheard == cfg["chain"]["report_rounds"]) & path)[:, :relays].sum())
+                silent += int((path & (chain.round - chain.news >= chain.news_rounds)).sum())
         with_path = path[t[:, None], who]
         radio = bands[0].radio
         sending_s = np.array([airtime_per_round_s(cfg, radio, order) for order in chain.order])

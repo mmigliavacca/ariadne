@@ -20,7 +20,7 @@ from left_behind import Shadows  # noqa: E402
 from mesh import packet_success, place_relays, rice_db  # noqa: E402
 from record import run_record  # noqa: E402
 from run import load, setup  # noqa: E402
-from turns import ANNOUNCE_ROUNDS, NEWS_ROUNDS  # noqa: E402
+from turns import NEWS_ROUNDS  # noqa: E402
 
 
 def schedule(last, parents, people_first=False):
@@ -69,6 +69,7 @@ class Walk:
     def __init__(self, cfg, scenario, rule, bands, relays_m, start, rng):
         self.cfg, self.rule, self.rng, self.bands = cfg, rule, rng, bands
         self.places = scenario.get("places", False)
+        self.news_rounds = rule.get("news_rounds", cfg["chain"].get("news_rounds", NEWS_ROUNDS))
         self.direction = -1 if scenario.get("back") else 1
         self.relays_m, self.relays = relays_m, len(relays_m)
         self.last = start if self.places else self.relays - 1  # the last relay in the map
@@ -151,10 +152,10 @@ class Walk:
         ready = self.streak >= self.rule["for_rounds"]
         if due:
             del self.asked[due[0]]
-            self.pending = (self.round + ANNOUNCE_ROUNDS, "add", None, due[0])
+            self.pending = (self.round + self.news_rounds - 1, "add", None, due[0])
         elif ready.any():
             relay = np.bincount(self.wanted[ready]).argmax()
-            self.pending = (self.round + ANNOUNCE_ROUNDS, "move", ready & (self.wanted == relay), relay)
+            self.pending = (self.round + self.news_rounds - 1, "move", ready & (self.wanted == relay), relay)
 
     def place_relay(self):
         """The team stops for a round at the place of the next relay. Its request takes a round to reach the entrance."""
@@ -197,7 +198,7 @@ class Walk:
         sent_s, arrived_s = np.full((2, self.people), np.inf)
         arrivals = []  # person, round of the message, time
         for turn, sender in enumerate(order):
-            if self.round - self.news[sender] >= NEWS_ROUNDS:
+            if self.round - self.news[sender] >= self.news_rounds:
                 continue
             if sender >= r:
                 k = sender - r

@@ -81,6 +81,7 @@ class Chain:
 
     def __init__(self, cfg, bands, margins, kinds, alive, rng, parents=None, clocks=None, maps=None):
         self.cfg, self.margins, self.alive, self.rng = cfg, margins, alive, rng
+        self.news_rounds = cfg["chain"].get("news_rounds", NEWS_ROUNDS)
         self.trials, self.n = alive.shape
         self.rows = np.arange(self.trials)
         self.relays = int(np.sum(kinds == RELAY))
@@ -138,7 +139,7 @@ class Chain:
         for turn in range(self.order.shape[1]):
             sender, end_s = self.order[:, turn], self.ends_s[:, turn]
             self.known_at_turn[:, rows, sender] = self.news[rows, sender], self.table[rows, sender]
-            awake = self.round - self.news[rows, sender] < NEWS_ROUNDS
+            awake = self.round - self.news[rows, sender] < self.news_rounds
             sending = awake & self.alive[rows, sender]
             own = raised_s[rows, sender] <= self.starts_s[:, turn][:, None]  # an alarm raised before this turn
             alarms[rows, sender] |= own & sending[:, None]
@@ -180,7 +181,7 @@ class Chain:
         clash_next = np.zeros_like(clash)
         if turn + 1 < self.order.shape[1]:
             following = self.order[:, turn + 1]
-            follows = (self.round - self.news[rows, following] < NEWS_ROUNDS) & self.alive[rows, following] & sending
+            follows = (self.round - self.news[rows, following] < self.news_rounds) & self.alive[rows, following] & sending
             next_start_s = start_s + self.starts_s[:, turn + 1] - self.starts_s[:, turn]
             gap_s = clocks.gap_s(sender, start_s, following, next_start_s, self.cfg["traffic"]["turnaround_s"])
             clash_next = follows & (gap_s < clocks.settings["switch_s"])
@@ -189,7 +190,7 @@ class Chain:
         clocks.sent += int(sending.sum())
         clocks.clashes += int(clash_next.sum())
         clocks.hear(sender, start_s, heard, self.news <= self.news[rows, sender][:, None],
-                    self.round - self.news < NEWS_ROUNDS)
+                    self.round - self.news < self.news_rounds)
         return heard, clash_next
 
 
