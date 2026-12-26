@@ -65,8 +65,7 @@ def clocks(job):
 
 
 def with_rule(cfg, rule):
-    return {**cfg, "chain": {**cfg["chain"], **cfg["period_rules"][rule]},
-            "traffic": {**cfg["traffic"], "turnaround_s": cfg["pause_s"]}}
+    return {**cfg, "chain": {**cfg["chain"], **cfg["period_rules"][rule]}}
 
 
 def airtime(job):
@@ -94,7 +93,7 @@ def crowded_map(relays, people, branches, crowded):
         relay_map.add(relays + 1 + branch, crowded)
     for person in range(people):
         relay_map.add(relays + branches + 1 + person, crowded)
-    return turns(relay_map), relays + branches + 1
+    return np.array(turns(relay_map))
 
 
 def summarise_airtime(cfg, rows):
@@ -104,13 +103,14 @@ def summarise_airtime(cfg, rows):
         radios = [cfg["radios"][name] for name in cfg["candidates"][candidate]]
         for radio in (r for r in radios if r["duty_limit"]):
             for relays, people, branches, crowded in cfg["crowded_networks"]:
-                order, fixed = crowded_map(relays, people, branches, crowded)
+                order = crowded_map(relays, people, branches, crowded)
                 out_s, back_s = (turn_time_s(cfg, radios, cfg["chain"][k]) for k in ("out_bytes", "back_bytes"))
-                turns_s = fixed * out_s + (len(order) - fixed + 1) * back_s  # with the free turn
-                busy_s = airtime_per_round_s(cfg, radio, np.array(order), fixed).max()
+                outs = np.sum(np.bincount(order) > 1)
+                turns_s = outs * out_s + (len(order) - outs + 1) * back_s  # with the free turn
+                busy_s = airtime_per_round_s(cfg, radio, order).max()
                 text = f"{candidate:16} {relays:2d} relays, {branches} side branches, {people:2d} people after node {crowded}: "
                 for rule in cfg["period_rules"]:
-                    period_s = round_period_s(with_rule(cfg, rule), radios, np.array(order), fixed, turns_s)
+                    period_s = round_period_s(with_rule(cfg, rule), radios, order, turns_s)
                     text += f"{rule} {100 * busy_s / period_s:5.1f} % {period_s:5.2f} s | "
                 print(text)
     print("\nsimulated: alarms with a path | in 30 s | latency s: median, 99 %, max | receipt s | longest round s "
@@ -193,6 +193,8 @@ def main():
     parser.add_argument("--read", action="store_true")
     args = parser.parse_args()
     cfg = load(args.config)
+    if "pause_s" in cfg:
+        cfg["traffic"] = {**cfg["traffic"], "turnaround_s": cfg["pause_s"]}
     args.output.mkdir(parents=True, exist_ok=True)
     head = {**run_record(cfg["run_id"]), "steps": args.steps}
     print(json.dumps(head))

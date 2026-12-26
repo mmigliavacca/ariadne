@@ -1,6 +1,8 @@
 # 0003: 75 relays and a shorter route in rougher rock
 
 * **Status:** decided by the user on 2026-12-24
+* **Updated by** [decision 0005](0005-one-band.md): with one band the routes below become 7.7, 5.3 and 3.7 km
+* **Limit replaced by** [decision 0007](0007-network-size.md): 100 relays
 * **Evidence:** [rock-model-001](../experiments/rock-model-001.md)
 
 ## Context

@@ -1,0 +1,51 @@
+{
+ "run_id": "collecting-radio-002",
+ "extends": "simulation/relay_chain_final.json",
+ "chain": {
+  "out_bytes": 48,
+  "back_bytes": 99,
+  "airtime_share": 0.08
+ },
+ "compared": [
+  "A FSK + 2.4 GHz",
+  "B FSK 869.5 MHz",
+  "D LoRa 2.4 GHz"
+ ],
+ "every": 8,
+ "person_gap_m": 8,
+ "walking_speed_m_per_s": 1.0,
+ "blocked_after_s": 60,
+ "close_db": 20,
+ "cases": {
+  "4 people": {},
+  "4 people, one relay lost": {
+   "lost": 1
+  },
+  "4 people, links 10 dB worse": {
+   "later_loss_db": 10
+  },
+  "4 people, facing away": {
+   "faces_entrance": false
+  },
+  "10 people": {
+   "people": 10
+  },
+  "4 people, the last 100 m behind": {
+   "straggler_m": 92
+  },
+  "10 people, strong is 30 dB": {
+   "people": 10,
+   "close_db": 30
+  },
+  "the last 100 m behind, 30 dB": {
+   "straggler_m": 92,
+   "close_db": 30
+  }
+ },
+ "loss_cases": [
+  "4 people",
+  "4 people, links 10 dB worse"
+ ],
+ "well_db": 10,
+ "hearing_every": 2
+}

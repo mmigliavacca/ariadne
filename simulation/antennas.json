@@ -1,0 +1,15 @@
+{
+ "run_id": "two-antennas-001",
+ "low_mhz": 869.5,
+ "high_mhz": 2440,
+ "low_power_dbm": 27,
+ "high_power_dbm": 10,
+ "spacings_mm": [10, 20, 30, 40, 50, 60, 80],
+ "shortening": 0.95,
+ "wire_radius_mm": 0.5,
+ "segment_mm": 4,
+ "plate_mm": [100, 60],
+ "plate_cell_mm": 5,
+ "plate_radius_mm": 0.8,
+ "reactances": 24
+}

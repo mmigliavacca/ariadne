@@ -36,7 +36,7 @@ using namespace inet::physicallayer;
 using namespace flora;
 
 constexpr int BASE = 0;
-constexpr int NEWS_ROUNDS = 3;
+constexpr int NEWS_ROUNDS = 4;
 constexpr int REPORT_ROUNDS = 3;
 constexpr int PRESENCE_BYTES = 11;
 constexpr int MAX_PEOPLE = 16;
@@ -121,8 +121,8 @@ struct Schedule
             branches[net.parent[node]].push_back(node);
         std::vector<bool> spoke(net.nodes, false);
         auto speak = [&](int node) {
-            // Out: a relay speaking for the first time. Everything else carries data back.
-            const int bytes = node < net.relays && !spoke[node] ? outBytes : backBytes;
+            // Out: the first message of a node that somebody comes after. All the others come back.
+            const int bytes = !branches[node].empty() && !spoke[node] ? outBytes : backBytes;
             spoke[node] = true;
             turns.push_back({node, bytes, round, airtime(bytes, bandwidthHz)});
             round += turns.back().airtime + pause;

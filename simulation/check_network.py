@@ -29,10 +29,10 @@ from run_chain import MISSION_S, groups, joined, percentiles, plain, tunnel  # n
 def write_case(file, relay_map, relays, alarm_nodes, rounds_before, rounds, wait_s, alive, place_m, margin_db):
     """One network, as ns3/relay-chain.cc and omnetpp/relay_chain.cc expect it."""
     n = len(alive)
-    added = list(relay_map.parent)[1:]
+    added = range(1, n)  # the programs take the branches in this order: by number, as turns.turns does
     parent = [0] + [relay_map.parent[node] for node in range(1, n)]
     for values, kind in (([n, relays, len(alarm_nodes), rounds_before, rounds], "<i4"), ([wait_s], "<f8"),
-                         (added, "<i4"), (parent, "<i4"), (alarm_nodes, "<i4"), (alive, "u1"),
+                         (list(added), "<i4"), (parent, "<i4"), (alarm_nodes, "<i4"), (alive, "u1"),
                          (place_m, "<f8"), (margin_db, "<f4")):
         file.write(np.ascontiguousarray(values, dtype=kind).tobytes())
 

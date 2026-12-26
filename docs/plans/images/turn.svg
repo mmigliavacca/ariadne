@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 234" width="672" role="img" font-family="sans-serif">
+<title>Between two messages there are 2 ms</title>
+<rect width="480" height="234" fill="#ffffff"/>
+<text x="16" y="26" font-size="16" font-weight="600" text-anchor="start" fill="#191919">Between two messages there are 2 ms</text>
+<text x="16" y="83" font-size="13" font-weight="600" text-anchor="start" fill="#191919">R4</text>
+<line x1="48" y1="95" x2="464" y2="95" stroke="#e7e7e7" stroke-width="1"/>
+<text x="16" y="129" font-size="13" font-weight="600" text-anchor="start" fill="#191919">R5</text>
+<line x1="48" y1="141" x2="464" y2="141" stroke="#e7e7e7" stroke-width="1"/>
+<rect x="52" y="62" width="158" height="32" rx="5" fill="#257de0" fill-opacity="1.0" stroke="none"/>
+<text x="131" y="83" font-size="13" font-weight="600" text-anchor="middle" fill="#ffffff">sends</text>
+<rect x="276" y="108" width="158" height="32" rx="5" fill="#257de0" fill-opacity="1.0" stroke="none"/>
+<text x="355" y="129" font-size="13" font-weight="600" text-anchor="middle" fill="#ffffff">sends</text>
+<rect x="40" y="108" width="180" height="32" rx="5" fill="none" fill-opacity="1.0" stroke="#999999" stroke-dasharray="4 3"/>
+<text x="131" y="129" font-size="13" text-anchor="middle" fill="#666666">listens</text>
+<rect x="262" y="62" width="182" height="32" rx="5" fill="none" fill-opacity="1.0" stroke="#999999" stroke-dasharray="4 3"/>
+<text x="355" y="83" font-size="13" text-anchor="middle" fill="#666666">listens</text>
+<line x1="210" y1="56" x2="210" y2="154" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="276" y1="56" x2="276" y2="154" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="243" y="170" font-size="13" font-weight="600" text-anchor="middle" fill="#191919">pause 2 ms</text>
+<text x="16" y="196" font-size="13" text-anchor="start" fill="#666666">Listening starts 1.5 ms before the expected message and,</text>
+<text x="16" y="214" font-size="13" text-anchor="start" fill="#666666">if nothing comes, stops 1.5 ms after it. Not to scale.</text>
+</svg>

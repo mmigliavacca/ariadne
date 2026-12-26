@@ -1,0 +1,16 @@
+{
+ "run_id": "hundred-relays-003",
+ "extends": "simulation/hundred_relays.json",
+ "chain": {
+  "out_bytes": 58,
+  "back_bytes": 120,
+  "map_bytes": 120,
+  "longest_streak": 6,
+  "report_rounds": 3,
+  "offline_signal_db": [
+   3,
+   6,
+   10
+  ]
+ }
+}

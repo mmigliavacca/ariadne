@@ -1,0 +1,10 @@
+{
+ "run_id": "news-age-005",
+ "extends": "simulation/hundred_relays_ns3.json",
+ "check_scenarios": {
+  "exact, 10 people, 3 alarms": {"step": "exact", "trials": 20, "lost": 1, "team": "10 people"},
+  "alarms, 10 people, 3 alarms": {"step": "alarms", "trials": 20, "lost": 1, "team": "10 people"},
+  "alarms, 10 people, 3 alarms, links 10 dB worse": {"step": "alarms", "trials": 20, "lost": 1, "team": "10 people", "later_loss_db": 10},
+  "alarms, 10 people, 3 alarms, 15 cm": {"step": "alarms", "trials": 20, "lost": 1, "team": "10 people", "walls": "rock 15 cm"}
+ }
+}

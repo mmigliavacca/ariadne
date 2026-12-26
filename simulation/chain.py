@@ -32,14 +32,17 @@ def turn_time_s(cfg, radios, size_bytes):
                for r in radios)
 
 
-def airtime_per_round_s(cfg, radio, order, relays):
-    """Airtime of every node in a round, from the turns of one map. A node with c branches sends 1 + c times."""
+def airtime_per_round_s(cfg, radio, order):
+    """Airtime of every node in a round, from the turns of one map. A node with c branches sends 1 + c times.
+
+    Its first message goes out if it has a branch. All the others come back, see messages.kinds.
+    """
     messages = np.bincount(order)
     out_s, back_s = (packet_airtime_s(cfg, radio, cfg["chain"][k]) for k in ("out_bytes", "back_bytes"))
-    return messages * back_s - (np.arange(len(messages)) < relays) * (back_s - out_s)
+    return messages * back_s - (messages > 1) * (back_s - out_s)
 
 
-def round_period_s(cfg, radios, order, relays, turns_s):
+def round_period_s(cfg, radios, order, turns_s):
     """Time from the start of a round to the next one. After the turns, the network may have to wait.
 
     shortest_round_s in cfg["chain"] is a fixed minimum. airtime_share is the share of the time that no
@@ -47,7 +50,7 @@ def round_period_s(cfg, radios, order, relays, turns_s):
     """
     limits = [turns_s, cfg["chain"].get("shortest_round_s", 0)]
     if "airtime_share" in cfg["chain"]:
-        limits += [airtime_per_round_s(cfg, r, order, relays).max() / cfg["chain"]["airtime_share"]
+        limits += [airtime_per_round_s(cfg, r, order).max() / cfg["chain"]["airtime_share"]
                    for r in radios if r["duty_limit"]]
     return max(limits)
 
@@ -76,34 +79,38 @@ def attach_people(best_db, relays, needed_db, parents=None):
 class Chain:
     """State of the network in every trial, advanced one round at a time."""
 
-    def __init__(self, cfg, bands, margins, kinds, alive, rng, parents=None, clocks=None):
+    def __init__(self, cfg, bands, margins, kinds, alive, rng, parents=None, clocks=None, maps=None):
         self.cfg, self.margins, self.alive, self.rng = cfg, margins, alive, rng
+        self.news_rounds = cfg["chain"].get("news_rounds", NEWS_ROUNDS)
         self.trials, self.n = alive.shape
         self.rows = np.arange(self.trials)
         self.relays = int(np.sum(kinds == RELAY))
         best = np.max(margins, axis=0)
-        maps = [attach_people(best[t], self.relays, cfg["reference"]["rule"]["margin_db"], parents)
+        maps = maps or [attach_people(best[t], self.relays, cfg["reference"]["rule"]["margin_db"], parents)
                 for t in range(self.trials)]
         self.maps = maps
         self.order = np.array([turns(m) for m in maps])
-        first = np.zeros(self.order.shape, bool)
+        out = np.zeros(self.order.shape, bool)
         for t, order in enumerate(self.order):
-            first[t, np.unique(order, return_index=True)[1]] = True
+            out[t, np.unique(order, return_index=True)[1]] = np.bincount(order) > 1  # somebody comes after it
         radios = [b.radio for b in bands]
-        # A person at the end of a branch sends once, with data
         out_s, back_s = (turn_time_s(cfg, radios, cfg["chain"][k]) for k in ("out_bytes", "back_bytes"))
-        length_s = np.where(first & (self.order < self.relays), out_s, back_s)
+        length_s = np.where(out, out_s, back_s)
+        self.out = out
         self.ends_s = np.cumsum(length_s, axis=1)
         self.starts_s = self.ends_s - length_s
-        turns_s = float(self.ends_s[:, -1].max() + back_s)  # with the free turn, the same in all trials
-        self.round_s = np.array([round_period_s(cfg, radios, order, self.relays, turns_s) for order in self.order])
-        self.largest_duty = max((airtime_per_round_s(cfg, r, order, self.relays).max() / period
+        # The free turn has room for the whole map
+        turns_s = self.ends_s[:, -1] + turn_time_s(cfg, radios, cfg["chain"].get("map_bytes", cfg["chain"]["back_bytes"]))
+        self.round_s = np.array([round_period_s(cfg, radios, order, t) for order, t in zip(self.order, turns_s)])
+        self.largest_duty = max((airtime_per_round_s(cfg, r, order).max() / period
                                  for r in radios if r["duty_limit"] for order, period in zip(self.order, self.round_s)),
                                 default=0.0)
         self.moving = kinds == WORN
         self.news = np.zeros((self.trials, self.n), int)  # latest round of the base known to each node
+        self.table = self.news.copy()  # the same, if only the messages out carried the news
         self.round = 0
         self.clocks = clocks  # None: every node keeps perfect time
+        self.listening = None  # None: every node listens all the time. Otherwise see listening.py
 
     def run_round(self, alarms, raised_s, confirmed):
         """alarms[trial, node, alarm]: who knows what. raised_s[trial, node, alarm]: time in this round.
@@ -122,12 +129,17 @@ class Chain:
         presence = np.zeros((trials, n, (n + 63) // 64), np.uint64)  # one bit for each node, 64 in a word
         presence[:, np.arange(n), np.arange(n) // 64] = bit
         confirmed_s = np.where(confirmed, -1.0, np.inf)
-        self.news[:, 0] = self.round
+        self.news[:, 0] = self.table[:, 0] = self.round
+        self.arrival_s = np.full((trials, n), np.inf)  # when the base first heard of each node in this round
+        self.arrival_s[:, 0] = 0
         begin_s = (self.round - 1) * self.round_s
         clash = np.zeros(trials, bool)
+        # What each node knows in its own turn: news in any message, and answers carried only by the messages out
+        self.known_at_turn = np.zeros((2, trials, n), int)
         for turn in range(self.order.shape[1]):
             sender, end_s = self.order[:, turn], self.ends_s[:, turn]
-            awake = self.round - self.news[rows, sender] < NEWS_ROUNDS
+            self.known_at_turn[:, rows, sender] = self.news[rows, sender], self.table[rows, sender]
+            awake = self.round - self.news[rows, sender] < self.news_rounds
             sending = awake & self.alive[rows, sender]
             own = raised_s[rows, sender] <= self.starts_s[:, turn][:, None]  # an alarm raised before this turn
             alarms[rows, sender] |= own & sending[:, None]
@@ -138,15 +150,23 @@ class Chain:
                 fail *= 1 - packet_success(np.where(to_person, quick, faded[rows, sender]).astype(np.float64))
             heard = (self.rng.random((trials, n)) > fail) & sending[:, None] & self.alive
             heard[rows, sender] = False
+            start_s = begin_s + self.starts_s[:, turn]
+            if self.listening:
+                heard &= self.listening.awake(self, turn, start_s)
             if self.clocks:
-                start_s = begin_s + self.starts_s[:, turn]
                 heard, clash = self.keep_time(turn, start_s, sending, heard, clash)
+            if self.listening:
+                self.listening.note(sender, heard)
             self.news = np.where(heard, np.maximum(self.news, self.news[rows, sender][:, None]), self.news)
             for state, times in ((alarms, learnt_s), (confirmed, confirmed_s)):
                 new = heard[:, :, None] & state[rows, sender][:, None, :] & ~state
                 state |= new
                 times[new] = np.broadcast_to(end_s[:, None, None], new.shape)[new]
             presence |= np.where(heard[:, :, None], presence[rows, sender][:, None, :], np.uint64(0))
+            told = heard & self.out[:, turn][:, None]  # only the messages out carry the list
+            self.table = np.where(told, np.maximum(self.table, self.table[rows, sender][:, None]), self.table)
+            arrived = (presence[:, 0][:, np.arange(n) // 64] & bit > 0) & np.isinf(self.arrival_s)
+            self.arrival_s[arrived] = np.broadcast_to(end_s[:, None], arrived.shape)[arrived]
         return learnt_s, confirmed_s, presence[:, 0][:, np.arange(n) // 64] & bit > 0
 
 
@@ -161,7 +181,7 @@ class Chain:
         clash_next = np.zeros_like(clash)
         if turn + 1 < self.order.shape[1]:
             following = self.order[:, turn + 1]
-            follows = (self.round - self.news[rows, following] < NEWS_ROUNDS) & self.alive[rows, following] & sending
+            follows = (self.round - self.news[rows, following] < self.news_rounds) & self.alive[rows, following] & sending
             next_start_s = start_s + self.starts_s[:, turn + 1] - self.starts_s[:, turn]
             gap_s = clocks.gap_s(sender, start_s, following, next_start_s, self.cfg["traffic"]["turnaround_s"])
             clash_next = follows & (gap_s < clocks.settings["switch_s"])
@@ -170,7 +190,7 @@ class Chain:
         clocks.sent += int(sending.sum())
         clocks.clashes += int(clash_next.sum())
         clocks.hear(sender, start_s, heard, self.news <= self.news[rows, sender][:, None],
-                    self.round - self.news < NEWS_ROUNDS)
+                    self.round - self.news < self.news_rounds)
         return heard, clash_next
 
 
