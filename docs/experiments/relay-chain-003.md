@@ -24,7 +24,7 @@
 
 * **Expected clocks.** All alarms with a path arrive within 30 s with either pause, so PER-01 and PER-02 are met. With 1 ms the overlaps are above the limit of 1 in 100 000 set in the plan.
 * **Links 10 dB worse.** With a pause of 2 ms the 99th percentile is 8.0 s, against 7.6 s with perfect clocks and 1 ms.
-* **Stress.** With a pause of 2 ms the requirements are still met, with clocks more than twice as bad as expected.
+* **Stress.** With a pause of 2 ms this simulation still meets the requirements. **That was wrong:** the check in ns-3 also counts messages missed by listening at the wrong moment, and gives a 99th percentile of 17 s. Clocks up to 80 ppm are fine there too, see [relay-chain-004](relay-chain-004.md).
 * **Listening.** A node must start listening 1.3 ms before the expected message, the largest offset seen with expected clocks and a pause of 2 ms. This costs battery, and is not in the energy estimate yet.
 * **Lost relay.** Longer rounds bring the report from 14 s to at most 16 s, calculated as four rounds of 3.91 s.
 * The maximum of 12 s also appears with perfect clocks. It differs from the 9.8 s of run 002 because four rounds come before the alarm here, and change the random draws.
@@ -33,7 +33,7 @@
 
 * The timestamp error of 15 µs is cited for LoRa in another paper, not measured by us. The 0.3 ms to switch from receiving to sending are assumed. Both must be measured on boards.
 * Two parts of a cut network that join again, each with its own time, are not simulated.
-* An overlap loses both messages everywhere. Real radios would do better.
+* An overlap loses both messages everywhere. Real radios would do better. Messages missed by listening too late are not counted, which matters only for very bad clocks.
 * Interference is not included.
 
 ## Data

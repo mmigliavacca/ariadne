@@ -34,13 +34,13 @@ def test_perfect_clocks_leave_the_whole_pause():
 def test_the_timestamp_error_adds_up_along_the_chain():
     """Each node hears only the next one. The last node is 6 hops away, then hears its relay again, 2 hops later."""
     chain, clocks, _ = run({"error_ppm": 0, "hop_delay_s": 1e-4}, 1, reach=1)
-    late = clocks.late_s(np.array([chain.round_s]))[0]
+    late = clocks.late_s(chain.round_s)[0]
     assert late[6] == pytest.approx(8e-4)
 
 
 def test_the_drift_stays_bounded_over_many_rounds():
     chain, clocks, presence = run({}, 200)
-    assert clocks.largest_offset_s < 2 * 40e-6 * 3 * chain.round_s
+    assert clocks.largest_offset_s < 2 * 40e-6 * 3 * chain.round_s[0]
     assert clocks.clashes == 0 and presence.all()
 
 

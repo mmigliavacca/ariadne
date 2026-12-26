@@ -1,0 +1,12 @@
+{
+ "run_id": "relay-chain-011",
+ "extends": "simulation/relay_chain_ns3.json",
+ "check_scenarios": {
+  "60 ppm, 10 people, 3 alarms": {"step": "alarms", "trials": 20, "lost": 1, "team": "10 people",
+   "clock": {"error_ppm": 60}},
+  "60 ppm, 4 people, links 10 dB worse": {"step": "alarms", "trials": 20, "lost": 1, "later_loss_db": 10,
+   "clock": {"error_ppm": 60}},
+  "80 ppm, 10 people, 3 alarms": {"step": "alarms", "trials": 20, "lost": 1, "team": "10 people",
+   "clock": {"error_ppm": 80}}
+ }
+}

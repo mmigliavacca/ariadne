@@ -14,6 +14,7 @@ These definitions apply to requirements, simulations and tests. Report every met
 | False contact-lost alarms | alarms per mission | Contact-lost alarms raised for a person whose device works and has a path. |
 | False offline reports | reports per 8 h | Times a working relay is reported as not online. Relays beyond an interruption are reported as unknown, and not counted. |
 | Time to report a lost relay | s | Time from the loss of a relay to the report at the base station. |
+| Share of the time in transmission | % | Airtime of one node in a round, divided by the time from the start of that round to the next. Report the busiest node. It is compared with the duty cycle limit of the band. |
 | Overlaps | per 100 000 messages | Messages sent less than the switching time after the end of the previous one, or before it, divided by the messages sent. |
 | Relays needed | none | Relays placed to cover the whole route with a given placing rule. Report the median over the simulated tunnels and the value not exceeded in 90 % of them. |
 | Reach with 50 relays | m | Distance from the entrance to the last relay when 50 have been placed, or the whole route if fewer are enough. |

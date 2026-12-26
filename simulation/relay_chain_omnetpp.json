@@ -1,0 +1,4 @@
+{
+ "run_id": "relay-chain-012",
+ "extends": "simulation/relay_chain_ns3.json"
+}

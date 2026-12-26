@@ -1,0 +1,22 @@
+{
+ "run_id": "relay-chain-015",
+ "extends": "simulation/relay_chain.json",
+ "chain": {"out_bytes": 48, "back_bytes": 99, "longest_streak": 6,
+  "report_rounds": 3, "offline_signal_db": [3, 6, 10]},
+ "pause_s": 0.002,
+ "presence_candidates": ["B FSK 869.5 MHz", "A FSK + 2.4 GHz"],
+ "alarms_per_seed": 100,
+ "period_rules": {
+  "no wait": {},
+  "3 s": {"shortest_round_s": 3},
+  "8 % airtime": {"airtime_share": 0.08}
+ },
+ "airtime_relays": [0, 1, 2, 5, 10, 20, 40],
+ "airtime_scenarios": {
+  "rock, 4 people": {"lost": 0},
+  "rock, 10 people, 3 alarms": {"lost": 0, "team": "10 people"},
+  "rock, 10 people, 3 alarms, relay lost": {"lost": 1, "team": "10 people"}
+ },
+ "crowded_networks": [[0, 4, 0, 0], [0, 10, 0, 0], [1, 10, 0, 1], [5, 4, 0, 1], [5, 10, 0, 1], [5, 10, 2, 1],
+  [20, 10, 0, 1], [75, 0, 0, 1], [75, 10, 0, 1], [75, 10, 3, 1]]
+}
