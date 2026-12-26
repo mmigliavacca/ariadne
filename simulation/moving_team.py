@@ -59,6 +59,7 @@ class Walk:
         self.people = scenario.get("people", 10)
         self.gap_m = np.arange(self.people) * float(cfg["person_gap_m"])
         self.loss_db = scenario.get("later_loss_db", 0)
+        self.good_db = cfg["reference"]["rule"]["margin_db"]
         self.speed = scenario.get("speed_m_per_s", cfg["walking_speed_m_per_s"])
         self.fixed = [relay_margins(cfg, b, relays_m, self.loss_db) for b in bands]
         self.shadows = Shadows(rng, cfg["shadow_m"])
@@ -119,8 +120,14 @@ class Walk:
             if links is None:
                 continue
             heard = links[k, :self.last + 1]
-            best = int(heard.argmax())
-            better[k] = best != self.near[k] and heard[best] >= heard[self.near[k]] + self.rule["better_db"]
+            best, now = int(heard.argmax()), self.near[k]
+            better[k] = best != now and heard[best] >= heard[now] + self.rule["better_db"]
+            if self.rule.get("farther_of_two") and len(heard) > 1:
+                two = np.argsort(heard)[-2:]
+                if heard[two].min() >= self.good_db:
+                    # Going farther costs nothing if both are heard well, so it needs no advantage in dB
+                    best = int(two.max())
+                    better[k] = best > now or heard[best] >= heard[now] + self.rule["better_db"]
             self.streak[k] = self.streak[k] + 1 if better[k] else 0
             self.wanted[k] = best
         if self.pending:

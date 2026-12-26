@@ -56,7 +56,7 @@ class Radio:
 @pytest.fixture
 def cfg():
     return {"person_gap_m": 0, "walking_speed_m_per_s": 1.0, "shadow_m": 5, "body_loss_db": 0, "body_sigma_db": 0,
-            "rice_k_fixed_db": 60, "rice_k_moving_db": 60, "alarm_limit_s": 30, "pause_s": 0.002,
+            "reference": {"rule": {"margin_db": 10}}, "rice_k_fixed_db": 60, "rice_k_moving_db": 60, "alarm_limit_s": 30, "pause_s": 0.002,
             "chain": {"out_bytes": 58, "back_bytes": 120, "map_bytes": 120}}
 
 
@@ -92,3 +92,18 @@ def test_new_relay_takes_the_people(cfg, monkeypatch):
     team.round, team.pending = 7, (7, "add", None, 6)
     team.change_map()
     assert list(team.near) == [6, 6] and team.last == 6
+
+
+@pytest.mark.parametrize("heard_db, wanted", [
+    ([0, 5, 30, 25, 0], 3),  # both well: the farther one, although the other is better
+    ([0, 5, 30, 8, 0], None),  # only one well: stay
+    ([0, 25, 5, 8, 0], 1),  # better by 6 dB, on the way out
+    ([0, 25, 22, 8, 0], None),  # both well, and already on the farther one
+])
+def test_farther_of_the_two_heard_best(cfg, monkeypatch, heard_db, wanted):
+    monkeypatch.setattr("moving_team.turn_time_s", lambda cfg, radios, size: 0.02)
+    team = Walk(cfg, {"people": 1}, {"better_db": 6, "for_rounds": 1, "farther_of_two": True}, [Radio()],
+                RELAYS_M[:5], 2, np.random.default_rng(1))
+    team.info[0, 0], team.reports = 0, {0: np.array([heard_db], float)}
+    team.change_map()
+    assert (team.pending and team.pending[3]) == wanted

@@ -99,6 +99,15 @@ def late_map(relay_map, relays, behind):
     return relay_map
 
 
+def farther_of_two(relay_map, relays, best_db, needed_db):
+    """People follow the farther of the two relays they hear best, if they hear both well."""
+    for person in [p for p in relay_map.parent if p >= relays]:
+        two = np.argsort(best_db[person, :relays])[-2:]
+        if relay_map.parent[person] < relays and best_db[person, two].min() >= needed_db:
+            relay_map.move([person], int(two.max()))
+    return relay_map
+
+
 def follow(job):
     cfg, name, candidate, seed = job
     scenario = cfg["listening_scenarios"][name]
@@ -111,8 +120,11 @@ def follow(job):
             cfg, bands, route, relays_m, next_m, team, trials, scenario["lost"], 15)
         best = np.max(margins, axis=0)
         n = len(kinds)
-        maps = [late_map(attach_people(best[t], relays, cfg["reference"]["rule"]["margin_db"]), relays,
-                         scenario.get("map_behind", 0)) for t in range(trials)]
+        needed_db = cfg["reference"]["rule"]["margin_db"]
+        maps = [late_map(attach_people(best[t], relays, needed_db), relays, scenario.get("map_behind", 0))
+                for t in range(trials)]
+        if scenario.get("farther_of_two"):
+            maps = [farther_of_two(m, relays, best[t], needed_db) for t, m in enumerate(maps)]
         clocks = Clocks(clock, alive.shape, np.random.default_rng([route.seed, 16]))
         chain = Chain(cfg, bands, margins, kinds, np.ones_like(alive), rng, clocks=clocks, maps=maps)
         if rule:
