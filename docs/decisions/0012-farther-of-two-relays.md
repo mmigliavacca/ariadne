@@ -17,6 +17,8 @@ People walk, and the map follows them some rounds later. A person who speaks aft
 | People speak before the relays beyond theirs | Never late while placing | Slower alarms in the middle of the network |
 | **The farther of the two heard best, if both are heard well** | 9.2 s at most at the far end, more messages in their round, fewer changes while placing | The rule has one more case, for people who hear no relay well |
 
+These times are with news good for 3 rounds. After [decision 0013](0013-news-good-for-four-rounds.md) the chosen rule takes at most 9.9 s.
+
 ## Choice
 
 The last one. It needs no new bytes, because people already report the two relays they hear best.

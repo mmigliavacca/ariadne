@@ -162,7 +162,7 @@ Relay R2 passes on, in round 1000, the first announcement that R5 comes after R4
 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00  presence: E, R1, R2
 01 00                                         received: P1
 03 00                                         heard: P1, P2
-21 05 00 04                                   change: R5 after R4, in 2 rounds
+31 05 00 04                                   change: R5 after R4, in 3 rounds
 07                                            version 7
 01 00                                         alarms: P1
 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  not online: nobody
@@ -195,22 +195,22 @@ Three rules, checked before each turn. They keep two nodes from speaking togethe
 
 | Rule | Why |
 |---|---|
-| It has news of the entrance from the last 3 rounds, this one included | A node may speak even if this round has not reached it, but not with an old idea of the network |
+| It has news of the entrance from the last 4 rounds, this one included | A node may speak even if this round has not reached it, but not with an old idea of the network. When a message passes from somebody to a node whose turn has already gone, the news waits a round: 4 rounds allow for three such steps ([news-age-001](../experiments/news-age-001.md)) |
 | Its map has the version in force | Two maps would give two different orders |
-| A change is announced in 2 rounds, and applies in the third | A node that heard neither announcement is silent by then |
+| A change is announced in 3 rounds, and applies in the fourth | A node that heard no announcement is silent by then |
 
 | State | Enters when | Does |
 |---|---|---|
 | **Active** | Recent news and the right map | Speaks in its turns, listens in the others |
 | **Old map** | Hears a version it does not have | Listens. The message out repeats the last four changes, one for each round, and the node applies those it misses. If they are not enough, it asks for the map in a free turn |
-| **Silent** | No news for 3 rounds | Listens all the time |
+| **Silent** | No news for 4 rounds | Listens all the time |
 | **Temporary head** | No news for one more round, and its turn comes before it hears anybody | Starts rounds of its own, see [section 10](#10-relays-lost) |
 
 ## 7. Placing, moving and collecting
 
 ![Placing a relay](images/placing.svg)
 
-The person walks on after the green light, in round 1. The rest goes on alone, in 4 to 5 rounds: 24 s to 30 s with 100 relays and 10 people, 5 s to 7 s with 20 relays and 4 people. One change at a time is announced, so one relay can enter every 3 rounds.
+The person walks on after the green light, in round 1. The rest goes on alone, in 5 to 6 rounds: 30 s to 36 s with 100 relays and 10 people, 7 s to 8 s with 20 relays and 4 people. One change at a time is announced, so one relay can enter every 4 rounds.
 
 | What the new relay hears | Where it goes |
 |---|---|
@@ -238,7 +238,7 @@ On the way back only the last relay of a branch can be taken away. It decides al
 | Relay 75 sees that it is no longer needed. Its next message back carries the request | Usually at once |
 | The entrance checks that no relay online comes after 75, and announces the change in the next message out | Within 1 round |
 | Relay 74 hears the announcement: **it knows that it is the last** | Typically 4 s after the button, 8 s at most |
-| The change applies everywhere, and relay 75 turns itself off | 2 rounds later |
+| The change applies everywhere, and relay 75 turns itself off | 3 rounds later |
 | The team reaches relay 74, which shows "collect me" | At once in 84 % of the cases, within 7 s in the others, if the team is gathered |
 
 * **If the signal stays off,** the team comes close to the relay, about 2 m from one person to the next. With people 8 m apart the relay stays dark in 1.6 % of the cases with 4 people and 4.1 % with 10. Gathered, in 0.8 % and 0.4 %.
@@ -353,7 +353,7 @@ Its turns pass in silence. The others stay connected, because each hears two rel
 
 ![Two relays in a row are lost](images/turns-cut.svg)
 
-1. **The part beyond falls silent** after 3 rounds without news, and listens for one more.
+1. **The part beyond falls silent** after 4 rounds without news, and listens for one more.
 2. **Its first relay becomes the temporary head.** The turns decide: the relay nearest the entrance is the first to speak, and the others hear it before their own turn. No vote is needed.
 3. **Alarms keep reaching the team** in that part. The *received* bit never comes, so the device shows that the entrance does not know.
 4. **The entrance makes only the changes that repair the cut.** The part beyond then misses few versions.
@@ -403,10 +403,10 @@ A node sets its clock from each message it hears, if the news of that message is
 |---|---|---|
 | Pause between two turns | 2 ms | Simulated, [relay-chain-003](../experiments/relay-chain-003.md) |
 | Listening before and after the expected start | 1.5 ms | Simulated in ns-3 and OMNeT++ |
-| News good for | 3 rounds | Simulated |
-| Announcements of a change | 2 rounds | Follows from the previous one |
+| News good for | 4 rounds | Simulated, [news-age-001](../experiments/news-age-001.md) |
+| Announcements of a change | 3 rounds | Follows from the previous one |
 | Silent rounds before a report | 3 | Simulated, [relay-chain-002](../experiments/relay-chain-002.md) |
-| Rounds before a temporary head | 3 + 1 | Checked in logic only |
+| Rounds before a temporary head | 4 + 1 | Checked in logic only |
 | Changes repeated | The last 4 | Checked in logic only |
 | Signal for *offline* | 6 dB of margin | Simulated |
 | Moving a person to another relay | After 3 rounds | Simulated |
@@ -421,7 +421,7 @@ A node sets its clock from each message it hears, if the news of that message is
 A relay may listen all the time: with one 18650 cell it lasts 95 h in the worst case (LoRa at 2.4 GHz, old cell, cold, a whole team attached to it), over the 24 h of HW-02, and an ordinary relay 238 h with a new cell. A worn device lasts 41 h in the worst case. Every node listens all the time ([0011](../decisions/0011-always-listening.md)). Listening only when needed stays an option, for relays far from the team. The rule that loses no alarm in the simulation is this:
 
 * A relay listens in the turns of the nodes up to 4 steps away in the map, and in the free turn.
-* It listens all the time if in the round before it missed a node next to it, if a person is within 2 steps, or if it has had no news for 3 rounds.
+* It listens all the time if in the round before it missed a node next to it, if a person is within 2 steps, or if it has had no news for 4 rounds.
 * People and the entrance always listen all the time.
 
 An ordinary relay then lasts 2.3 times as long. The worst relay and the worn devices gain nothing. Listening only one or two steps away is not safe: with 10 people it loses 2 % of the alarms when a relay stops ([listening-001](../experiments/listening-001.md)).
@@ -445,14 +445,15 @@ An ordinary relay then lasts 2.3 times as long. The worst relay and the worn dev
 | Cut and repair | Logic, 100 random networks, also with 10 % of the messages lost | One temporary head for each part. After the repair the alarm waiting beyond reaches the entrance |
 | Alarms with radio losses | Simulated in rock, up to 100 relays, one lost, 10 people and 3 alarms | 99 % within 9.2 s, all those with a path within 15.2 s. With links 10 dB weaker 99 % within 11.6 s, over PER-01. See [statuses-001](../experiments/statuses-001.md#alarms) |
 | The time to the entrance shown on a device | The same simulation | The next alarm was not later than shown in 99.1 % to 99.96 % of the cases |
-| Alarms in ns-3 | Up to 100 relays and these messages, [hundred-relays-ns3-001](../experiments/hundred-relays-ns3-001.md) | Without fading, all 2397 alarms arrive in the same turn. With fading, the 99th percentiles differ by 0.4 s at most |
+| Alarms in ns-3 | Up to 100 relays and these messages, [hundred-relays-ns3-001](../experiments/hundred-relays-ns3-001.md) and [news-age-001](../experiments/news-age-001.md#in-ns-3) | Without fading, all 1798 alarms arrive in the same turn. With fading every alarm with a path arrives in both simulators |
 | Alarms in OMNeT++ | 75 relays and the earlier messages, [relay-chain-005](../experiments/relay-chain-005.md) | It agrees with ns-3 |
 | One junction at 90° | Simulated in rock and concrete, [relay-chain-002](../experiments/relay-chain-002.md) | All alarms with a path arrive |
 | Collecting | Radio signal of 30 rock tunnels, and logic with up to 30 % of the messages lost | With LoRa and the team gathered, the relay stayed dark in 0.8 % of the cases with 4 people and 0.4 % with 10. The longest wait on arrival was 6.9 s |
 | Somebody left behind | Radio signal of 30 rock tunnels, [left-behind-001](../experiments/left-behind-001.md) | When somebody stops, a quarter of the time without a path. Little help for somebody 100 m behind |
 | Statuses of 10 people | Simulated in the same tunnels, [statuses-001](../experiments/statuses-001.md) | One every 24 s or less, apart from losses. Asking again for the lost ones made it worse |
 | Listening only when needed | Simulated in the same tunnels, with a relay that stops during the alarm, [listening-001](../experiments/listening-001.md) | Up to 4 steps away, and all the time near people or when a neighbour is missing: no alarm lost or late. One or two steps: 2 % lost |
-| People who walk ahead of the map | Radio signal of 30 rock tunnels, placing, walking in and out, [moving-team-001](../experiments/moving-team-001.md) | 99 % of the alarms within 9.2 s even at the far end of the route, with a relay lost or links 10 dB weaker |
+| People who walk ahead of the map | Radio signal of 30 rock tunnels, placing, walking in and out, [moving-team-001](../experiments/moving-team-001.md) and [news-age-001](../experiments/news-age-001.md) | 99 % of the alarms within 9.4 s even at the far end of the route with a relay lost, and within 9.9 s with links 10 dB weaker |
+| A person linked only through others | The same tunnels, all 10 people with an alarm when a relay stops, [news-age-001](../experiments/news-age-001.md) | Every alarm with a path arrives: none lost of 34 020. With news good for 3 rounds 3 were lost |
 | Battery life | Calculated from the turns and the datasheets | A relay lasts 95 h and a worn device 41 h in the worst case, see [hundred-relays-001](../experiments/hundred-relays-001.md#battery) |
 | Real boards | Not done | |
 
@@ -462,7 +463,6 @@ An ordinary relay then lasts 2.3 times as long. The worst relay and the worn dev
 
 ## 16. Open
 
-* **A person with a path who never speaks.** Somebody who hears the entrance only through a teammate who speaks after them can have news that is 3 rounds old in each of their turns, and then the rule of [section 6](#6-when-a-node-may-speak) keeps them silent, alarm included. It happened to one alarm of 1800 in the roughest rock. News good for 4 rounds would solve that case, but each change of the map would take one round more.
 * Two kits in the same tunnel. Their keys differ, but their turns would collide.
 * A second alarm of a different kind from the same person: the confirmation does not tell them apart.
 * A relay that works but is heard by nobody because its receiver is broken.

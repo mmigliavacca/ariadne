@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 324" width="672" role="img" font-family="sans-serif">
-<title>A new relay enters the network in five rounds</title>
-<rect width="480" height="324" fill="#ffffff"/>
-<text x="16" y="26" font-size="16" font-weight="600" text-anchor="start" fill="#191919">A new relay enters the network in five rounds</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 364" width="672" role="img" font-family="sans-serif">
+<title>A new relay enters the network in six rounds</title>
+<rect width="480" height="364" fill="#ffffff"/>
+<text x="16" y="26" font-size="16" font-weight="600" text-anchor="start" fill="#191919">A new relay enters the network in six rounds</text>
 <rect x="16" y="44" width="84" height="68" rx="5" fill="#f1f1f1" fill-opacity="1.0" stroke="none"/>
 <text x="58" y="83" font-size="13" font-weight="600" text-anchor="middle" fill="#191919">Round 1</text>
 <rect x="104" y="44" width="360" height="68" rx="5" fill="none" fill-opacity="1.0" stroke="#999999"/>
@@ -22,8 +22,12 @@
 <text x="58" y="257" font-size="13" font-weight="600" text-anchor="middle" fill="#ffffff">Round 4</text>
 <rect x="104" y="236" width="360" height="32" rx="5" fill="none" fill-opacity="1.0" stroke="#999999"/>
 <text x="116" y="256" font-size="13" text-anchor="start" fill="#191919">Second announcement. R4 sends the map again.</text>
-<rect x="16" y="276" width="84" height="32" rx="5" fill="#c2500f" fill-opacity="1.0" stroke="none"/>
+<rect x="16" y="276" width="84" height="32" rx="5" fill="#257de0" fill-opacity="1.0" stroke="none"/>
 <text x="58" y="297" font-size="13" font-weight="600" text-anchor="middle" fill="#ffffff">Round 5</text>
 <rect x="104" y="276" width="360" height="32" rx="5" fill="none" fill-opacity="1.0" stroke="#999999"/>
-<text x="116" y="296" font-size="13" text-anchor="start" fill="#191919">The new map applies. R5 has its own turn.</text>
+<text x="116" y="296" font-size="13" text-anchor="start" fill="#191919">Third announcement, and the map once more.</text>
+<rect x="16" y="316" width="84" height="32" rx="5" fill="#c2500f" fill-opacity="1.0" stroke="none"/>
+<text x="58" y="337" font-size="13" font-weight="600" text-anchor="middle" fill="#ffffff">Round 6</text>
+<rect x="104" y="316" width="360" height="32" rx="5" fill="none" fill-opacity="1.0" stroke="#999999"/>
+<text x="116" y="336" font-size="13" text-anchor="start" fill="#191919">The new map applies. R5 has its own turn.</text>
 </svg>

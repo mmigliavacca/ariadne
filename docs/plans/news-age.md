@@ -17,6 +17,7 @@ The limit can't go without the announcements: the whole point of the rule is tha
 
 * `news-age-001`: `news_age.py simulation/news_age.json OUT`. The full network standing still, LoRa at 2.4 GHz, 30 rock tunnels with 20 trials each, people placed in the map with [decision 0012](../decisions/0012-farther-of-two-relays.md), clocks of 40 ppm. After 8 rounds the relays stop, and in that round **every** person presses the alarm once, to have more cases. 22 more rounds follow. All options meet the same networks and the same draws.
 * `news-age-002`: `moving_team.py simulation/news_age_moving.json OUT`. The team walks, and changes of the map take longer to apply.
+* `news-age-003` to `005`: ns-3 and collecting, with the value chosen.
 * The part cut off, the temporary head and the return: the logic checks of `test_node.py` and `test_turns.py`, with the new value.
 
 ## Metrics

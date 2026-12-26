@@ -226,7 +226,7 @@ def everything():
                     lost=["R3", "R4"], apart=["R5", "R6", "R7", "P1"],
                     notes=["R5 leads the part beyond. Its rounds no longer start",
                            "together with those of the entrance."])
-    yield rounds("placing", "A new relay enters the network in five rounds", [
+    yield rounds("placing", "A new relay enters the network in six rounds", [
         ("Round 1", "tint", ["R5 is switched on and listens to a whole round.",
                              "Green: it hears the last two relays well.",
                              "In the free turn it asks to enter, after R4."]),
@@ -234,7 +234,8 @@ def everything():
         ("Round 3", "out", ["First announcement: R5 comes after R4.",
                             "In the free turn R4 sends the whole map to R5."]),
         ("Round 4", "out", ["Second announcement. R4 sends the map again."]),
-        ("Round 5", "back", ["The new map applies. R5 has its own turn."])])
+        ("Round 5", "out", ["Third announcement, and the map once more."]),
+        ("Round 6", "back", ["The new map applies. R5 has its own turn."])])
     yield layout("message-out", "Message out: 58 B", OUT_FIELDS)
     yield layout("message-back", "Message back: 120 B", BACK_FIELDS)
 
