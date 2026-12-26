@@ -88,11 +88,14 @@ class Listening:
 
 
 def late_map(relay_map, relays, behind):
-    """The map before the team walked past some relays: people follow a relay closer to the entrance."""
+    """The map before the team walked past some relays: people follow a relay closer to the entrance.
+
+    With a negative number they follow a relay beyond their own, or the last one.
+    """
     for person in [p for p in relay_map.parent if p >= relays]:
         after = relay_map.parent[person]
         if after < relays:
-            relay_map.move([person], max(after - behind, 0))
+            relay_map.move([person], min(max(after - behind, 0), relays - 1))
     return relay_map
 
 

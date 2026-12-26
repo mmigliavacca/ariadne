@@ -76,3 +76,7 @@ def test_a_late_map_puts_people_after_an_earlier_relay():
         relay_map.add(node, after)
     late_map(relay_map, 4, 1)
     assert (relay_map.parent[4], relay_map.parent[5]) == (2, 4)
+    late_map(relay_map, 4, -1)
+    assert relay_map.parent[4] == 3
+    late_map(relay_map, 4, -1)
+    assert relay_map.parent[4] == 3  # nothing beyond the last relay
