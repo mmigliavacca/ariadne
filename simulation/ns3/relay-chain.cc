@@ -23,7 +23,7 @@ using namespace ns3::lorawan;
 constexpr int BASE = 0;
 constexpr int NEWS_ROUNDS = 3;
 constexpr int REPORT_ROUNDS = 3;
-constexpr int PRESENCE_BYTES = 11;
+constexpr int PRESENCE_BYTES = 15;
 constexpr double SENSITIVITY_DBM = -124; // of the lorawan module at SF7: margins are added to it
 constexpr uint32_t FREQUENCY_HZ = 2'440'000'000;
 

@@ -50,3 +50,9 @@ In the recorded run no messages overlapped in ns-3. Run `relay-chain-009` (`simu
 The control showed more lost alarms in ns-3 than in `chain.py`. A node of ns-3 listens only from 1.5 ms before to 1.5 ms after the expected start, so with bad clocks it also misses messages that don't overlap. `chain.py` ignores this. Run `relay-chain-010` (`simulation/relay_chain_ns3_stress.json`) repeats in ns-3 the stress case of run 006, which `chain.py` had found acceptable, and adds the expected clocks with links 10 dB worse.
 
 In run 010 the stress case fails PER-01 in ns-3. A crystal of ±20 ppm can be 59 ppm slow at 0 °C, with the worst values of its datasheet, so the limit between 40 ppm and 100 ppm matters. Run `relay-chain-011` (`simulation/relay_chain_ns3_cold.json`) tries 60 ppm and 80 ppm, with the expected timestamp error of 15 µs.
+
+## Again with 100 relays (2026-12-26)
+
+The runs above had at most 75 relays and messages of 48 B and 93 B. Run `hundred-relays-004` (`simulation/hundred_relays_ns3.json`) repeats the three steps with the limits and the messages of today: up to 100 relays, 58 B and 120 B. It adds alarms with links 10 dB worse and with 15 cm of roughness. What settles it stays the same.
+
+Only ns-3 is used, see [decision 0010](../decisions/0010-one-network-simulator.md).
