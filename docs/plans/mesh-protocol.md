@@ -1,6 +1,6 @@
 # Mesh protocol
 
-* **Status:** complete proposal, to be discussed with the user. [Section 14](#14-to-confirm) lists what is decided and what is not.
+* **Status:** complete proposal, to be discussed with the user. [Section 14](#14-decisions) lists the decisions.
 * **Reference code:** [`turns.py`](../../simulation/turns.py) (map and turns), [`messages.py`](../../simulation/messages.py) (bytes), [`node.py`](../../simulation/node.py) (what each node decides alone).
 * **Diagrams:** drawn from the same code by [`draw_protocol.py`](../../simulation/draw_protocol.py).
 
@@ -252,7 +252,7 @@ Times are simulated with the radio signal of 30 rock tunnels, see [collecting-ra
 
 ### Somebody stays behind
 
-A proposal. While the team carries a relay to the next one, somebody can stay behind and lose the link. Each worn device knows who hears whom, because everybody sends their links in every message.
+Decided, see [0014](../decisions/0014-warning-for-people-left-behind.md). While the team carries a relay to the next one, somebody can stay behind and lose the link. Each worn device knows who hears whom, because everybody sends their links in every message.
 
 1. **The warning.** It starts when somebody has no strong chain of links (15 dB of margin), from person to person, to its wearer or to a relay that is on, for 2 rounds and at least 2 s. It says who is missing, and stops in the same way.
 2. **Those ahead stop,** and those behind close up.
@@ -426,15 +426,13 @@ A relay may listen all the time: with one 18650 cell it lasts 95 h in the worst 
 
 An ordinary relay then lasts 2.3 times as long. The worst relay and the worn devices gain nothing. Listening only one or two steps away is not safe: with 10 people it loses 2 % of the alarms when a relay stops ([listening-001](../experiments/listening-001.md)).
 
-## 14. To confirm
+## 14. Decisions
 
-**Decided by the user:** the scheduled chain as the base, an order found while placing, data grouped on the way back, relays not online recognised, junctions handled if possible, LoRa at 2.4 GHz alone ([0005](../decisions/0005-one-band.md)), worn devices that repeat the messages of others ([0006](../decisions/0006-worn-devices-repeat.md)), at most 100 relays and 12 people ([0007](../decisions/0007-network-size.md)), fixed numbers and key ([0008](../decisions/0008-fixed-number-and-key.md)), and on each device the measured time to the entrance.
+**Decided by the user:** the scheduled chain as the base, an order found while placing, data grouped on the way back, relays not online recognised, junctions handled if possible, LoRa at 2.4 GHz alone ([0005](../decisions/0005-one-band.md)), worn devices that repeat the messages of others ([0006](../decisions/0006-worn-devices-repeat.md)), at most 100 relays and 12 people ([0007](../decisions/0007-network-size.md)), fixed numbers and key ([0008](../decisions/0008-fixed-number-and-key.md)), on each device the measured time to the entrance, and the warning for people left behind while collecting ([0014](../decisions/0014-warning-for-people-left-behind.md)).
 
-**Proposed, for the user to choose:**
+**Chosen while simulating, easy to change:** three short statuses in each message ([0009](../decisions/0009-three-short-statuses.md)), people after the farther of the two relays they hear best ([0012](../decisions/0012-farther-of-two-relays.md)), and news good for 4 rounds ([0013](../decisions/0013-news-good-for-four-rounds.md)).
 
-| Question | Proposal | Otherwise |
-|---|---|---|
-| Somebody left behind while collecting | A warning, and those ahead stop ([section 7](#somebody-stays-behind)) | No warning. The team has to stay together by itself |
+No choice waits for the user. What is not solved is in [section 16](#16-open).
 
 ## 15. What has been checked
 
