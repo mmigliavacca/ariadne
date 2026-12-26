@@ -32,10 +32,10 @@
 <text x="260" y="145.5" font-size="13" font-weight="600" text-anchor="middle" fill="#191919">R8</text>
 <rect x="16" y="169" width="26" height="18" rx="5" fill="#257de0" fill-opacity="1.0" stroke="#257de0"/>
 <text x="29" y="182" font-size="13" font-weight="600" text-anchor="middle" fill="#ffffff">→</text>
-<text x="49" y="182" font-size="13" text-anchor="start" fill="#666666">out, 48 B</text>
+<text x="49" y="182" font-size="13" text-anchor="start" fill="#666666">out, 58 B</text>
 <rect x="152" y="169" width="26" height="18" rx="5" fill="#c2500f" fill-opacity="1.0" stroke="#c2500f"/>
 <text x="165" y="182" font-size="13" font-weight="600" text-anchor="middle" fill="#ffffff">←</text>
-<text x="185" y="182" font-size="13" text-anchor="start" fill="#666666">back, 99 B</text>
+<text x="185" y="182" font-size="13" text-anchor="start" fill="#666666">back, 112 B</text>
 <text x="16" y="212" font-size="12" text-anchor="start" fill="#666666">Turn</text>
 <text x="78.6667" y="212" font-size="13" font-weight="600" text-anchor="middle" fill="#191919">E</text>
 <line x1="78.6667" y1="220" x2="78.6667" y2="634" stroke="#e7e7e7" stroke-width="1"/>
