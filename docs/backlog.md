@@ -11,7 +11,7 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Check in ns-3 a relay added during the work, and junctions.
 * Statuses in the worst tunnels: fewer than 99 % arrive in their round (PER-06), see [hundred-relays-001](experiments/hundred-relays-001.md#statuses). Asking again does not help, see [statuses-001](experiments/statuses-001.md).
 * Lengths of messages that adapt to the kit, up to 256 devices. Only if needed, see [decision 0007](decisions/0007-network-size.md).
-* Run collecting, junctions, ns-3 and OMNeT++ again with 100 relays and the longer messages.
+* Run collecting and junctions again with 100 relays and the longer messages.
 * With radio losses: more than one junction, a relay that enters the network, people who change relay, and the temporary head of a part cut off. So far only the logic is checked, in `simulation/test_node.py`.
 * A person who follows 100 m behind while the relays are collected: the warning helps little, see [left-behind-001](experiments/left-behind-001.md).
 * Measure how much a person blocks the signal in a narrow tunnel. It decides when a relay can be collected, and it is assumed so far.

@@ -40,3 +40,7 @@ A rule is worth proposing if its 99th percentile of the alarms is within 0.5 s o
 * A node that enters, moves or is collected. Changes of the map are in every message, and requests in the free turn, so any neighbour is enough to learn them.
 * Time and energy to turn the receiver on and off. Neither is in the powers used.
 * The controller of a node is assumed to use the same power in both cases.
+
+## Changes during the work
+
+In `listening-001` no rule passes in every case. The closest is 4 steps, which fails only with links 10 dB worse (10.4 s against 9.7 s). Run `listening-002` (`simulation/listening_near.json`) adds the two safer versions of 4 steps, with the same draws.

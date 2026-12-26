@@ -1,0 +1,8 @@
+{
+ "run_id": "listening-002",
+ "extends": "simulation/listening.json",
+ "listening_options": {
+  "4 steps, all if one is missing": {"steps": 4, "when_missing": true},
+  "4 steps, all if missing or people near": {"steps": 4, "when_missing": true, "near_people": 2}
+ }
+}

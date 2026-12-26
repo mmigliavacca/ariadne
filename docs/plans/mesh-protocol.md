@@ -439,7 +439,8 @@ A relay may listen all the time: with one 18650 cell it lasts 95 h in the worst 
 | Cut and repair | Logic, 100 random networks, also with 10 % of the messages lost | One temporary head for each part. After the repair the alarm waiting beyond reaches the entrance |
 | Alarms with radio losses | Simulated in rock, up to 100 relays, one lost, 10 people and 3 alarms | 99 % within 9.2 s, all those with a path within 15.2 s. With links 10 dB weaker 99 % within 11.6 s, over PER-01. See [statuses-001](../experiments/statuses-001.md#alarms) |
 | The time to the entrance shown on a device | The same simulation | The next alarm was not later than shown in 99.1 % to 99.96 % of the cases |
-| Alarms in other simulators | ns-3 and OMNeT++, 75 relays and the earlier messages | Without fading, all 2400 alarms arrive in the same turn. With fading, the 99th percentiles are 6.4 s to 6.5 s in all three |
+| Alarms in ns-3 | Up to 100 relays and these messages, [hundred-relays-ns3-001](../experiments/hundred-relays-ns3-001.md) | Without fading, all 2397 alarms arrive in the same turn. With fading, the 99th percentiles differ by 0.4 s at most |
+| Alarms in OMNeT++ | 75 relays and the earlier messages, [relay-chain-005](../experiments/relay-chain-005.md) | It agrees with ns-3 |
 | One junction at 90° | Simulated in rock and concrete, [relay-chain-002](../experiments/relay-chain-002.md) | All alarms with a path arrive |
 | Collecting | Radio signal of 30 rock tunnels, and logic with up to 30 % of the messages lost | With LoRa and the team gathered, the relay stayed dark in 0.8 % of the cases with 4 people and 0.4 % with 10. The longest wait on arrival was 6.9 s |
 | Somebody left behind | Radio signal of 30 rock tunnels, [left-behind-001](../experiments/left-behind-001.md) | When somebody stops, a quarter of the time without a path. Little help for somebody 100 m behind |
