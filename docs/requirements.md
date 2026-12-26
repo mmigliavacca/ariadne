@@ -42,7 +42,7 @@ Answered by the user on 2026-12-24: type of tunnel, gas, route length, team size
 | FUN-02 | Every alarm must reach the base station and all team members in the same connected part of the network, even when that part has lost the base station. | All members | S, T | Recipients: User. Without the base station: Assumed |
 | FUN-03 | The device must raise these alarms: manual button, no movement, sensor limit exceeded, contact lost. | 4 types | T | Assumed |
 | FUN-04 | The base station must be able to send an evacuation order, confirmed by each device. | All members | S, T | Assumed |
-| FUN-05 | Status must include identity, time, position, movement, heart rate, gas readings, temperature and battery level. | 32 B payload | A | Sensors and alarms: User. List and size: Assumed. See [traffic](#traffic) |
+| FUN-05 | Status must include identity, time, position, movement, heart rate, gas readings, temperature and battery level. | 24 B payload, 32 B until version 0.8 | A | Sensors and alarms: User. List and size: Assumed. See [traffic](#traffic) |
 | FUN-06 | Images and video are out of scope. Short text is in scope. | Text up to 100 B | I | Video: User. Text: Assumed |
 | FUN-07 | The team must be able to extend the network with relays while walking, and the system must say when to place the next one. | 10 s or less per relay, with gloves | T | Relays: User. Time and guidance: Assumed |
 | FUN-08 | Devices must store data while disconnected and send it after reconnecting, alarms first. | 8 h of status | S, T | Assumed |
@@ -125,7 +125,7 @@ These are limits for the later hardware definition, not a design.
 
 ### Traffic
 
-* Status payload, 32 B: identity 2, time 4, position 4, movement 1, heart rate 1, oxygen saturation 1, battery 1, temperature 2, four gas readings 8, sequence number 2, alarm flags 1, spare 5. Network headers and security add to this.
+* Status payload, 24 B: identity 1, position 4, movement 1, heart rate 1, oxygen saturation 1, battery 1, temperature 1, four gas readings 8, alarm flags 1, two relays and their signal 4, spare 1. The time is that of the round in the header. Network headers and security add to this.
 * The relay nearest the entrance forwards the status of everyone. In a band with a duty cycle limit, this leaves a fixed airtime for each message:
 
 | Team | Status messages per hour | Payload rate | Airtime per message, 1 % duty cycle | Airtime per message, 10 % duty cycle |
@@ -184,4 +184,4 @@ To show a delivery ratio of 99.9 % with 95 % confidence, a scenario needs about 
 | 0.5 | 2026-12-24 | User raised the limit to 75 relays in rough rock (HW-04), after the mesh simulation. |
 | 0.6 | 2026-12-24 | HW-04: in rock rougher than about 8 cm RMS the user accepts a route shorter than 10 km. Relay spacing updated with the new rock model. |
 | 0.7 | 2026-12-25 | The user excluded the dual band. Shorter route in rough rock updated for one band. |
-| 0.8 | 2026-12-26 | User raised the limit to 100 relays (HW-04) and set 12 people as the largest network. |
+| 0.8 | 2026-12-26 | User raised the limit to 100 relays (HW-04) and set 12 people as the largest network. Status shortened from 32 B to 24 B (FUN-05), so that three fit in each message. |

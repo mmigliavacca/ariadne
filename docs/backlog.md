@@ -9,7 +9,7 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Metal tunnels.
 * Measure on a board the power of a relay and of a worn device. The sensors, display and lights are assumed so far, see [battery-and-collecting-001](experiments/battery-and-collecting-001.md).
 * Check in ns-3 a relay added during the work, and junctions.
-* Ask again for the statuses that are missing. In the worst tunnels fewer than 99 % arrive in their round (PER-06), and with 100 relays and 10 people one lost status breaks PER-05, see [hundred-relays-001](experiments/hundred-relays-001.md#statuses).
+* Statuses in the worst tunnels: fewer than 99 % arrive in their round (PER-06), see [hundred-relays-001](experiments/hundred-relays-001.md#statuses). Asking again does not help, see [statuses-001](experiments/statuses-001.md).
 * Lengths of messages that adapt to the kit, up to 256 devices. Only if needed, see [decision 0007](decisions/0007-network-size.md).
 * Run collecting, junctions, ns-3 and OMNeT++ again with 100 relays and the longer messages.
 * With radio losses: more than one junction, a relay that enters the network, people who change relay, and the temporary head of a part cut off. So far only the logic is checked, in `simulation/test_node.py`.

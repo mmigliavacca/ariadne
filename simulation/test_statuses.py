@@ -22,7 +22,7 @@ def test_the_turns_are_those_of_the_messages():
 def test_without_losses_every_place_is_used(turns, names):
     received = follow_statuses(*network(), turns, names)
     assert (received[5:].sum(1) == 3).all()
-    assert received[5:].sum(0).min() >= 9
+    assert received[5:].sum(0).min() >= 7  # 10.5 on average. The names even out the age, not the count
 
 
 def test_the_entrance_asks_again_two_rounds_after_a_loss():

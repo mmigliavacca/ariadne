@@ -10,16 +10,16 @@ The relays stand in a line, and one node speaks at a time. A message leaves the 
 
 | | 10 people | 4 people |
 |---|---|---|
-| One round with 100 relays | 5.7 s | 5.4 s |
-| One round with 75 relays | 4.5 s | 4.1 s |
-| One round with 20 relays | 1.7 s | 1.3 s |
+| One round with 100 relays | 5.9 s | 5.5 s |
+| One round with 75 relays | 4.6 s | 4.2 s |
+| One round with 20 relays | 1.8 s | 1.4 s |
 
 **The radio is LoRa at 2.4 GHz alone,** see [decision 0005](../decisions/0005-one-band.md). The protocol would also work with others. [Relay-chain-007](../experiments/relay-chain-007.md) compares it with FSK at 869.5 MHz.
 
 ## 2. Nodes, numbers and the map
 
 * **Three kinds of node:** the entrance (E), relays (R) and worn devices (P, one for each person).
-* **Number.** Every device has a fixed number, written once when the kit is prepared: 0 the entrance, 1 to 100 the relays, spares included, 101 to 112 the people. The number says who a device is, never where it stands or in which order it is placed. The number of a broken or lost device simply stays unused. Fixed numbers are a proposal, see [decision 0008](../decisions/0008-fixed-number-and-key.md).
+* **Number.** Every device has a fixed number, written once when the kit is prepared: 0 the entrance, 1 to 100 the relays, spares included, 101 to 112 the people. The number says who a device is, never where it stands or in which order it is placed. The number of a broken or lost device simply stays unused. See [decision 0008](../decisions/0008-fixed-number-and-key.md).
 * **Map.** For each number, the node it comes after. This makes a tree with the entrance as its root. Every node keeps the same map, with a version. The places come only from the placement, see [section 7](#7-placing-moving-and-collecting).
 * **People** are in the map as short branches of the relay they hear best.
 
@@ -32,11 +32,11 @@ Every node works out the turns from the map. It walks the tree from the entrance
 * **Out or back.** The first message of a node goes *out*, if somebody comes after it. All its other messages come *back*.
 * **Number of turns.** A network of n nodes, entrance and people included, takes 2 n - 1 turns, however many junctions it has.
 * **Free turn.** One more turn at the end, for devices that are not in the map, or to send the map.
-* **Length of a round.** b nodes have somebody after them, so b messages go out: b × t(out) + (2 n - 1 - b) × t(back) + t(free).
+* **Length of a round.** b nodes have somebody after them, so b messages go out: b × t(out) + (2 n - b) × t(back), free turn included.
 
-| Turn, with the pause of 2 ms | Out, 58 B | Back, 112 B | Free, 120 B |
-|---|---|---|---|
-| LoRa 2.4 GHz, SF7, 812 kHz | 19.4 ms | 31.2 ms | 32.8 ms |
+| Turn, with the pause of 2 ms | Out, 58 B | Back and free, 120 B |
+|---|---|---|
+| LoRa 2.4 GHz, SF7, 812 kHz | 19.4 ms | 32.8 ms |
 
 ![One turn](images/turn.svg)
 
@@ -79,7 +79,7 @@ The evacuation order is in every header, so a node learns it from any message it
 | 9 | Surely offline | 1 | One relay reported as *offline* and not only *to check*. If there are more, one each round |
 | 10 | Check code | 8 | |
 
-### Back, 112 B
+### Back, 120 B
 
 ![Message back](images/message-back.svg)
 
@@ -87,24 +87,25 @@ The evacuation order is in every header, so a node learns it from any message it
 |---|---|---|---|
 | 1 to 7 | As in the message out | 34 | |
 | 8 | Evacuation seen | 2 | One bit for each person who confirmed the order |
-| 9, 10 | Two statuses | 64 | First those of people with an alarm not received yet, then those due in this round |
-| 11 | Report | 4 | A request, the report of one relay, or the links of the person who sends |
-| 12 | Check code | 8 | |
+| 9 to 11 | Three statuses | 72 | First those of people with an alarm not received yet, then those due in this round |
+| 12 | Report | 4 | A request, the report of one relay, or the links of the person who sends |
+| 13 | Check code | 8 | |
 
 **What the entrance says is in both** (fields 3 to 6). Beyond a lost relay the news can arrive only through a person, whose message goes back. An earlier version had these fields only in the messages out: some people there would never have seen that their alarm had been received ([hundred-relays-001](../experiments/hundred-relays-001.md)). Only the list of the devices not online stays in the messages out.
 
-### Status of one person, 32 B
+### Status of one person, 24 B
 
 | Field | Bytes | Field | Bytes |
 |---|---|---|---|
 | Person | 1 | Four gas readings | 8 |
-| Time | 4 | Sequence number | 2 |
 | Position | 4 | Types of the alarms active: button, no movement, gas or other limit, contact lost | 1 |
 | Movement | 1 | Relay heard best, and its signal | 2 |
 | Heart rate | 1 | Second relay, and its signal | 2 |
-| Oxygen saturation | 1 | Free | 2 |
+| Oxygen saturation | 1 | Free | 1 |
 | Battery | 1 | | |
-| Temperature | 2 | | |
+| Temperature | 1 | | |
+
+The time and the sequence number are those of the round, in the header: a status is measured in the round in which it leaves.
 
 The list of the data is an assumption, see FUN-05 in the [requirements](../requirements.md). The two relays let the entrance follow a person along the tunnel.
 
@@ -127,7 +128,7 @@ People send their links in every message, because the last relay needs them fres
 
 Kinds: none, at the end or on a new branch, between two relays, in the place of a lost one, remove, move people, send the map.
 
-### Map, 120 B, and request, 52 B
+### Map, 120 B, and request, 44 B
 
 Both use the free turn, which is long enough for the map.
 
@@ -135,7 +136,7 @@ Both use the free turn, which is long enough for the map.
 |---|---|---|---|
 | Header | 8 | Header | 8 |
 | Time | 4 | Request, as a change of the map | 4 |
-| For each of the 112 numbers, the node it comes after, 7 bits each. 127: not in the map | 98 | Status, for a person: it carries their alarm even if they are not in the map | 32 |
+| For each of the 112 numbers, the node it comes after, 7 bits each. 127: not in the map | 98 | Status, for a person: it carries their alarm even if they are not in the map | 24 |
 | Alarms | 2 | | |
 | Check code | 8 | Check code | 8 |
 
@@ -175,16 +176,18 @@ No message holds the state of everybody. Data are shared among rounds.
 
 | Data | Refreshed | 100 relays, 10 people | 75 relays, 10 people | 20 relays, 4 people |
 |---|---|---|---|---|
-| Alarms, confirmations, evacuation order | Every round | 5.7 s | 4.5 s | 1.3 s |
-| Presence of every relay and person | Every round | 5.7 s | 4.5 s | 1.3 s |
-| Status of each person | Two for each round: every 5 rounds with 10 people, every 2 with 4 | 29 s | 22 s | 2.6 s |
-| Battery and links of each relay | One for each round | 9.6 min | 5.6 min | 26 s |
+| Alarms, confirmations, evacuation order | Every round | 5.9 s | 4.6 s | 1.4 s |
+| Presence of every relay and person | Every round | 5.9 s | 4.6 s | 1.4 s |
+| Status of each person | Three for each round: every 3 or 4 rounds with 10 people, 1 or 2 with 4 | 24 s at most, 20 s on average | 19 s, 15 s | 2.7 s, 1.8 s |
+| Battery and links of each relay | One for each round | 9.9 min | 5.8 min | 27 s |
 
-**The relay nearest the entrance** does the same work as any other. With nobody after it but the next relay, in each round it sends one message out and one back: 58 + 112 = **170 B**. It never sends 100 relay states and 10 statuses together: relays take one bit each, and the statuses come two at a time.
+**The relay nearest the entrance** does the same work as any other. With nobody after it but the next relay, in each round it sends one message out and one back: 58 + 120 = **178 B**. It never sends 100 relay states and 10 statuses together: relays take one bit each, and the statuses come three at a time.
 
-A person due in a round puts their status in their own turn, and it reaches the entrance in the same round. Simulated in rock with up to 100 relays and one lost, 99.3 % to 99.4 % of the statuses arrive this way ([hundred-relays-001](../experiments/hundred-relays-001.md#statuses)). That meets PER-06 on average, but not in 5 tunnels out of 30, where the share is between 95 % and 99 %. With 15 cm of roughness the average is 98.8 %, under PER-06.
+**Whose turn it is.** Three people in each round, in the order of their numbers, and each round goes on from where the last one stopped. With 10 people somebody waits 3 or 4 rounds. A person in alarm takes the place of one of them.
 
-**With 100 relays and 10 people the statuses are at the limit:** 29 s between two, against the 30 s of PER-05. If one is lost, 57 s pass. With 4 people they come every 11 s, so one can be lost.
+A person due in a round puts their status in their own turn, and it reaches the entrance in the same round. Simulated in rock with up to 100 relays and one lost, 99.3 % to 99.4 % arrive this way ([hundred-relays-001](../experiments/hundred-relays-001.md#statuses)). That meets PER-06 on average, but not in 5 tunnels out of 30, where the share is between 95 % and 99 %. With 15 cm of roughness the average is 98.8 %, under PER-06.
+
+**A lost status is not asked for again.** It was tried and it does not help: beyond a lost relay the request comes a round late, and losses come in groups. Sending more often works better. With 10 people, 0.1 % of the intervals are longer than the 30 s of PER-05, 0.7 % in the worst tunnel ([statuses-001](../experiments/statuses-001.md)). After one lost status 36 s to 41 s pass with 100 relays.
 
 ## 6. When a node may speak
 
@@ -207,7 +210,7 @@ Three rules, checked before each turn. They keep two nodes from speaking togethe
 
 ![Placing a relay](images/placing.svg)
 
-The person walks on after the green light, in round 1. The rest goes on alone, in 4 to 5 rounds: 23 s to 29 s with 100 relays and 10 people, 5 s to 7 s with 20 relays and 4 people. One change at a time is announced, so one relay can enter every 3 rounds.
+The person walks on after the green light, in round 1. The rest goes on alone, in 4 to 5 rounds: 24 s to 30 s with 100 relays and 10 people, 5 s to 7 s with 20 relays and 4 people. One change at a time is announced, so one relay can enter every 3 rounds.
 
 | What the new relay hears | Where it goes |
 |---|---|
@@ -245,7 +248,7 @@ On the way back only the last relay of a branch can be taken away. It decides al
 * **At a junction,** the relay where the branches start waits until all of them have been collected.
 * A relay passes a request back for 3 rounds, and the one that asks repeats it until it hears the announcement.
 
-Times are simulated with the radio signal of 30 rock tunnels, see [collecting-radio-001](../experiments/collecting-radio-001.md). They were found with shorter messages. They follow the length of the round, so with 100 relays they are about 1.4 times longer.
+Times are simulated with the radio signal of 30 rock tunnels, see [collecting-radio-001](../experiments/collecting-radio-001.md). They were found with shorter messages. They follow the length of the round, so with 100 relays they are about 1.5 times longer.
 
 ### Somebody stays behind
 
@@ -292,7 +295,7 @@ What junctions cost:
 | | Chain | With junctions |
 |---|---|---|
 | Turns | 2 n - 1 | 2 n - 1, the same |
-| Length of a round, for each branch more | | 1 message back instead of out: 12 ms |
+| Length of a round, for each branch more | | 1 message back instead of out: 13 ms |
 | Relays | | 0 to 1 more for a side tunnel at 90° in the median tunnel, 5 at most ([relay-chain-002](../experiments/relay-chain-002.md)) |
 | Airtime of the junction | 1 out, 1 back | 1 out, k back. At 869.5 MHz this counts, see [section 11](#11-airtime-at-8695-mhz) |
 
@@ -306,15 +309,15 @@ What junctions cost:
 4. The others see the alarm in the first message that carries it.
 5. Without a confirmation the device repeats the alarm in every round, for as long as it takes (PER-03).
 
-**Worst case without losses:** the person is at the far end and has just spoken. The alarm waits one round, then comes back along the chain. With 10 people this is 5.7 + 3.2 = 8.9 s with 100 relays, and 4.5 + 2.4 = 6.8 s with 75.
+**Worst case without losses:** the person is at the far end and has just spoken. The alarm waits one round, then comes back along the chain. With 10 people this is 5.9 + 3.3 = 9.2 s with 100 relays, and 4.6 + 2.5 = 7.1 s with 75.
 
-**Three alarms together:** the three bits travel in the same round. The details of the third come one round later.
+**Three alarms together:** the three bits travel in the same round. So do the three statuses.
 
 **A person who is not in the map** sends the alarm with the request, in the free turn.
 
 ### The time to the entrance
 
-A proposal. Each device shows how long its messages really take to reach the entrance, and not a value worked out from the length of the chain.
+Asked for by the user on 2026-12-26. Each device shows how long its messages really take to reach the entrance, and not a value worked out from the length of the chain.
 
 1. The device sends in its own turn and notes the time.
 2. In the next round the entrance says, with one bit for each person, whom it heard. The answer comes with the news, so the device knows which round it is about.
@@ -383,7 +386,7 @@ Bold is over the legal limit. The wait costs little: the slowest alarms are thos
 A proposal for SEC-01 and SEC-02, not simulated.
 
 * **Encryption:** AES-128 in CCM mode ([RFC 3610](https://www.rfc-editor.org/rfc/rfc3610)). The header is protected and readable, the rest is encrypted. The check code of 8 B is one of the sizes allowed.
-* **Fixed key.** All the devices of a kit have the same key, written once by cable or contact together with the number. It must be shared, because every relay reads and rewrites the messages. This is a proposal, see [decision 0008](../decisions/0008-fixed-number-and-key.md).
+* **Fixed key.** All the devices of a kit have the same key, written once by cable or contact together with the number. It must be shared, because every relay reads and rewrites the messages. See [decision 0008](../decisions/0008-fixed-number-and-key.md).
 * **Mission value.** The entrance makes 16 random bytes when somebody starts a new mission. Every device works out the key of the mission from the fixed key and this value, with AES-CMAC ([RFC 4493](https://www.rfc-editor.org/rfc/rfc4493)). It is random and not a clock or a counter, so it never repeats, even with another entrance.
 * **Never the same nonce twice.** Round, turn, sender and head make the nonce, under the key of the mission. A node speaks once in a turn, and the rounds of one head never go back.
 * **Joining.** A device just switched on sends a question with a random number. A device already in the mission answers with the mission value and the same number. So a recording is useless, and the entrance does not have to be in reach. A device follows nobody before this answer.
@@ -419,15 +422,13 @@ A relay may listen all the time: with one 18650 cell it lasts 95 h in the worst 
 
 ## 14. To confirm
 
-**Decided by the user:** the scheduled chain as the base, an order found while placing, data grouped on the way back, relays not online recognised, junctions handled if possible, LoRa at 2.4 GHz alone ([0005](../decisions/0005-one-band.md)), worn devices that repeat the messages of others ([0006](../decisions/0006-worn-devices-repeat.md)), at most 100 relays and 12 people ([0007](../decisions/0007-network-size.md)).
+**Decided by the user:** the scheduled chain as the base, an order found while placing, data grouped on the way back, relays not online recognised, junctions handled if possible, LoRa at 2.4 GHz alone ([0005](../decisions/0005-one-band.md)), worn devices that repeat the messages of others ([0006](../decisions/0006-worn-devices-repeat.md)), at most 100 relays and 12 people ([0007](../decisions/0007-network-size.md)), fixed numbers and key ([0008](../decisions/0008-fixed-number-and-key.md)), and on each device the measured time to the entrance.
 
 **Proposed, for the user to choose:**
 
 | Question | Proposal | Otherwise |
 |---|---|---|
 | Somebody left behind while collecting | A warning, and those ahead stop ([section 7](#somebody-stays-behind)) | No warning. The team has to stay together by itself |
-| Time to the entrance, on the screen | Measured in every round, 2 B in each message ([section 9](#the-time-to-the-entrance)) | Only the confirmation of the alarms |
-| Number and key of each device | Fixed, written when the kit is prepared ([0008](../decisions/0008-fixed-number-and-key.md)) | Given by the entrance before each mission: a stolen key opens one mission only, but it takes work every time |
 
 ## 15. What has been checked
 
@@ -436,12 +437,13 @@ A relay may listen all the time: with one 18650 cell it lasts 95 h in the worst 
 | One sender at a time, any single loss | Logic, 200 random networks with junctions, relays added, replaced and removed | No two senders. Everybody else is reached |
 | Bytes and map | Code, 200 random networks | Every node gets the same turns from the map it receives |
 | Cut and repair | Logic, 100 random networks, also with 10 % of the messages lost | One temporary head for each part. After the repair the alarm waiting beyond reaches the entrance |
-| Alarms with radio losses | Simulated in rock, up to 100 relays, one lost, 10 people and 3 alarms | 99 % within 8.8 s, all those with a path within 14.8 s. With links 10 dB weaker 99 % within 11.1 s, over PER-01. See [hundred-relays-001](../experiments/hundred-relays-001.md) |
+| Alarms with radio losses | Simulated in rock, up to 100 relays, one lost, 10 people and 3 alarms | 99 % within 9.2 s, all those with a path within 15.2 s. With links 10 dB weaker 99 % within 11.6 s, over PER-01. See [statuses-001](../experiments/statuses-001.md#alarms) |
 | The time to the entrance shown on a device | The same simulation | The next alarm was not later than shown in 99.1 % to 99.96 % of the cases |
 | Alarms in other simulators | ns-3 and OMNeT++, 75 relays and the earlier messages | Without fading, all 2400 alarms arrive in the same turn. With fading, the 99th percentiles are 6.4 s to 6.5 s in all three |
 | One junction at 90° | Simulated in rock and concrete, [relay-chain-002](../experiments/relay-chain-002.md) | All alarms with a path arrive |
 | Collecting | Radio signal of 30 rock tunnels, and logic with up to 30 % of the messages lost | With LoRa and the team gathered, the relay stayed dark in 0.8 % of the cases with 4 people and 0.4 % with 10. The longest wait on arrival was 6.9 s |
 | Somebody left behind | Radio signal of 30 rock tunnels, [left-behind-001](../experiments/left-behind-001.md) | When somebody stops, a quarter of the time without a path. Little help for somebody 100 m behind |
+| Statuses of 10 people | Simulated in the same tunnels, [statuses-001](../experiments/statuses-001.md) | One every 24 s or less, apart from losses. Asking again for the lost ones made it worse |
 | Battery life | Calculated from the turns and the datasheets | A relay lasts 95 h and a worn device 41 h in the worst case, see [hundred-relays-001](../experiments/hundred-relays-001.md#battery) |
 | Real boards | Not done | |
 
@@ -451,7 +453,6 @@ A relay may listen all the time: with one 18650 cell it lasts 95 h in the worst 
 
 ## 16. Open
 
-* **Statuses with 10 people,** see [section 5](#5-what-is-sent-and-how-often). Asking again only for the missing ones looks best, and is not designed yet. More statuses in each message would make rounds longer, and alarms slower.
 * Two kits in the same tunnel. Their keys differ, but their turns would collide.
 * A second alarm of a different kind from the same person: the confirmation does not tell them apart.
 * A relay that works but is heard by nobody because its receiver is broken.

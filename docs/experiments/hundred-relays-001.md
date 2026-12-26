@@ -3,6 +3,7 @@
 * **Runs:** `hundred-relays-001`, `hundred-relays-002`, `arrival-time-001` and `battery-002` (commit f681c91), 2026-12-26
 * **Plan:** [hundred-relays](../plans/hundred-relays.md)
 * **Follows:** [relay-chain-007](relay-chain-007.md)
+* **Continues in:** [statuses-001](statuses-001.md). The statuses are shorter now, and the figures of alarms and statuses changed
 * **Kind of numbers:** simulated, LoRa at 2.4 GHz, 30 rock tunnels, 100 for the placement. Battery life is calculated. The rock model has never been measured in a tunnel this narrow.
 
 ## Result

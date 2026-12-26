@@ -1,6 +1,6 @@
 # 0008: fixed number and key for each device
 
-* **Status:** proposed, the user asked for it on 2026-12-26. Not confirmed yet
+* **Status:** proposed on 2026-12-26 after a question of the user, who accepted it the same day
 * **Details:** [mesh-protocol, section 12](../plans/mesh-protocol.md#12-security). Checked by reasoning, not simulated
 
 ## Context
@@ -14,7 +14,7 @@ The first proposal paired every device with the entrance before each mission, to
 | Paired before each mission | A stolen key opens one mission only | Work before every mission, and one more thing to forget in an emergency |
 | **Fixed, written when the kit is prepared** | Switch on and go. A missing device changes nothing | A stolen key opens every later mission, until the kit is written again |
 
-## Choice proposed
+## Choice
 
 Fixed. Two additions make it safe:
 
@@ -26,7 +26,7 @@ Fixed. Two additions make it safe:
 | Case | What happens |
 |---|---|
 | A device is broken, lost or left at home | Its number stays unused. The order of the relays comes only from placing |
-| Switched on late, or deep in the tunnel | It asks in the free turn, and any member nearby answers. About 2 rounds, 8 s with 75 relays |
+| Switched on late, or deep in the tunnel | It asks in the free turn, and any member nearby answers. About 2 rounds, 9 s with 75 relays |
 | Somebody replays an old mission | The random number does not match, and the key of the mission is another one |
 | The entrance restarts during a mission | It listens and asks first, like any device. It takes up the same mission, and skips to round numbers never used |
 | It restarts and hears nobody | It resumes the mission saved in its memory. A new mission starts only when somebody asks for it |
