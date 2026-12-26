@@ -1,6 +1,6 @@
 # 0005: one band, LoRa at 2.4 GHz
 
-* **Status:** the user decided on 2026-12-25 to exclude the dual band unless strictly necessary. That it is not necessary, and which band stays, follows from the simulations below.
+* **Status:** the user decided on 2026-12-25 to exclude the dual band unless strictly necessary. That it is not necessary, and which band stays, follows from the simulations below. On 2026-12-26 the user confirmed LoRa at 2.4 GHz alone.
 * **Evidence:** [rock-model-001](../experiments/rock-model-001.md), [relay-chain-007](../experiments/relay-chain-007.md), [battery-and-collecting-001](../experiments/battery-and-collecting-001.md), [collecting-radio-001](../experiments/collecting-radio-001.md)
 
 ## Context

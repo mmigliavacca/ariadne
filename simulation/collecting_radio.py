@@ -87,6 +87,7 @@ class WalkingTeam:
         self.place = {n: k for k, n in enumerate(self.numbers)}
         self.off = set(self.offline)
         self.without_path, self.rounds = np.zeros(count), 0
+        self.heard_at = np.full((len(self.numbers), len(self.numbers)), -100)  # last round in which one heard the other
         self.look_around()
 
     # --- signal
@@ -150,7 +151,7 @@ class WalkingTeam:
                           ((m, rice_db(self.rng, m.shape, self.cfg["rice_k_fixed_db"])) for m in self.margins)]
         seconds = self.timer.turn_s(base)
         self.time_s += seconds
-        self.front_m = max(self.front_m - seconds * self.cfg["walking_speed_m_per_s"], self.goal_m)
+        self.walk(seconds)
         on = [node for n, node in self.nodes.items() if n not in self.off]
         sent = {node.number: m for node in on if (m := node.message())}
         if len(sent) == 1:
@@ -158,6 +159,7 @@ class WalkingTeam:
             for k in np.flatnonzero(self.received(sender)):
                 if self.numbers[k] not in self.off and self.numbers[k] != sender:
                     self.nodes[self.numbers[k]].hear(message, self.close(sender, self.numbers[k]))
+                    self.heard_at[k, self.place[sender]] = self.round
         elif sent:
             senders = [self.place[s] for s in sent]
             got = {s: self.received(s) for s in sent}
@@ -165,8 +167,12 @@ class WalkingTeam:
                 audible = [s for s, k in zip(sent, senders) if self.best[k, self.place[node.number]] > FAINT_DB]
                 if node.number not in sent and len(audible) == 1 and got[audible[0]][self.place[node.number]]:
                     node.hear(sent[audible[0]], self.close(audible[0], node.number))
+                    self.heard_at[self.place[node.number], self.place[audible[0]]] = self.round
         for node in on:
             node.advance()
+
+    def walk(self, seconds):
+        self.front_m = max(self.front_m - seconds * self.cfg["walking_speed_m_per_s"], self.goal_m)
 
     def close(self, sender, receiver):
         return self.best[self.place[sender], self.place[receiver]] >= self.close_db

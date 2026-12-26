@@ -158,12 +158,32 @@ class Node:
         starts(relays heard well, close to this relay). Somebody not heard lately counts if others say they are close.
         """
         people = set(self.announced_map().beyond(self.number)) & set(PEOPLE)
+        return self.linked(people, starts) == people
+
+    def linked(self, people, starts):
+        """Those among these people who are linked, person by person, to somebody who meets the condition."""
         reports = {p: r[1:] for p, r in self.reach.items() if p in people and self.round - r[0] < NEWS_ROUNDS}
+        if self.number in people:
+            reports[self.number] = self.hears_well, self.near, None
         linked = {p for p, (well, _, close) in reports.items() if starts(well, close)}
         while more := {p for p in people - linked if (p in reports and reports[p][1] & linked)
                        or any(p in reports[q][1] for q in linked & set(reports))}:
             linked |= more
-        return linked == people
+        return linked
+
+    def left_behind(self):
+        """For a person's device: people with no strong chain of links to this person, or to a relay that is on."""
+        people = set(self.map.parent) & set(PEOPLE)
+        return people - self.linked(people, lambda well, own: own is None or bool(well - self.offline))
+
+    def has_news(self):
+        """Whether this node is in touch with the entrance."""
+        return self.head == BASE and self.round - self.news < NEWS_ROUNDS
+
+    def silent(self):
+        """People heard neither directly nor by somebody who reports them, for three rounds."""
+        reports = {p: r[2] for p, r in self.reach.items() if self.round - r[0] < NEWS_ROUNDS}
+        return set(self.map.parent) & set(PEOPLE) - {self.number} - set(reports) - set().union(*reports.values())
 
     def can_be_collected(self):
         """The signal on the relay: it is the last, and the whole team is here. The relay stays on when it is taken."""

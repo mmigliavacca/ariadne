@@ -5,7 +5,7 @@ import pytest
 from messages import Change
 from node import Entrance, Node, step
 from test_turns import chain, random_map
-from turns import BASE
+from turns import BASE, PEOPLE, RelayMap
 
 
 class Network:
@@ -108,3 +108,35 @@ def test_without_a_cut_there_is_one_sender_at_a_time(seed):
     network.loss = 0
     network.run(5)
     assert {n.map.version for n in network.nodes.values()} == {base.map.version}
+
+
+def test_left_behind_follows_the_chain_of_links():
+    """Four people in a line: each has a strong link only with the next one. Then the last one drops out."""
+    p = PEOPLE[:4]
+    relay_map = RelayMap()
+    relay_map.add(1, BASE)
+    for person in p:
+        relay_map.add(person, 1)
+    node = Node(p[0], relay_map)
+    node.hears_well, node.near = {1}, {p[1]}
+    for k in (1, 2, 3):
+        node.reach[p[k]] = 0, set(), {p[k - 1], *p[k + 1:k + 2]}, k == 1
+    assert node.left_behind() == set()
+    node.reach[p[3]] = 0, set(), set(), False
+    node.reach[p[2]] = 0, set(), {p[1]}, False
+    assert node.left_behind() == {p[3]}
+    node.reach[p[3]] = 0, {1}, set(), False  # far from the others, but next to a relay
+    assert node.left_behind() == set()
+
+
+def test_silent_people_are_those_nobody_hears():
+    p = PEOPLE[:3]
+    relay_map = RelayMap()
+    relay_map.add(1, BASE)
+    for person in p:
+        relay_map.add(person, 1)
+    node = Node(p[0], relay_map, round_now=10)
+    node.reach[p[1]] = 9, set(), {p[2]}, True
+    assert node.silent() == set()
+    node.reach[p[1]] = 9, set(), set(), True
+    assert node.silent() == {p[2]}
