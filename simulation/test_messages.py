@@ -60,8 +60,7 @@ def test_every_node_gets_the_same_turns_from_the_map_it_receives(seed):
     relay_map = random_map(random.Random(seed))
     received = unpack_map(pack_map(Header("map", 9, relay_map.version % 256, 0, 0), relay_map, 0))
     assert received.parent == relay_map.parent
-    again = unpack_map(pack_map(Header("map", 9, received.version, 0, 0), received, 0))
-    assert turns(again) == turns(received) and len(turns(received)) == len(turns(relay_map))
+    assert turns(received) == turns(relay_map)
     senders, reached, at_base = run_round(received, shared(received))
     assert max(map(len, senders)) == 1 and reached == at_base == set(relay_map.parent)
 
@@ -77,6 +76,16 @@ def test_the_free_turn_has_one_owner_when_a_node_enters():
     assert owner_of_free_turn(Change("end", 5, 4)) == 4
     assert owner_of_free_turn(Change("move", after=4, people=3)) is None
     assert owner_of_free_turn(Change()) is None
+
+
+def test_turns_do_not_depend_on_when_a_node_was_added():
+    """People are after relay 1 when relay 2 enters. Relay 2 gets the map in a message, relay 1 has built it."""
+    relay_map = RelayMap()
+    for node, after in ((1, BASE), (102, 1), (101, 1), (2, 1)):
+        relay_map.add(node, after)
+    header = Header("map", 9, relay_map.version, 0, BASE)
+    received = unpack_map(pack_map(header, relay_map, 0))
+    assert turns(received) == turns(relay_map) == [BASE, 1, 2, 1, 101, 1, 102, 1, BASE]
 
 
 def test_biggest_map_has_room():

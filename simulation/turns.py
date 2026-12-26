@@ -95,14 +95,17 @@ class RelayMap:
 def turns(relay_map):
     """Transmitter of every turn: out from the base, back at each end, one branch after the other.
 
-    n nodes take 2 n - 1 turns, whatever the number of branches.
+    n nodes take 2 n - 1 turns, whatever the number of branches. Branches go by number, not by when they
+    were added, so that a node that has just received the map finds the same turns as the others, and people
+    speak after the relays beyond theirs.
     """
     order, stack = [], [(BASE, 0)]
     while stack:
         node, branch = stack.pop()
         order.append(node)
-        if branch < len(relay_map.children[node]):
-            stack += [(node, branch + 1), (relay_map.children[node][branch], 0)]
+        after = sorted(relay_map.children[node])
+        if branch < len(after):
+            stack += [(node, branch + 1), (after[branch], 0)]
     return order
 
 
