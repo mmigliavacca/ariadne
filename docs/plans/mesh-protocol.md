@@ -21,7 +21,7 @@ The relays stand in a line, and one node speaks at a time. A message leaves the 
 * **Three kinds of node:** the entrance (E), relays (R) and worn devices (P, one for each person).
 * **Number.** Every device has a fixed number, written once when the kit is prepared: 0 the entrance, 1 to 100 the relays, spares included, 101 to 112 the people. The number says who a device is, never where it stands or in which order it is placed. The number of a broken or lost device simply stays unused. See [decision 0008](../decisions/0008-fixed-number-and-key.md).
 * **Map.** For each number, the node it comes after. This makes a tree with the entrance as its root. Every node keeps the same map, with a version. The places come only from the placement, see [section 7](#7-placing-moving-and-collecting).
-* **People** are in the map as short branches of the relay they hear best.
+* **People** are in the map as short branches of a relay near them, see [section 7](#7-placing-moving-and-collecting).
 
 ## 3. Turns
 
@@ -220,7 +220,7 @@ The person walks on after the green light, in round 1. The rest goes on alone, i
 | Any other case | A new branch, which never changes the existing order |
 
 * **Two devices ask in the same free turn.** Neither is heard. Each tries again after 3 rounds, or 4 at random.
-* **People** move along the tunnel, so their relay changes. The entrance announces it when another relay is better by 6 dB for 3 rounds, and moves people who walk together with one change. Nobody is cut off in the meantime, because anyone who hears a person passes on their data. But alarms are slower: with the whole team one relay ahead of the map, 99 % take 13.9 s, over PER-01 ([listening-001](../experiments/listening-001.md#another-thing-found-a-late-map-slows-alarms)).
+* **People** move along the tunnel, so their relay changes. A person comes after **the farther of the two relays they hear best**, if they hear both well (10 dB of margin), otherwise after the one they hear well. Somebody who hears no relay well goes with the farthest relay of the others. When this has pointed to another relay for 3 rounds, the entrance moves them, and people who go to the same relay move with one change. Everything it needs is in the [report](#report-4-b) of each person. Nobody is cut off in the meantime, because anyone who hears a person passes on their data. See [moving-team-001](../experiments/moving-team-001.md).
 
 ### Collecting
 
@@ -409,7 +409,7 @@ A node sets its clock from each message it hears, if the news of that message is
 | Rounds before a temporary head | 3 + 1 | Checked in logic only |
 | Changes repeated | The last 4 | Checked in logic only |
 | Signal for *offline* | 6 dB of margin | Simulated |
-| Better relay for a person | 6 dB for 3 rounds | Assumed |
+| Moving a person to another relay | After 3 rounds | Simulated |
 | A request passed back for | 3 rounds | Simulated |
 | A relay is heard well | 10 dB of margin | As when placing. Simulated |
 | A strong link between people | 10 dB of margin | Simulated |
@@ -452,16 +452,17 @@ An ordinary relay then lasts 2.3 times as long. The worst relay and the worn dev
 | Somebody left behind | Radio signal of 30 rock tunnels, [left-behind-001](../experiments/left-behind-001.md) | When somebody stops, a quarter of the time without a path. Little help for somebody 100 m behind |
 | Statuses of 10 people | Simulated in the same tunnels, [statuses-001](../experiments/statuses-001.md) | One every 24 s or less, apart from losses. Asking again for the lost ones made it worse |
 | Listening only when needed | Simulated in the same tunnels, with a relay that stops during the alarm, [listening-001](../experiments/listening-001.md) | Up to 4 steps away, and all the time near people or when a neighbour is missing: no alarm lost or late. One or two steps: 2 % lost |
+| People who walk ahead of the map | Radio signal of 30 rock tunnels, placing, walking in and out, [moving-team-001](../experiments/moving-team-001.md) | 99 % of the alarms within 9.2 s even at the far end of the route, with a relay lost or links 10 dB weaker |
 | Battery life | Calculated from the turns and the datasheets | A relay lasts 95 h and a worn device 41 h in the worst case, see [hundred-relays-001](../experiments/hundred-relays-001.md#battery) |
 | Real boards | Not done | |
 
 **PER-06 is not met in the worst tunnels,** see [section 5](#5-what-is-sent-and-how-often).
 
-**Not checked with radio losses:** more than one junction, a relay that enters, people who change relay, the temporary head and the return, security. The logic check of a cut assumes turns of equal length, and that a node listens all the time while it is cut off.
+**Not checked with radio losses:** more than one junction, the message of a relay that enters, the temporary head and the return, security. The logic check of a cut assumes turns of equal length, and that a node listens all the time while it is cut off.
 
 ## 16. Open
 
-* **A late map while the team walks away from the entrance.** Alarms can take 13.9 s instead of 9 s until people are moved to their new relay. The rule that moves them (6 dB for 3 rounds) is assumed, and how often this happens is not measured.
+* **A person with a path who never speaks.** Somebody who hears the entrance only through a teammate who speaks after them can have news that is 3 rounds old in each of their turns, and then the rule of [section 6](#6-when-a-node-may-speak) keeps them silent, alarm included. It happened to one alarm of 1800 in the roughest rock. News good for 4 rounds would solve that case, but each change of the map would take one round more.
 * Two kits in the same tunnel. Their keys differ, but their turns would collide.
 * A second alarm of a different kind from the same person: the confirmation does not tell them apart.
 * A relay that works but is heard by nobody because its receiver is broken.

@@ -13,7 +13,7 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Lengths of messages that adapt to the kit, up to 256 devices. Only if needed, see [decision 0007](decisions/0007-network-size.md).
 * Run collecting and junctions again with 100 relays and the longer messages.
 * With radio losses: more than one junction, a relay that enters the network, people who change relay, and the temporary head of a part cut off. So far only the logic is checked, in `simulation/test_node.py`.
-* People who walk ahead of the map: how often alarms are slower than PER-01, and a faster rule to move people to their new relay. See [listening-001](experiments/listening-001.md#another-thing-found-a-late-map-slows-alarms).
+* A person with a path who never speaks, because their news is always 3 rounds old: how often it happens, and whether news good for 4 rounds solves it without slowing down the changes of the map too much. See [moving-team-001](experiments/moving-team-001.md#two-errors-found-on-the-way).
 * A person who follows 100 m behind while the relays are collected: the warning helps little, see [left-behind-001](experiments/left-behind-001.md).
 * Measure how much a person blocks the signal in a narrow tunnel. It decides when a relay can be collected, and it is assumed so far.
 * People who speak one after the other, with the relay only once at the end: less airtime and shorter rounds, see [relay-chain-006](experiments/relay-chain-006.md#a-further-step-not-simulated).

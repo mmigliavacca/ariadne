@@ -60,7 +60,7 @@ Not counted: the time and the energy to turn the receiver on and off.
 
 This does not depend on listening. If the map puts the whole team one relay closer to the entrance than it is, 99 % of the alarms take 13.9 s, over the 10 s of PER-01, and only 79 % of the statuses arrive in their round. The relay that hears a person best has already spoken when they do, so the message waits a round. All alarms still arrive in 30 s.
 
-It can happen while the team walks away from the entrance, until the map is updated. How often was not measured. See the [backlog](../backlog.md).
+It can happen while the team walks away from the entrance, until the map is updated. How often was measured later, and a new rule avoids it: see [moving-team-001](moving-team-001.md).
 
 ## Not covered
 

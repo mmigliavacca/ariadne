@@ -34,6 +34,11 @@ The quicker rules shorten the delay. The last three make a late map cost less: a
 * Share of the messages that reach the entrance in their round, on which the statuses depend (PER-06).
 * Changes of the map in a walk.
 
+## Changes during the work
+
+* One relay ahead was the best in `moving-team-001`, so `moving-team-002` checked it in the full network of [listening](listening.md), with three alarms and a lost relay. There it was worse in a few tunnels.
+* A further rule was added: the farther of the two relays heard best (runs 003 to 007), and the nearest relay was run again in the full network after a correction of the turns (008).
+
 ## What settles it
 
 If alarms stay within 10 s at the 99th percentile with the rule of today, in every case, the late map is not a danger, and the 13.9 s is only a limit case. A new rule is then worth it only if it brings more messages in their round, without slower alarms and without a longer message.
