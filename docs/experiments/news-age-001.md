@@ -32,7 +32,7 @@ Every person presses the alarm in the round in which the relays stop. 20 trials 
 | The same, two relays in a row lost | 1965 | 0 / **0** / 0 / 0 | 10.0 / **10.0 s** | 15.5 / **15.5 s** |
 | The same, clocks of 80 ppm | 5985 | 0 / **0** / 0 / 0 | 9.1 / **9.1 s** | 20.2 / **20.2 s** |
 
-**Clocks.** A node that speaks with older news has a clock set longer ago. With 40 ppm and 4 rounds, 1 message of 21 million overlapped another, and none with 3 rounds. With 80 ppm, beyond ordinary crystals, 42 of 2.8 million against 29.
+**Clocks.** A node that speaks with older news has a clock set longer ago. In the first six cases, with ordinary crystals, 1 message of 17 million overlapped another with 4 rounds, and none with 3. With 80 ppm, beyond ordinary crystals, 42 of 2.8 million against 29.
 
 ## Walking
 
@@ -49,7 +49,7 @@ Every person presses the alarm in the round in which the relays stop. 20 trials 
 | Walking out | 9.0 s | **9.0 s** | 8.9 s | 8.9 s |
 | Walking out, a relay lost | 8.9 s | **8.9 s** | 8.9 s | 8.9 s |
 
-With 4 rounds every alarm of a walking team arrives within 30 s, the longest in 21.6 s.
+With 4 rounds every alarm of a walking team arrives within 30 s, the longest in 21.6 s. In the moments when the map is behind for the person who presses, 99 % arrive within 8.4 to 10.2 s, against 8.0 to 9.5 s with 3 rounds. In three cases this is just over 10 s. These moments are up to 10 % of the time, and all alarms together stay at 8.1 s or less.
 
 ## Collecting
 
