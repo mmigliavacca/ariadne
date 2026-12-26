@@ -79,13 +79,13 @@ def attach_people(best_db, relays, needed_db, parents=None):
 class Chain:
     """State of the network in every trial, advanced one round at a time."""
 
-    def __init__(self, cfg, bands, margins, kinds, alive, rng, parents=None, clocks=None):
+    def __init__(self, cfg, bands, margins, kinds, alive, rng, parents=None, clocks=None, maps=None):
         self.cfg, self.margins, self.alive, self.rng = cfg, margins, alive, rng
         self.trials, self.n = alive.shape
         self.rows = np.arange(self.trials)
         self.relays = int(np.sum(kinds == RELAY))
         best = np.max(margins, axis=0)
-        maps = [attach_people(best[t], self.relays, cfg["reference"]["rule"]["margin_db"], parents)
+        maps = maps or [attach_people(best[t], self.relays, cfg["reference"]["rule"]["margin_db"], parents)
                 for t in range(self.trials)]
         self.maps = maps
         self.order = np.array([turns(m) for m in maps])
@@ -109,6 +109,7 @@ class Chain:
         self.table = self.news.copy()  # the same, if only the messages out carried the news
         self.round = 0
         self.clocks = clocks  # None: every node keeps perfect time
+        self.listening = None  # None: every node listens all the time. Otherwise see listening.py
 
     def run_round(self, alarms, raised_s, confirmed):
         """alarms[trial, node, alarm]: who knows what. raised_s[trial, node, alarm]: time in this round.
@@ -148,9 +149,13 @@ class Chain:
                 fail *= 1 - packet_success(np.where(to_person, quick, faded[rows, sender]).astype(np.float64))
             heard = (self.rng.random((trials, n)) > fail) & sending[:, None] & self.alive
             heard[rows, sender] = False
+            start_s = begin_s + self.starts_s[:, turn]
+            if self.listening:
+                heard &= self.listening.awake(self, turn, start_s)
             if self.clocks:
-                start_s = begin_s + self.starts_s[:, turn]
                 heard, clash = self.keep_time(turn, start_s, sending, heard, clash)
+            if self.listening:
+                self.listening.note(sender, heard)
             self.news = np.where(heard, np.maximum(self.news, self.news[rows, sender][:, None]), self.news)
             for state, times in ((alarms, learnt_s), (confirmed, confirmed_s)):
                 new = heard[:, :, None] & state[rows, sender][:, None, :] & ~state

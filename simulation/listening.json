@@ -1,0 +1,26 @@
+{
+ "run_id": "listening-001",
+ "extends": "simulation/three_statuses.json",
+ "battery_from": "simulation/battery.json",
+ "listening": {"trials": 20, "rounds_before": 8, "rounds_after": 22,
+  "clock": {"switch_s": 0.0003, "hop_delay_s": 1e-6, "error_ppm": 40, "timestamp_error_s": 15e-6,
+   "pause_s": 0.002, "listen_early_s": 0.0015}},
+ "listening_options": {
+  "all the time": null,
+  "2 steps": {"steps": 2},
+  "2 steps, all if one is missing": {"steps": 2, "when_missing": true},
+  "2 steps, all if missing or people near": {"steps": 2, "when_missing": true, "near_people": 2},
+  "3 steps": {"steps": 3},
+  "3 steps, all if one is missing": {"steps": 3, "when_missing": true},
+  "4 steps": {"steps": 4}
+ },
+ "listening_scenarios": {
+  "rock, 4 people": {"lost": 1},
+  "rock, 10 people, 3 alarms": {"lost": 1, "team": "10 people"},
+  "the same, links 10 dB worse": {"lost": 1, "team": "10 people", "later_loss_db": 10},
+  "the same, 15 cm": {"lost": 1, "team": "10 people", "walls": "rock 15 cm"},
+  "the same, map 1 relay behind": {"lost": 1, "team": "10 people", "map_behind": 1},
+  "the same, two relays in a row lost": {"lost": 2, "team": "10 people"},
+  "the same, clocks of 80 ppm": {"lost": 1, "team": "10 people", "clock": {"error_ppm": 80}}
+ }
+}

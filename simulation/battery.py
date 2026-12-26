@@ -44,7 +44,7 @@ def average_power_w(cfg, radios, sending_s, listening_s, round_s, extras):
     total = cfg["controller_power_w"] + sum(power[e] for e in extras)
     for radio, on_air_s in zip(radios, sending_s):
         receiving_w = radio["rx_power_w"] + (power["amplifier_rx_w"] if radio["duty_limit"] else 0)
-        total += (receiving_w * min(listening_s, round_s - on_air_s) + radio["tx_power_w"] * on_air_s) / round_s
+        total += (receiving_w * np.minimum(listening_s, round_s - on_air_s) + radio["tx_power_w"] * on_air_s) / round_s
     return total / power["converter_efficiency"]
 
 
