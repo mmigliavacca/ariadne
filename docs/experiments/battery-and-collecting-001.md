@@ -24,7 +24,7 @@ Hours with a new cell at 20 °C (11.9 Wh) / new in the cold (8.33 Wh) / old in t
 | **Worst worn device:** 5 relays, 4 people | **52 / 37 / 29 h** (227 mW) | 61 / 43 / 34 h (194 mW) | 73 / 51 / 41 h (163 mW) |
 
 * **HW-08 holds:** 0.21 W at most, against 0.35 W.
-* **Listening only when needed,** in the turns of the nodes one or two steps away and in the free turn, brings an ordinary relay with both bands from 101 mW to 34 mW: 349 / 245 / 196 h. The worst relay gains little, because it is transmitting or listening to its people most of the time.
+* **Listening only when needed** (later found to lose alarms, see [listening-001](listening-001.md)), in the turns of the nodes one or two steps away and in the free turn, brings an ordinary relay with both bands from 101 mW to 34 mW: 349 / 245 / 196 h. The worst relay gains little, because it is transmitting or listening to its people most of the time.
 * A relay has the team attached for a part of the mission only, so its average is closer to the first row.
 * **In a worn device the sensors, the display and the alarm use about half of the energy or more.** Most of these values are assumed.
 

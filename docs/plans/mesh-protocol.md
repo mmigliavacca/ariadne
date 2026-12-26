@@ -220,7 +220,7 @@ The person walks on after the green light, in round 1. The rest goes on alone, i
 | Any other case | A new branch, which never changes the existing order |
 
 * **Two devices ask in the same free turn.** Neither is heard. Each tries again after 3 rounds, or 4 at random.
-* **People** move along the tunnel, so their relay changes. The entrance announces it when another relay is better by 6 dB for 3 rounds, and moves people who walk together with one change. It is not urgent: anyone who hears a person passes on their data.
+* **People** move along the tunnel, so their relay changes. The entrance announces it when another relay is better by 6 dB for 3 rounds, and moves people who walk together with one change. Nobody is cut off in the meantime, because anyone who hears a person passes on their data. But alarms are slower: with the whole team one relay ahead of the map, 99 % take 13.9 s, over PER-01 ([listening-001](../experiments/listening-001.md#another-thing-found-a-late-map-slows-alarms)).
 
 ### Collecting
 
@@ -418,7 +418,13 @@ A node sets its clock from each message it hears, if the news of that message is
 
 ### Battery
 
-A relay may listen all the time: with one 18650 cell it lasts 95 h in the worst case (LoRa at 2.4 GHz, old cell, cold, a whole team attached to it), over the 24 h of HW-02, and an ordinary relay 238 h with a new cell. A worn device lasts 41 h in the worst case. Listening only in the turns of the nodes one or two steps away, and in the free turn, more than halves the energy of an ordinary relay. It is worth having, but nothing depends on it.
+A relay may listen all the time: with one 18650 cell it lasts 95 h in the worst case (LoRa at 2.4 GHz, old cell, cold, a whole team attached to it), over the 24 h of HW-02, and an ordinary relay 238 h with a new cell. A worn device lasts 41 h in the worst case. Every node listens all the time ([0011](../decisions/0011-always-listening.md)). Listening only when needed stays an option, for relays far from the team. The rule that loses no alarm in the simulation is this:
+
+* A relay listens in the turns of the nodes up to 4 steps away in the map, and in the free turn.
+* It listens all the time if in the round before it missed a node next to it, if a person is within 2 steps, or if it has had no news for 3 rounds.
+* People and the entrance always listen all the time.
+
+An ordinary relay then lasts 2.3 times as long. The worst relay and the worn devices gain nothing. Listening only one or two steps away is not safe: with 10 people it loses 2 % of the alarms when a relay stops ([listening-001](../experiments/listening-001.md)).
 
 ## 14. To confirm
 
@@ -445,6 +451,7 @@ A relay may listen all the time: with one 18650 cell it lasts 95 h in the worst 
 | Collecting | Radio signal of 30 rock tunnels, and logic with up to 30 % of the messages lost | With LoRa and the team gathered, the relay stayed dark in 0.8 % of the cases with 4 people and 0.4 % with 10. The longest wait on arrival was 6.9 s |
 | Somebody left behind | Radio signal of 30 rock tunnels, [left-behind-001](../experiments/left-behind-001.md) | When somebody stops, a quarter of the time without a path. Little help for somebody 100 m behind |
 | Statuses of 10 people | Simulated in the same tunnels, [statuses-001](../experiments/statuses-001.md) | One every 24 s or less, apart from losses. Asking again for the lost ones made it worse |
+| Listening only when needed | Simulated in the same tunnels, with a relay that stops during the alarm, [listening-001](../experiments/listening-001.md) | Up to 4 steps away, and all the time near people or when a neighbour is missing: no alarm lost or late. One or two steps: 2 % lost |
 | Battery life | Calculated from the turns and the datasheets | A relay lasts 95 h and a worn device 41 h in the worst case, see [hundred-relays-001](../experiments/hundred-relays-001.md#battery) |
 | Real boards | Not done | |
 
@@ -454,6 +461,7 @@ A relay may listen all the time: with one 18650 cell it lasts 95 h in the worst 
 
 ## 16. Open
 
+* **A late map while the team walks away from the entrance.** Alarms can take 13.9 s instead of 9 s until people are moved to their new relay. The rule that moves them (6 dB for 3 rounds) is assumed, and how often this happens is not measured.
 * Two kits in the same tunnel. Their keys differ, but their turns would collide.
 * A second alarm of a different kind from the same person: the confirmation does not tell them apart.
 * A relay that works but is heard by nobody because its receiver is broken.
