@@ -1,7 +1,8 @@
 {
- "run_id": "moving-team-005",
+ "run_id": "moving-team-007",
  "extends": "simulation/moving_team.json",
  "moving_rules": {
-  "farther of the two heard best": {"better_db": 6, "for_rounds": 3, "farther_of_two": true}
+  "farther of the two heard best": {"for_rounds": 3, "farther_of_two": true},
+  "the same, for 1 round": {"for_rounds": 1, "farther_of_two": true}
  }
 }

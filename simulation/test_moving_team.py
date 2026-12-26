@@ -97,12 +97,12 @@ def test_new_relay_takes_the_people(cfg, monkeypatch):
 @pytest.mark.parametrize("heard_db, wanted", [
     ([0, 5, 30, 25, 0], 3),  # both well: the farther one, although the other is better
     ([0, 5, 30, 8, 0], None),  # only one well: stay
-    ([0, 25, 5, 8, 0], 1),  # better by 6 dB, on the way out
+    ([0, 25, 5, 8, 0], 1),  # on the way out
     ([0, 25, 22, 8, 0], None),  # both well, and already on the farther one
 ])
 def test_farther_of_the_two_heard_best(cfg, monkeypatch, heard_db, wanted):
     monkeypatch.setattr("moving_team.turn_time_s", lambda cfg, radios, size: 0.02)
-    team = Walk(cfg, {"people": 1}, {"better_db": 6, "for_rounds": 1, "farther_of_two": True}, [Radio()],
+    team = Walk(cfg, {"people": 1}, {"for_rounds": 1, "farther_of_two": True}, [Radio()],
                 RELAYS_M[:5], 2, np.random.default_rng(1))
     team.info[0, 0], team.reports = 0, {0: np.array([heard_db], float)}
     team.change_map()

@@ -140,9 +140,9 @@ class Walk:
             targets = {k: int(links.argmax()) for k, links in heard.items()}
         for k, target in targets.items():
             now = self.near[k]
-            better[k] = target != now and heard[k][target] >= heard[k][now] + self.rule["better_db"]
-            if self.rule.get("farther_of_two") and (target > now or heard[k].max() < self.good_db):
-                better[k] = target != now  # going farther costs nothing, so it needs no advantage in dB
+            better[k] = target != now
+            if not self.rule.get("farther_of_two"):  # that rule needs no levels, only the report in every message
+                better[k] &= heard[k][target] >= heard[k][now] + self.rule["better_db"]
             self.streak[k] = self.streak[k] + 1 if better[k] else 0
             self.wanted[k] = target
         if self.pending:
