@@ -10,16 +10,15 @@ NUMBERS = 1 + len(RELAYS) + len(PEOPLE)
 NOBODY = 127  # in 7 bits: not in the map
 
 KINDS = ("out", "back", "map", "request")
-HEADER_BYTES, CHECK_BYTES, STATUS_BYTES, REPORT_BYTES = 8, 8, 32, 4
+HEADER_BYTES, CHECK_BYTES, STATUS_BYTES, REPORT_BYTES = 8, 8, 24, 4
 PRESENCE_BYTES = (NUMBERS + 7) // 8
 TABLE_BYTES = (7 * (NUMBERS - 1) + 7) // 8
-SIZE_BYTES = {"out": 58, "back": 112, "map": 120, "request": 52}
-STATUSES = 2  # in each back message
-# Bytes of each field of a status. See docs/requirements.md, whose five spare bytes hold the signals here
-STATUS_FIELDS = {"person": 1, "relay heard best": 1, "time": 4, "position": 4, "movement": 1, "heart rate": 1,
-                 "oxygen saturation": 1, "battery": 1, "temperature": 2, "four gas readings": 8, "sequence number": 2,
-                 "alarm types": 1, "signal of the relay heard best": 1, "second relay": 1,
-                 "signal of the second relay": 1, "free": 2}
+SIZE_BYTES = {"out": 58, "back": 120, "map": 120, "request": 44}
+STATUSES = 3  # in each back message
+# Bytes of each field of a status. The time and the sequence number are those of the round in the header
+STATUS_FIELDS = {"person": 1, "relay heard best": 1, "position": 4, "movement": 1, "heart rate": 1,
+                 "oxygen saturation": 1, "battery": 1, "temperature": 1, "four gas readings": 8, "alarm types": 1,
+                 "signal of the relay heard best": 1, "second relay": 1, "signal of the second relay": 1, "free": 1}
 CHANGES = ("none", "end", "between", "replace", "remove", "move", "send map")
 REQUEST_BIT = 0x80  # in the first byte of the report: a request from a device, not a report of a relay
 
@@ -180,3 +179,10 @@ def kinds(relay_map):
 def owner_of_free_turn(change):
     """Who uses the free turn: the node that sends the map to a new one, or None if it is open to requests."""
     return change.after if change.kind in ("end", "between", "replace", "send map") else None
+
+
+def people_due(round_number, people):
+    """Who sends a status in this round, from the people in the map. Each round goes on from where the last stopped."""
+    people = sorted(people)
+    places = min(STATUSES, len(people))
+    return [people[(round_number * places + place) % len(people)] for place in range(places)]

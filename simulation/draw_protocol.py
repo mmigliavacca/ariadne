@@ -15,8 +15,8 @@ COLOURS = {"ink": "#191919", "quiet": "#666666", "rule": "#e7e7e7", "axis": "#99
 OUT_FIELDS = [("Header", 8), ("Presence", 15), ("3", 2), ("4", 2), ("Change", 4), ("6", 1), ("7", 2),
               ("Not online", 15), ("9", 1), ("Check code", 8)]
 BACK_FIELDS = [("Header", 8), ("Presence", 15), ("3", 2), ("4", 2), ("Change", 4), ("6", 1), ("7", 2), ("8", 2),
-               ("Status of one person", 32),
-               ("Status of another person", 32), ("Report", 4), ("Check code", 8)]
+               ("Status of one person", 24),
+               ("Status of a second person", 24), ("Status of a third person", 24), ("Report", 4), ("Check code", 8)]
 
 
 class Drawing:
@@ -112,7 +112,7 @@ def turn_grid(name, title, branches, lost=(), apart=(), notes=()):
     number = {v: k for k, v in names.items()}
     lost, apart = {number[n] for n in lost}, {number[n] for n in apart}
     y = draw_map(drawing, 40 + 20 * title.count("\n"), relay_map, names, lost, apart) + 24
-    legend = [("out", "→", "out, 58 B"), ("back", "←", "back, 112 B")]
+    legend = [("out", "→", "out, 58 B"), ("back", "←", "back, 120 B")]
     if apart:
         legend.append(("apart", "", "with its own time"))
     elif lost:
@@ -236,7 +236,7 @@ def everything():
         ("Round 4", "out", ["Second announcement. R4 sends the map again."]),
         ("Round 5", "back", ["The new map applies. R5 has its own turn."])])
     yield layout("message-out", "Message out: 58 B", OUT_FIELDS)
-    yield layout("message-back", "Message back: 112 B", BACK_FIELDS)
+    yield layout("message-back", "Message back: 120 B", BACK_FIELDS)
 
 
 def main(target):

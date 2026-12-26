@@ -4,11 +4,11 @@ import pytest
 
 from messages import (BASE, CHANGES, KINDS, NUMBERS, PEOPLE, RELAYS, REPORT_BYTES, REQUEST_BIT, SIZE_BYTES,
                       STATUS_BYTES, STATUS_FIELDS, Change, Header, Links, bits, kinds, numbers, owner_of_free_turn, pack_back, pack_map, pack_out,
-                      pack_request, unpack_map)
+                      people_due,                      pack_request, unpack_map)
 from test_turns import chain, random_map, shared
 from turns import RelayMap, run_round, turns
 
-STATUS = bytes(range(32))
+STATUS = bytes(range(STATUS_BYTES))
 
 
 def test_sizes_are_those_of_the_simulations():
@@ -17,11 +17,11 @@ def test_sizes_are_those_of_the_simulations():
     change = Change("between", node=100, after=99, before=98)
     header = Header("out", 2**24 - 1, 255, 224, 112, 2)
     assert len(pack_out(header, everybody, everybody, people, people, people, change, 255, 100)) == 58
-    back = pack_back(Header("back", 0, 0, 1, 1), everybody, people, people, people, people, [STATUS, STATUS],
+    back = pack_back(Header("back", 0, 0, 1, 1), everybody, people, people, people, people, [STATUS] * 3,
                      change.pack(), change, 255)
-    assert len(back) == 112
-    assert len(pack_request(Header("request", 0, 0, 225, 112), change, STATUS)) == 52
-    assert SIZE_BYTES == {"out": 58, "back": 112, "map": 120, "request": 52}
+    assert len(back) == 120
+    assert len(pack_request(Header("request", 0, 0, 225, 112), change, STATUS)) == 44
+    assert SIZE_BYTES == {"out": 58, "back": 120, "map": 120, "request": 44}
     assert sum(STATUS_FIELDS.values()) == STATUS_BYTES
 
 
@@ -84,3 +84,14 @@ def test_biggest_map_has_room():
     for number in range(1, NUMBERS):
         relay_map.add(number, number - 1)
     assert unpack_map(pack_map(Header("map", 0, 112, 0, BASE), relay_map, 2**32 - 1)).parent == relay_map.parent
+
+
+@pytest.mark.parametrize("count", range(1, 13))
+def test_everybody_sends_a_status_as_often_as_the_others(count):
+    people = list(PEOPLE[:count])
+    rounds = [people_due(r, people) for r in range(24 * count)]
+    assert all(len(set(due)) == min(3, count) for due in rounds)
+    longest = -(-count // 3)
+    for person in people:
+        at = [r for r, due in enumerate(rounds) if person in due]
+        assert max(b - a for a, b in zip(at, at[1:])) <= longest
