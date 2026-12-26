@@ -95,15 +95,18 @@ class Chain:
         radios = [b.radio for b in bands]
         out_s, back_s = (turn_time_s(cfg, radios, cfg["chain"][k]) for k in ("out_bytes", "back_bytes"))
         length_s = np.where(out, out_s, back_s)
+        self.out = out
         self.ends_s = np.cumsum(length_s, axis=1)
         self.starts_s = self.ends_s - length_s
-        turns_s = self.ends_s[:, -1] + back_s  # with the free turn
+        # The free turn has room for the whole map
+        turns_s = self.ends_s[:, -1] + turn_time_s(cfg, radios, cfg["chain"].get("map_bytes", cfg["chain"]["back_bytes"]))
         self.round_s = np.array([round_period_s(cfg, radios, order, t) for order, t in zip(self.order, turns_s)])
         self.largest_duty = max((airtime_per_round_s(cfg, r, order).max() / period
                                  for r in radios if r["duty_limit"] for order, period in zip(self.order, self.round_s)),
                                 default=0.0)
         self.moving = kinds == WORN
         self.news = np.zeros((self.trials, self.n), int)  # latest round of the base known to each node
+        self.table = self.news.copy()  # the same, if only the messages out carried the news
         self.round = 0
         self.clocks = clocks  # None: every node keeps perfect time
 
@@ -124,11 +127,16 @@ class Chain:
         presence = np.zeros((trials, n, (n + 63) // 64), np.uint64)  # one bit for each node, 64 in a word
         presence[:, np.arange(n), np.arange(n) // 64] = bit
         confirmed_s = np.where(confirmed, -1.0, np.inf)
-        self.news[:, 0] = self.round
+        self.news[:, 0] = self.table[:, 0] = self.round
+        self.arrival_s = np.full((trials, n), np.inf)  # when the base first heard of each node in this round
+        self.arrival_s[:, 0] = 0
         begin_s = (self.round - 1) * self.round_s
         clash = np.zeros(trials, bool)
+        # What each node knows in its own turn: news in any message, and answers carried only by the messages out
+        self.known_at_turn = np.zeros((2, trials, n), int)
         for turn in range(self.order.shape[1]):
             sender, end_s = self.order[:, turn], self.ends_s[:, turn]
+            self.known_at_turn[:, rows, sender] = self.news[rows, sender], self.table[rows, sender]
             awake = self.round - self.news[rows, sender] < NEWS_ROUNDS
             sending = awake & self.alive[rows, sender]
             own = raised_s[rows, sender] <= self.starts_s[:, turn][:, None]  # an alarm raised before this turn
@@ -149,6 +157,10 @@ class Chain:
                 state |= new
                 times[new] = np.broadcast_to(end_s[:, None, None], new.shape)[new]
             presence |= np.where(heard[:, :, None], presence[rows, sender][:, None, :], np.uint64(0))
+            told = heard & self.out[:, turn][:, None]  # only the messages out carry the list
+            self.table = np.where(told, np.maximum(self.table, self.table[rows, sender][:, None]), self.table)
+            arrived = (presence[:, 0][:, np.arange(n) // 64] & bit > 0) & np.isinf(self.arrival_s)
+            self.arrival_s[arrived] = np.broadcast_to(end_s[:, None], arrived.shape)[arrived]
         return learnt_s, confirmed_s, presence[:, 0][:, np.arange(n) // 64] & bit > 0
 
 

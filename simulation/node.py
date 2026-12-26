@@ -86,7 +86,7 @@ class Node:
         return {"round": self.round, "turn": self.turn, "sender": self.number, "news": self.news, "head": self.head,
                 "version": self.in_force, "change": self.passing, "alarms": set(self.alarms),
                 "received": set(self.received), "request": self.request_to_send(),
-                "hears_well": self.hears_well, "near": self.near, "offline": self.offline}
+                "hears_well": self.hears_well, "near": self.near, "offline": None if self.goes_back() else self.offline}
 
     def goes_back(self):
         """The first message of a node with somebody after it goes out. It has no room for a request."""
@@ -124,7 +124,9 @@ class Node:
         if not self.follows(message):
             return
         self.head, self.news = message["head"], message["news"]
-        self.in_force, self.offline = message["version"], message["offline"]
+        self.in_force = message["version"]
+        if message["offline"] is not None:  # only the messages out list the relays not online
+            self.offline = message["offline"]
         if message["change"]:
             version, change, first = message["change"]
             self.known[version], self.applies[version], self.passing = change, first, message["change"]

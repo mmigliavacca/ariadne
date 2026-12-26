@@ -18,7 +18,7 @@ The relays stand in a line, and one node speaks at a time. A message leaves the 
 ## 2. Nodes, numbers and the map
 
 * **Three kinds of node:** the entrance (E), relays (R) and worn devices (P, one for each person).
-* **Number.** Every device gets a number when it is paired with the entrance, before the mission: 0 the entrance, 1 to 75 the relays, spares included, 76 to 87 the people. The number says who a device is, never where it stands.
+* **Number.** Every device has a fixed number, written once when the kit is prepared: 0 the entrance, 1 to 75 the relays, spares included, 76 to 87 the people. The number says who a device is, never where it stands or in which order it is placed. The number of a broken or lost device simply stays unused. Fixed numbers are a proposal, see [decision 0008](../decisions/0008-fixed-number-and-key.md).
 * **Map.** For each number, the node it comes after. This makes a tree with the entrance as its root. Every node keeps the same map, with a version. The places come only from the placement, see [section 7](#7-placing-moving-and-collecting).
 * **People** are in the map as short branches of the relay they hear best.
 
@@ -137,6 +137,19 @@ Both use the free turn.
 | For each of the 87 numbers, the node it comes after, 7 bits each. 127: not in the map | 77 | Status, for a person: it carries their alarm even if they are not in the map | 32 |
 | Alarms | 2 | | |
 | Check code | 8 | Check code | 8 |
+
+### Question, 24 B, and answer, 40 B
+
+For a device just switched on, which does not know the mission yet. Both use the free turn, and the fixed key instead of the key of the mission.
+
+| Question | Bytes | Answer | Bytes |
+|---|---|---|---|
+| Header | 8 | Header: round and turn now | 8 |
+| Random number | 8 | The same random number | 8 |
+| | | Mission value | 16 |
+| Check code | 8 | Check code | 8 |
+
+The two bits for the kind of message are all taken: these two use bit 5 of the flags.
 
 ### An example
 
@@ -337,10 +350,14 @@ Bold is over the legal limit. The wait costs little: the slowest alarms are thos
 A proposal for SEC-01 and SEC-02, not simulated.
 
 * **Encryption:** AES-128 in CCM mode ([RFC 3610](https://www.rfc-editor.org/rfc/rfc3610)). The header is protected and readable, the rest is encrypted. The check code of 8 B is one of the sizes allowed.
-* **Never the same nonce twice.** Mission, round, turn, sender and head make the nonce. A node speaks once in a turn, and the rounds of one head never go back. A temporary head that starts again must therefore skip the round numbers it has used before.
+* **Fixed key.** All the devices of a kit have the same key, written once by cable or contact together with the number. It must be shared, because every relay reads and rewrites the messages. This is a proposal, see [decision 0008](../decisions/0008-fixed-number-and-key.md).
+* **Mission value.** The entrance makes 16 random bytes when somebody starts a new mission. Every device works out the key of the mission from the fixed key and this value, with AES-CMAC ([RFC 4493](https://www.rfc-editor.org/rfc/rfc4493)). It is random and not a clock or a counter, so it never repeats, even with another entrance.
+* **Never the same nonce twice.** Round, turn, sender and head make the nonce, under the key of the mission. A node speaks once in a turn, and the rounds of one head never go back.
+* **Joining.** A device just switched on sends a question with a random number. A device already in the mission answers with the mission value and the same number. So a recording is useless, and the entrance does not have to be in reach. A device follows nobody before this answer.
+* **Restarts.** The entrance saves the mission value, and the round number every 4096 rounds. When it is switched on it listens and asks first. It resumes the mission, from the next multiple of 4096 that nobody has used. A temporary head does the same with its own rounds.
 * **Copies.** A message with a round already passed under the same head is ignored.
-* **Keys.** Devices get the key of the mission when they are paired with the entrance. All the devices of a team share it, because every relay must read and rewrite the messages.
-* **A device is lost or stolen.** The entrance removes its number from the map. That is not enough, because it still has the key. The others need a new key, sent to each one encrypted with a key of its own. This is not designed yet.
+* **A device is stolen.** The entrance removes its number from the map. That does not stop somebody who can read the key from it, now or in later missions. At the base the whole kit gets a new key. The chip should keep the key where it can't be read.
+* **Before leaving,** all the devices are switched on near the entrance for a few seconds. They get the mission, and those that don't work are found.
 
 ## 13. Time and fixed values
 
@@ -368,15 +385,13 @@ A relay may listen all the time: with one 18650 cell it lasts 96 h in the worst 
 
 ## 14. To confirm
 
-**Decided by the user:** the scheduled chain as the base, an order found while placing, data grouped on the way back, relays not online recognised, junctions handled if possible, one band only.
+**Decided by the user:** the scheduled chain as the base, an order found while placing, data grouped on the way back, relays not online recognised, junctions handled if possible, LoRa at 2.4 GHz alone ([0005](../decisions/0005-one-band.md)), worn devices that repeat the messages of others ([0006](../decisions/0006-worn-devices-repeat.md)), at most 75 relays and 12 people ([0007](../decisions/0007-network-size.md)).
 
 **Proposed, for the user to choose:**
 
 | Question | Proposal | Otherwise |
 |---|---|---|
-| Worn devices repeat the messages of others | Yes, for people beyond the last relay and while collecting the relays. The main path never depends on them | People must stay within reach of a relay, and collecting needs everybody to hear the relay before the last one |
-| Devices paired with the entrance before the mission | Yes. It gives the number and the key | A device from outside could not enter anyway, without the key |
-| At most 75 relays, spares included, and 12 people | Yes. All fit in 88 bits | Longer messages |
+| Number and key of each device | Fixed, written when the kit is prepared ([0008](../decisions/0008-fixed-number-and-key.md)) | Given by the entrance before each mission: a stolen key opens one mission only, but it takes work every time |
 
 ## 15. What has been checked
 
@@ -399,7 +414,7 @@ A relay may listen all the time: with one 18650 cell it lasts 96 h in the worst 
 ## 16. Open
 
 * **Statuses with 10 people and LoRa.** This must be solved now that LoRa is the only radio, see [section 5](#5-what-is-sent-and-how-often). Three statuses in each message back, 131 B, would bring each one about every 16 s instead of 20 s, but a round would take 4.7 s instead of 4.0 s, and alarms would be slower. Asking again only for the missing statuses looks better, and is not designed yet.
-* How a new key reaches the others after a device is stolen.
+* Two kits in the same tunnel. Their keys differ, but their turns would collide.
 * A second alarm of a different kind from the same person: the confirmation does not tell them apart.
 * A relay that works but is heard by nobody because its receiver is broken.
 * **A person far behind the others while collecting.** 100 m behind, they have no path for 4 % to 10 % of the walk, and the last relay does not always warn, see [collecting-radio-001](../experiments/collecting-radio-001.md).

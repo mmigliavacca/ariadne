@@ -11,7 +11,9 @@ NOBODY = 127  # in 7 bits: not in the map
 
 KINDS = ("out", "back", "map", "request")
 HEADER_BYTES, CHECK_BYTES, STATUS_BYTES, REPORT_BYTES = 8, 8, 32, 4
-SIZE_BYTES = {"out": 48, "back": 99, "map": 99, "request": 52}
+PRESENCE_BYTES = (NUMBERS + 7) // 8
+TABLE_BYTES = (7 * (NUMBERS - 1) + 7) // 8
+SIZE_BYTES = {"out": 58, "back": 112, "map": 120, "request": 52}
 STATUSES = 2  # in each back message
 # Bytes of each field of a status. See docs/requirements.md, whose five spare bytes hold the signals here
 STATUS_FIELDS = {"person": 1, "relay heard best": 1, "time": 4, "position": 4, "movement": 1, "heart rate": 1,
@@ -114,14 +116,24 @@ def seal(header, payload):
     return message
 
 
-def pack_out(header, present, not_online, received, alarms, change=Change(), change_version=0, sure_offline=0):
-    return seal(header, bits(present, 11) + bits(not_online, 11) + bits(received, 2) + bits(alarms, 2)
-                + change.pack() + bytes([change_version, sure_offline]))
+def pack_news(received, arrived, change, change_version):
+    """What the entrance says to everybody, in every message: it can reach a node through a message that goes back.
+
+    received: people whose alarm has arrived. arrived: people heard in the round before the one of the news.
+    """
+    return bits(received, 2) + bits(arrived, 2) + change.pack() + bytes([change_version])
 
 
-def pack_back(header, present, evacuating, alarms, statuses, report=bytes(REPORT_BYTES)):
+def pack_out(header, present, not_online, received, arrived, alarms, change=Change(), change_version=0, sure_offline=0):
+    return seal(header, bits(present, PRESENCE_BYTES) + pack_news(received, arrived, change, change_version)
+                + bits(alarms, 2) + bits(not_online, PRESENCE_BYTES) + bytes([sure_offline]))
+
+
+def pack_back(header, present, received, arrived, alarms, evacuating, statuses, report=bytes(REPORT_BYTES),
+              change=Change(), change_version=0):
     assert len(statuses) <= STATUSES and all(len(s) == STATUS_BYTES for s in statuses)
-    return seal(header, bits(present, 11) + bits(evacuating, 2) + bits(alarms, 2)
+    return seal(header, bits(present, PRESENCE_BYTES) + pack_news(received, arrived, change, change_version)
+                + bits(alarms, 2) + bits(evacuating, 2)
                 + b"".join(statuses).ljust(STATUSES * STATUS_BYTES, b"\0") + report)
 
 
@@ -130,13 +142,13 @@ def pack_map(header, relay_map, time_s, alarms=()):
     table = 0
     for number in range(1, NUMBERS):
         table |= relay_map.parent.get(number, NOBODY) << 7 * (number - 1)
-    return seal(header, time_s.to_bytes(4, "big") + table.to_bytes(77, "little")
+    return seal(header, time_s.to_bytes(4, "big") + table.to_bytes(TABLE_BYTES, "little")
                 + bits(alarms, 2))
 
 
 def unpack_map(message):
     header = Header.unpack(message)
-    table = int.from_bytes(message[HEADER_BYTES + 4:HEADER_BYTES + 81], "little")
+    table = int.from_bytes(message[HEADER_BYTES + 4:HEADER_BYTES + 4 + TABLE_BYTES], "little")
     parents = {n: table >> 7 * (n - 1) & 127 for n in range(1, NUMBERS)}
     relay_map = RelayMap()
     waiting = [n for n, parent in parents.items() if parent != NOBODY]

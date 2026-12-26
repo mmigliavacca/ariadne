@@ -14,23 +14,25 @@ STATUS = bytes(range(32))
 def test_sizes_are_those_of_the_simulations():
     everybody = set(range(NUMBERS))
     people = {n - PEOPLE[0] for n in PEOPLE}
-    change = Change("between", node=75, after=74, before=73)
-    header = Header("out", 2**24 - 1, 255, 174, 87, 2)
-    assert len(pack_out(header, everybody, everybody, people, people, change, 255, 75)) == 48
-    assert len(pack_back(Header("back", 0, 0, 1, 1), everybody, people, people, [STATUS, STATUS], change.pack())) == 99
-    assert len(pack_request(Header("request", 0, 0, 175, 87), change, STATUS)) == 52
-    assert SIZE_BYTES == {"out": 48, "back": 99, "map": 99, "request": 52}
+    change = Change("between", node=100, after=99, before=98)
+    header = Header("out", 2**24 - 1, 255, 224, 112, 2)
+    assert len(pack_out(header, everybody, everybody, people, people, people, change, 255, 100)) == 58
+    back = pack_back(Header("back", 0, 0, 1, 1), everybody, people, people, people, people, [STATUS, STATUS],
+                     change.pack(), change, 255)
+    assert len(back) == 112
+    assert len(pack_request(Header("request", 0, 0, 225, 112), change, STATUS)) == 52
+    assert SIZE_BYTES == {"out": 58, "back": 112, "map": 120, "request": 52}
     assert sum(STATUS_FIELDS.values()) == STATUS_BYTES
 
 
 def test_the_largest_network_fits():
-    assert len(RELAYS) == 75 and len(PEOPLE) >= 10 and NUMBERS == 88  # presence: 11 bytes
+    assert len(RELAYS) == 100 and len(PEOPLE) == 12 and NUMBERS == 113  # presence: 15 bytes
     assert 2 * NUMBERS - 1 < 256  # turns, with the free one: 1 byte
 
 
 @pytest.mark.parametrize("kind", KINDS)
 def test_header_comes_back(kind):
-    header = Header(kind, 123456, 200, 174, 87, 3, True, 41)
+    header = Header(kind, 123456, 200, 224, 112, 3, True, 41)
     assert Header.unpack(header.pack()) == header
 
 
@@ -43,14 +45,14 @@ def test_change_comes_back(kind):
 
 
 def test_the_links_of_a_person_come_back():
-    links = Links(75, True, 74, False, frozenset({PEOPLE[0], PEOPLE[-1]}))
+    links = Links(100, True, 99, False, frozenset({PEOPLE[0], PEOPLE[-1]}))
     data = links.pack()
     assert Links.unpack(data) == links and len(data) == REPORT_BYTES
     assert not data[0] & REQUEST_BIT  # told apart from a request
 
 
 def test_bits_come_back():
-    assert numbers(bits({0, 7, 8, 87}, 11)) == {0, 7, 8, 87}
+    assert numbers(bits({0, 7, 8, 112}, 15)) == {0, 7, 8, 112}
 
 
 @pytest.mark.parametrize("seed", range(200))
@@ -81,4 +83,4 @@ def test_biggest_map_has_room():
     relay_map = RelayMap()
     for number in range(1, NUMBERS):
         relay_map.add(number, number - 1)
-    assert unpack_map(pack_map(Header("map", 0, 87, 0, BASE), relay_map, 2**32 - 1)).parent == relay_map.parent
+    assert unpack_map(pack_map(Header("map", 0, 112, 0, BASE), relay_map, 2**32 - 1)).parent == relay_map.parent

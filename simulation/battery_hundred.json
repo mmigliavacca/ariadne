@@ -1,0 +1,7 @@
+{
+ "run_id": "battery-002",
+ "extends": "simulation/battery.json",
+ "chain": {"out_bytes": 58, "back_bytes": 112, "airtime_share": 0.08},
+ "compared": ["D LoRa 2.4 GHz"],
+ "networks": [[100, 4], [100, 10], [75, 10], [20, 4], [5, 10]]
+}

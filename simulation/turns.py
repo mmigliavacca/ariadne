@@ -4,8 +4,8 @@ Logic only: a link works or it does not. Radio margins belong to mesh.py.
 See docs/plans/mesh-protocol.md for the protocol these functions describe.
 """
 BASE = 0
-RELAYS = range(1, 76)
-PEOPLE = range(76, 88)
+RELAYS = range(1, 101)
+PEOPLE = range(101, 113)
 NEWS_ROUNDS = 3  # a node may send with news of the last three rounds, this one included
 ANNOUNCE_ROUNDS = NEWS_ROUNDS - 1  # a change is announced in these rounds, and applies from the next one
 
