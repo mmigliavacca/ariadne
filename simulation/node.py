@@ -7,7 +7,8 @@ may be at different points of their rounds. A node that hears two senders at onc
 from messages import Change
 from turns import ANNOUNCE_ROUNDS, BASE, NEWS_ROUNDS, PEOPLE, turns
 
-LEAD_AFTER_ROUNDS = NEWS_ROUNDS + 1  # three silent rounds, and a whole one listening
+LEAD_AFTER_ROUNDS = NEWS_ROUNDS + 1  # silent rounds, and a whole one listening
+HEARD_ROUNDS = 3  # how long a request is passed back, and how long what somebody said about their links counts
 REPEATED_CHANGES = 4  # with nothing new to announce, the last changes are repeated one per round
 
 
@@ -53,7 +54,7 @@ class Node:
             self.start_round()
 
     def start_round(self):
-        if self.round - self.request_round >= NEWS_ROUNDS:
+        if self.round - self.request_round >= HEARD_ROUNDS:
             self.request = None
         if self.head == BASE:
             for version, first in self.applies.items():
@@ -164,7 +165,7 @@ class Node:
 
     def linked(self, people, starts):
         """Those among these people who are linked, person by person, to somebody who meets the condition."""
-        reports = {p: r[1:] for p, r in self.reach.items() if p in people and self.round - r[0] < NEWS_ROUNDS}
+        reports = {p: r[1:] for p, r in self.reach.items() if p in people and self.round - r[0] < HEARD_ROUNDS}
         if self.number in people:
             reports[self.number] = self.hears_well, self.near, None
         linked = {p for p, (well, _, close) in reports.items() if starts(well, close)}
@@ -184,7 +185,7 @@ class Node:
 
     def silent(self):
         """People heard neither directly nor by somebody who reports them, for three rounds."""
-        reports = {p: r[2] for p, r in self.reach.items() if self.round - r[0] < NEWS_ROUNDS}
+        reports = {p: r[2] for p, r in self.reach.items() if self.round - r[0] < HEARD_ROUNDS}
         return set(self.map.parent) & set(PEOPLE) - {self.number} - set(reports) - set().union(*reports.values())
 
     def can_be_collected(self):

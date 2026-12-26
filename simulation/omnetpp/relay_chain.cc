@@ -36,7 +36,7 @@ using namespace inet::physicallayer;
 using namespace flora;
 
 constexpr int BASE = 0;
-constexpr int NEWS_ROUNDS = 3;
+constexpr int NEWS_ROUNDS = 4;
 constexpr int REPORT_ROUNDS = 3;
 constexpr int PRESENCE_BYTES = 11;
 constexpr int MAX_PEOPLE = 16;
