@@ -1,0 +1,27 @@
+{
+ "run_id": "moving-team-001",
+ "extends": "simulation/three_statuses.json",
+ "candidate": "D LoRa 2.4 GHz",
+ "walks": 3,
+ "person_gap_m": 8,
+ "walking_speed_m_per_s": 1.0,
+ "shadow_m": 5,
+ "moving_rules": {
+  "6 dB for 3 rounds (today)": {"better_db": 6, "for_rounds": 3},
+  "3 dB for 1 round": {"better_db": 3, "for_rounds": 1},
+  "new relay takes the people": {"better_db": 6, "for_rounds": 3, "with_new_relay": true},
+  "people one relay ahead": {"better_db": 6, "for_rounds": 3, "ahead": 1},
+  "one ahead, new relay takes the people": {"better_db": 6, "for_rounds": 3, "with_new_relay": true, "ahead": 1},
+  "people speak first": {"better_db": 6, "for_rounds": 3, "people_first": true}
+ },
+ "moving_scenarios": {
+  "placing, 10 people": {"places": true},
+  "placing, 4 people": {"places": true, "people": 4},
+  "placing, 10 people, a relay lost": {"places": true, "lose": "any"},
+  "placing, 10 people, the last relay lost": {"places": true, "lose": "last"},
+  "placing, 10 people, links 10 dB worse": {"places": true, "later_loss_db": 10},
+  "walking in, relays already placed": {},
+  "walking out, relays left in place": {"back": true},
+  "walking out, a relay lost": {"back": true, "lose": "any"}
+ }
+}

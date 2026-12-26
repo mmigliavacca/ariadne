@@ -1,0 +1,10 @@
+{
+ "run_id": "news-age-002",
+ "extends": "simulation/moving_team.json",
+ "moving_rules": {
+  "news good for 3 rounds": {"for_rounds": 3, "farther_of_two": true, "news_rounds": 3},
+  "news good for 4 rounds": {"for_rounds": 3, "farther_of_two": true, "news_rounds": 4},
+  "news good for 5 rounds": {"for_rounds": 3, "farther_of_two": true, "news_rounds": 5},
+  "news good for 6 rounds": {"for_rounds": 3, "farther_of_two": true, "news_rounds": 6}
+ }
+}

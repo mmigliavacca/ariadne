@@ -17,4 +17,6 @@ These definitions apply to requirements, simulations and tests. Report every met
 | Share of the time in transmission | % | Airtime of one node in a round, divided by the time from the start of that round to the next. Report the busiest node. It is compared with the duty cycle limit of the band. |
 | Overlaps | per 100 000 messages | Messages sent less than the switching time after the end of the previous one, or before it, divided by the messages sent. |
 | Relays needed | none | Relays placed to cover the whole route with a given placing rule. Report the median over the simulated tunnels and the value not exceeded in 90 % of them. |
-| Reach with 50 relays | m | Distance from the entrance to the last relay when 50 have been placed, or the whole route if fewer are enough. |
+| Reach with N relays | m | Distance from the entrance to the last relay when N have been placed, 50, 75 or 100, or the whole route if fewer are enough. |
+| Time shown to the entrance | s | Longest time of the last minute, on a person's device, from the turn before a message to its known arrival at the base station. A message that is lost arrives with the first later one that does. |
+| Time without a path while collecting | % | Share of the walk between two relays in which the last person has no path. |

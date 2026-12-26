@@ -1,6 +1,7 @@
 # 0002: Up to 75 relays in rough rock
 
 * **Status:** decided by the user on 2026-12-24
+* **Limit replaced by** [decision 0007](0007-network-size.md): 100 relays
 * **Evidence:** [mesh-simulation-001](../experiments/mesh-simulation-001.md)
 
 ## Context

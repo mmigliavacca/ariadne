@@ -136,6 +136,9 @@ All free to read. "Not stated" means that no reuse license was found, so only fa
 | 32 | European Commission, [Implementing Decision (EU) 2025/893](https://eur-lex.europa.eu/eli/dec_impl/2025/893/oj) | 2025 | Public law |
 | 33 | Control Global, [Intrinsic safety for wireless systems](https://www.controlglobal.com/articles/2019/how-to-ensure-intrinsic-safety-for-wireless-systems) | 2019 | Not stated |
 | 34 | Januszkiewicz, [Human body shadowing at 2.4 GHz](https://pmc.ncbi.nlm.nih.gov/articles/PMC6211019/), Sensors | 2018 | CC BY 4.0 |
+| 35 | Skyworks, [SKY66423-11 datasheet](https://datasheets.ibselectronics.com/SKY66423-11EK2-Skyworks-Solutions-datasheet-141892805.pdf), copy on a reseller's site. Amplifier for 860 MHz to 930 MHz: 27 dBm with 280 mA at 3.3 V (measured at 915 MHz), 5 mA when receiving | Read 2026-12-24 | Vendor datasheet |
+| 36 | NevadaNano, [MPS flammable gas sensor datasheet](https://cdn.shopify.com/s/files/1/0019/5952/files/SM-DS-0003-22-MPS-Flammable-Gas-Sensor-Datasheet.pdf): 29 mW on average | SM-DS-0003-22 | Vendor datasheet |
+| 37 | Nordic, [nRF52840 key features](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/keyfeatures_html5.html): 52 µA/MHz running, so 3.3 mA at 64 MHz | Read 2026-12-24 | Vendor datasheet |
 
 Corner losses are from source [13] of the requirements sources, read again for this work.
 

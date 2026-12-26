@@ -7,10 +7,14 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Slow curves. In a nickel mine they cut the 2.4 GHz reach from 380 m to 120 m.
 * Narrow points along the route. The loss per metre grows quickly below 1.5 m at 868 MHz.
 * Metal tunnels.
-* Two parts of a cut network that join again, each with its own time and map.
-* The energy spent listening early in the scheduled relay chain, see [relay-chain-003](experiments/relay-chain-003.md).
-* Check in ns-3 a relay added during the work, junctions and the dual band.
-* Status delivery with 10 people and LoRa: each status arrives every 20 s against the 30 s of PER-05, so a lost one is late. Check PER-06, and more than two statuses for each message.
+* Measure on a board the power of a relay and of a worn device. The sensors, display and lights are assumed so far, see [battery-and-collecting-001](experiments/battery-and-collecting-001.md).
+* Check in ns-3 a relay added during the work, and junctions.
+* Statuses in the worst tunnels: fewer than 99 % arrive in their round (PER-06), see [hundred-relays-001](experiments/hundred-relays-001.md#statuses). Asking again does not help, see [statuses-001](experiments/statuses-001.md).
+* Lengths of messages that adapt to the kit, up to 256 devices. Only if needed, see [decision 0007](decisions/0007-network-size.md).
+* Run collecting and junctions again with 100 relays and the longer messages.
+* With radio losses: more than one junction, a relay that enters the network, people who change relay, and the temporary head of a part cut off. So far only the logic is checked, in `simulation/test_node.py`.
+* A person who follows 100 m behind while the relays are collected: the warning helps little, see [left-behind-001](experiments/left-behind-001.md).
+* Measure how much a person blocks the signal in a narrow tunnel. It decides when a relay can be collected, and it is assumed so far.
 * People who speak one after the other, with the relay only once at the end: less airtime and shorter rounds, see [relay-chain-006](experiments/relay-chain-006.md#a-further-step-not-simulated).
 * Keep listening for longer after the expected start: it could make very bad clocks work, at the cost of battery.
 * **Bends of 45°.** In a measured tunnel of 1.5 m × 1.5 m they cost up to 20 dB, and the simulator doesn't have them. See [rock-model-001](experiments/rock-model-001.md#check-in-a-measured-cave).
@@ -22,6 +26,7 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 ## To verify
 
 * Italian rules for a private LoRa mesh (notes 110B and 110F). Ask the ministry.
+* **Interference at 2.4 GHz,** for example Wi-Fi at the entrance or devices carried by the team. With one band there is no second path, and it is not simulated.
 * DECT NR+: licence exemption in Italy and the EU, and certification with EN 301 406-2 cited with restrictions.
 * 2.4 GHz: when 20 dBm is allowed (EN 300 328).
 * 865 MHz to 868 MHz at 500 mW: whether a relay is an access point.

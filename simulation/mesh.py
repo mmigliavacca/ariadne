@@ -46,20 +46,30 @@ class Route:
         self.corner_sites = rng.integers(len(cfg["corner_loss_db"]), size=count)
         self.wall_draws = rng.standard_normal(2)
         self.roughness_draw = rng.standard_normal()
+        self.factors = {}
+
+    def corner_factors(self, frequency_hz):
+        """How much a corner loses less when it is near, and the loss from far away at each measured site."""
+        if frequency_hz not in self.factors:
+            def at(values):
+                return interpolate_log(frequency_hz, dict(zip(("915", "2450"), values)))
+            self.factors[frequency_hz] = (at(self.cfg["corner_reduction_10m"]),
+                                          [at(site) for site in self.cfg["corner_loss_db"]])
+        return self.factors[frequency_hz]
 
     def corner_loss_db(self, frequency_hz, from_m, to_m):
         """Corners between two points, or between a point and an array of points."""
-        cfg = self.cfg
         to_m = np.asarray(to_m, float)
         total = np.zeros(np.broadcast(from_m, to_m).shape)
-        mhz = "915", "2450"
-        near_factor = interpolate_log(frequency_hz, dict(zip(mhz, cfg["corner_reduction_10m"])))
+        near_factor, site_losses_db = self.corner_factors(frequency_hz)
+        low, high = np.minimum(from_m, to_m), np.maximum(from_m, to_m)
         for corner, site in zip(self.corners_m, self.corner_sites):
+            between = (low < corner) & (high > corner)
+            if not between.any():
+                continue
             nearest = np.minimum(np.abs(corner - from_m), np.abs(to_m - corner))
-            between = (np.minimum(from_m, to_m) < corner) & (np.maximum(from_m, to_m) > corner)
-            far_loss = interpolate_log(frequency_hz, dict(zip(mhz, cfg["corner_loss_db"][site])))
             closeness = np.log(70 / np.clip(nearest, 2, 70)) / np.log(7)
-            total += between * far_loss * (1 - near_factor * closeness)
+            total += between * site_losses_db[site] * (1 - near_factor * closeness)
         return total
 
 

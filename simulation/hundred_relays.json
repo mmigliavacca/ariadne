@@ -1,0 +1,20 @@
+{
+ "run_id": "hundred-relays-001",
+ "extends": "simulation/relay_chain_final.json",
+ "max_relays": 100,
+ "candidates": {"D LoRa 2.4 GHz": ["LoRa 2.4 GHz SF7/812"]},
+ "presence_candidates": ["D LoRa 2.4 GHz"],
+ "chain": {"out_bytes": 58, "back_bytes": 112, "map_bytes": 120, "longest_streak": 6,
+  "report_rounds": 3, "offline_signal_db": [3, 6, 10]},
+ "clock_scenarios": {
+  "rock, 4 people, relay lost": {"lost": 1},
+  "rock, 10 people, 3 alarms, relay lost": {"lost": 1, "team": "10 people"},
+  "rock, 10 people, 3 alarms, links 10 dB worse": {"lost": 1, "team": "10 people", "later_loss_db": 10},
+  "rock 15 cm, 10 people, 3 alarms, relay lost": {"lost": 1, "team": "10 people", "walls": "rock 15 cm"}
+ },
+ "presence_scenarios": {
+  "rock, 4 people, relay lost": {"lost": 1},
+  "rock, 10 people, relay lost": {"lost": 1, "team": "10 people"},
+  "rock 15 cm, 10 people, relay lost": {"lost": 1, "team": "10 people", "walls": "rock 15 cm"}
+ }
+}

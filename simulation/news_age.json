@@ -1,0 +1,15 @@
+{
+ "run_id": "news-age-001",
+ "extends": "simulation/three_statuses.json",
+ "news_age": {"trials": 20, "rounds_before": 8, "rounds_after": 22, "news_rounds": [3, 4, 5, 6],
+  "clock": {"switch_s": 0.0003, "hop_delay_s": 1e-6, "error_ppm": 40, "timestamp_error_s": 15e-6, "pause_s": 0.002}},
+ "news_scenarios": {
+  "10 people, no relay lost": {"lost": 0, "team": "10 people"},
+  "4 people, a relay lost": {"lost": 1},
+  "10 people, a relay lost": {"lost": 1, "team": "10 people"},
+  "the same, links 10 dB worse": {"lost": 1, "team": "10 people", "later_loss_db": 10},
+  "the same, 15 cm of roughness": {"lost": 1, "team": "10 people", "walls": "rock 15 cm"},
+  "the same, two relays in a row lost": {"lost": 2, "team": "10 people"},
+  "the same, clocks of 80 ppm": {"lost": 1, "team": "10 people", "clock": {"error_ppm": 80}}
+ }
+}

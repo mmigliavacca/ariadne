@@ -1,0 +1,10 @@
+{
+ "run_id": "hundred-relays-002",
+ "extends": "simulation/hundred_relays.json",
+ "placement_scenarios": {
+  "rock 7.5 cm": {"walls": "rock 7.5 cm"},
+  "rock 10 cm": {},
+  "rock 12.5 cm": {"walls": "rock 12.5 cm"},
+  "rock 15 cm": {"walls": "rock 15 cm"}
+ }
+}

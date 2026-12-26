@@ -21,9 +21,9 @@ using namespace ns3;
 using namespace ns3::lorawan;
 
 constexpr int BASE = 0;
-constexpr int NEWS_ROUNDS = 3;
+constexpr int NEWS_ROUNDS = 4;
 constexpr int REPORT_ROUNDS = 3;
-constexpr int PRESENCE_BYTES = 11;
+constexpr int PRESENCE_BYTES = 15;
 constexpr double SENSITIVITY_DBM = -124; // of the lorawan module at SF7: margins are added to it
 constexpr uint32_t FREQUENCY_HZ = 2'440'000'000;
 
@@ -98,8 +98,8 @@ struct Schedule
         }
         std::vector<bool> spoke(net.nodes, false);
         auto add = [&](int node) {
-            // Out: a relay speaking for the first time. Everything else carries data back.
-            const uint32_t size = node < net.relays && !spoke[node] ? set.outBytes : set.backBytes;
+            // Out: the first message of a node that somebody comes after. All the others come back.
+            const uint32_t size = !branches[node].empty() && !spoke[node] ? set.outBytes : set.backBytes;
             spoke[node] = true;
             sender.push_back(node);
             bytes.push_back(size);

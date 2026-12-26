@@ -1,6 +1,6 @@
 # Requirements
 
-Version 0.6, 2026-12-24. Draft: the user has confirmed the scope, the environment and the team. Most numeric limits are still assumptions.
+Version 0.8, 2026-12-26. Draft: the user has confirmed the scope, the environment and the team. Most numeric limits are still assumptions.
 
 Ariadne is a radio mesh that carries telemetry from a team moving through an underground tunnel, to monitor the team's status and report emergencies. These requirements are used to compare radio technologies, to set up the simulations, and in the end to define the hardware. They do not choose a technology.
 
@@ -15,7 +15,7 @@ Ariadne is a radio mesh that carries telemetry from a team moving through an und
 
 None at the moment. Values marked `Assumed` can still be changed by the user.
 
-Answered by the user on 2026-12-24: type of tunnel, gas, route length, team size, destination of data and alarms, use of relays, voice and video, smallest cross-section, water level, market, light relays, limit of 50 relays, raised to 75 in rough rock.
+Answered by the user on 2026-12-24: type of tunnel, gas, route length, team size, destination of data and alarms, use of relays, voice and video, smallest cross-section, water level, market, light relays, limit of 50 relays, raised to 75 in rough rock and then to 100 on 2026-12-26.
 
 ## Environment and operation
 
@@ -42,7 +42,7 @@ Answered by the user on 2026-12-24: type of tunnel, gas, route length, team size
 | FUN-02 | Every alarm must reach the base station and all team members in the same connected part of the network, even when that part has lost the base station. | All members | S, T | Recipients: User. Without the base station: Assumed |
 | FUN-03 | The device must raise these alarms: manual button, no movement, sensor limit exceeded, contact lost. | 4 types | T | Assumed |
 | FUN-04 | The base station must be able to send an evacuation order, confirmed by each device. | All members | S, T | Assumed |
-| FUN-05 | Status must include identity, time, position, movement, heart rate, gas readings, temperature and battery level. | 32 B payload | A | Sensors and alarms: User. List and size: Assumed. See [traffic](#traffic) |
+| FUN-05 | Status must include identity, time, position, movement, heart rate, gas readings, temperature and battery level. | 24 B payload, 32 B until version 0.8 | A | Sensors and alarms: User. List and size: Assumed. See [traffic](#traffic) |
 | FUN-06 | Images and video are out of scope. Short text is in scope. | Text up to 100 B | I | Video: User. Text: Assumed |
 | FUN-07 | The team must be able to extend the network with relays while walking, and the system must say when to place the next one. | 10 s or less per relay, with gloves | T | Relays: User. Time and guidance: Assumed |
 | FUN-08 | Devices must store data while disconnected and send it after reconnecting, alarms first. | 8 h of status | S, T | Assumed |
@@ -115,7 +115,7 @@ These are limits for the later hardware definition, not a design.
 | HW-01 | Battery life of a worn device | 12 h or more at 40 °C and at -10 °C | A, T | Source [4]: normal shift plus 4 h, 12 h minimum |
 | HW-02 | Battery life of a relay | 24 h or more | A, T | Source [4], adapted: standby power of fixed equipment |
 | HW-03 | Mass | Worn device 300 g or less, relay 120 g or less | I, T | Light relay with one 18650 cell: User. 120 g: Assumed, with a 48 g cell [16]. A version certified for explosive gas may weigh more |
-| HW-04 | Relays for the 10 000 m route | 50 or fewer, and 3 kg or less per person in a team of 2. In rough rock 75 or fewer, and 4.5 kg or less. Where the walls are more uneven than about 8 cm RMS, the guaranteed route is shorter than 10 000 m | A, S | Number: User, see [decision 0002](decisions/0002-relay-limit-in-rough-rock.md) and [0003](decisions/0003-shorter-route-in-rougher-rock.md). Weight: Derived from HW-03 |
+| HW-04 | Relays for the 10 000 m route | 50 or fewer, and 3 kg or less per person in a team of 2. In rough rock 100 or fewer, and 6 kg or less. Where the walls are more uneven than about 10 cm RMS, the guaranteed route is shorter than 10 000 m | A, S | Number: User, see [decision 0007](decisions/0007-network-size.md). Weight: Derived from HW-03 |
 | HW-05 | Protection against water and dust | Worn device IP67. Relay IP68, 1 m for 24 h | T | Assumed, from ENV-11 |
 | HW-06 | Radio performance must be met with the worn device on the body and the relay on a wall or on the floor above the water, not only in open space. | Antenna position and body loss included in every run | S, T | Assumed |
 | HW-07 | Parts should be available from more than one supplier, or have an equivalent. | Radio module and battery | I | Assumed |
@@ -125,7 +125,7 @@ These are limits for the later hardware definition, not a design.
 
 ### Traffic
 
-* Status payload, 32 B: identity 2, time 4, position 4, movement 1, heart rate 1, oxygen saturation 1, battery 1, temperature 2, four gas readings 8, sequence number 2, alarm flags 1, spare 5. Network headers and security add to this.
+* Status payload, 24 B: identity 1, position 4, movement 1, heart rate 1, oxygen saturation 1, battery 1, temperature 1, four gas readings 8, alarm flags 1, two relays and their signal 4, spare 1. The time is that of the round in the header. Network headers and security add to this.
 * The relay nearest the entrance forwards the status of everyone. In a band with a duty cycle limit, this leaves a fixed airtime for each message:
 
 | Team | Status messages per hour | Payload rate | Airtime per message, 1 % duty cycle | Airtime per message, 10 % duty cycle |
@@ -148,7 +148,7 @@ On a 10 000 m route, more relays make each radio link shorter but add weight. To
 
 Light relays make a spacing of 200 m realistic, and this changes the comparison between bands. In the reference tunnel, 2450 MHz is better than 869.5 MHz only beyond about 160 m to 200 m, or 230 m to 290 m with a 90° corner. At 200 m the two are close, at 400 m 2450 MHz is better. See [band-comparison-001](experiments/band-comparison-001.md). Both bands go on to the simulations.
 
-The [mesh simulation](experiments/mesh-simulation-001.md) finds that 50 relays with a spare path cover 10 000 m in smooth concrete, but not in rough rock. There the user raised the limit to 75, with the antenna 0.3 m from the wall. A [better model of the rock](experiments/rock-model-001.md) shows that this covers 90 % of the simulated tunnels only up to a wall roughness of about 8 cm RMS. At 10 cm, 75 relays reach 8 km or more in 90 % of the tunnels. The user chose to keep 75 relays and guarantee a shorter route there.
+The [mesh simulation](experiments/mesh-simulation-001.md) finds that 50 relays with a spare path cover 10 000 m in smooth concrete, but not in rough rock. There the user raised the limit to 75, with the antenna 0.3 m from the wall. A [better model of the rock](experiments/rock-model-001.md) shows that this covers 90 % of the simulated tunnels only up to a wall roughness of about 8 cm RMS. At 10 cm, 75 relays reach 7.7 km or more in 90 % of the tunnels with LoRa at 2.4 GHz alone, the radio of [decision 0005](decisions/0005-one-band.md), and 8 km with both bands. The user first chose to keep 75 relays and guarantee a shorter route there, then raised the limit to 100. With LoRa these cover 10 km in 90 % of the tunnels at 10 cm, 7.1 km at 12.5 cm and 4.9 km at 15 cm ([hundred-relays-001](experiments/hundred-relays-001.md#route)).
 
 If no technology covers 400 m with corners, the options are more relays, closer pairs of relays near corners, or a weaker PER-10. That choice belongs to the user.
 
@@ -183,3 +183,5 @@ To show a delivery ratio of 99.9 % with 95 % confidence, a scenario needs about 
 | 0.4 | 2026-12-24 | User confirmed the limit of 50 relays. No open questions left. |
 | 0.5 | 2026-12-24 | User raised the limit to 75 relays in rough rock (HW-04), after the mesh simulation. |
 | 0.6 | 2026-12-24 | HW-04: in rock rougher than about 8 cm RMS the user accepts a route shorter than 10 km. Relay spacing updated with the new rock model. |
+| 0.7 | 2026-12-25 | The user excluded the dual band. Shorter route in rough rock updated for one band. |
+| 0.8 | 2026-12-26 | User raised the limit to 100 relays (HW-04) and set 12 people as the largest network. Status shortened from 32 B to 24 B (FUN-05), so that three fit in each message. |

@@ -1,0 +1,14 @@
+{
+ "run_id": "moving-team-008",
+ "extends": "simulation/listening.json",
+ "listening_options": {
+  "all the time": null
+ },
+ "listening_scenarios": {
+  "rock, 4 people": {"lost": 1},
+  "rock, 10 people, 3 alarms": {"lost": 1, "team": "10 people"},
+  "the same, links 10 dB worse": {"lost": 1, "team": "10 people", "later_loss_db": 10},
+  "the same, 15 cm": {"lost": 1, "team": "10 people", "walls": "rock 15 cm"},
+  "the same, two relays in a row lost": {"lost": 2, "team": "10 people"}
+ }
+}

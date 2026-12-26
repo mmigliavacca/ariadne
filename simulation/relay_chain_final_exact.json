@@ -1,0 +1,17 @@
+{
+ "run_id": "relay-chain-018",
+ "extends": "simulation/relay_chain_final_check.json",
+ "check_scenarios": {
+  "exact, 4 people": {
+   "step": "exact",
+   "trials": 20,
+   "lost": 1
+  },
+  "exact, 10 people, 3 alarms": {
+   "step": "exact",
+   "trials": 20,
+   "lost": 1,
+   "team": "10 people"
+  }
+ }
+}

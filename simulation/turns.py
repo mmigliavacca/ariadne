@@ -3,10 +3,10 @@
 Logic only: a link works or it does not. Radio margins belong to mesh.py.
 See docs/plans/mesh-protocol.md for the protocol these functions describe.
 """
-import copy
-
 BASE = 0
-NEWS_ROUNDS = 3  # a node may send with news of the last three rounds, this one included
+RELAYS = range(1, 101)
+PEOPLE = range(101, 113)
+NEWS_ROUNDS = 4  # a node may send with news of the last four rounds, this one included
 ANNOUNCE_ROUNDS = NEWS_ROUNDS - 1  # a change is announced in these rounds, and applies from the next one
 
 
@@ -19,7 +19,10 @@ class RelayMap:
         self.children = {BASE: []}
 
     def copy(self):
-        return copy.deepcopy(self)
+        other = RelayMap()
+        other.version, other.parent = self.version, dict(self.parent)
+        other.children = {node: list(after) for node, after in self.children.items()}
+        return other
 
     def add(self, node, after, before=None):
         """Append node after a relay, as its last branch, or insert it between two consecutive relays."""
@@ -47,12 +50,38 @@ class RelayMap:
             self.parent[child] = new
         self.version += 1
 
+    def beyond(self, node):
+        """Everybody who comes after a node, at any distance."""
+        found = list(self.children[node])
+        for n in found:
+            found += self.children[n]
+        return found
+
+    def relays_beyond(self, node):
+        return [n for n in self.beyond(node) if n not in PEOPLE]
+
     def remove(self, node):
-        """Collect the last relay of a branch. Any other relay is still needed."""
-        if node == BASE or self.children[node]:
-            raise ValueError(f"{node} is still needed by the relays beyond it")
-        self.children[self.parent.pop(node)].remove(node)
-        del self.children[node]
+        """Collect a relay. The people after it go after the relay before it, in the order of their numbers.
+
+        Relays beyond it leave too. The entrance only accepts this if none of them is online, see node.py.
+        """
+        if node == BASE or node in PEOPLE:
+            raise ValueError(f"{node} is not a relay")
+        before, beyond = self.parent[node], self.beyond(node)
+        self.children[before].remove(node)
+        for n in [node, *beyond]:
+            del self.parent[n], self.children[n]
+        for person in sorted(set(beyond) & set(PEOPLE)):
+            self.parent[person], self.children[person] = before, []
+            self.children[before].append(person)
+        self.version += 1
+
+    def move(self, people, after):
+        """Attach people to another relay, in the order of their numbers. Who follows them stays with them."""
+        for person in people:
+            self.children[self.parent[person]].remove(person)
+            self.parent[person] = after
+            self.children[after].append(person)
         self.version += 1
 
     def neighbours(self, node):
@@ -66,14 +95,17 @@ class RelayMap:
 def turns(relay_map):
     """Transmitter of every turn: out from the base, back at each end, one branch after the other.
 
-    n nodes take 2 n - 1 turns, whatever the number of branches.
+    n nodes take 2 n - 1 turns, whatever the number of branches. Branches go by number, not by when they
+    were added, so that a node that has just received the map finds the same turns as the others, and people
+    speak after the relays beyond theirs.
     """
     order, stack = [], [(BASE, 0)]
     while stack:
         node, branch = stack.pop()
         order.append(node)
-        if branch < len(relay_map.children[node]):
-            stack += [(node, branch + 1), (relay_map.children[node][branch], 0)]
+        after = sorted(relay_map.children[node])
+        if branch < len(after):
+            stack += [(node, branch + 1), (after[branch], 0)]
     return order
 
 

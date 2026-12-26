@@ -1,0 +1,45 @@
+{
+ "run_id": "left-behind-001",
+ "extends": "simulation/collecting_radio_lora.json",
+ "candidate": "D LoRa 2.4 GHz",
+ "close_db": 10,
+ "every": 8,
+ "shadow_m": 5,
+ "reaction_s": 5,
+ "heard_rounds": 2,
+ "after_arrival_s": 60,
+ "longest_s": 600,
+ "warn_rounds": 2,
+ "warn_s": 2,
+ "people_cases": {
+  "stops": {
+   "last_speed_m_per_s": 0
+  },
+  "half speed": {
+   "last_speed_m_per_s": 0.5
+  },
+  "100 m behind": {
+   "last_behind_m": 92
+  },
+  "together, 4 people": {},
+  "together, 10 people": {
+   "people": 10
+  }
+ },
+ "rules": {
+  "no warning": {
+   "warn_db": null
+  },
+  "10 dB": {
+   "warn_db": 10
+  },
+  "15 dB": {
+   "warn_db": 15
+  },
+  "20 dB": {
+   "warn_db": 20
+  }
+ },
+ "gathered_gap_m": 2,
+ "wait_s": 300
+}

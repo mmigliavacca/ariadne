@@ -1,0 +1,20 @@
+{
+ "run_id": "relay-chain-016",
+ "extends": "simulation/relay_chain_airtime.json",
+ "presence_candidates": ["A FSK + 2.4 GHz", "B FSK 869.5 MHz", "D LoRa 2.4 GHz"],
+ "clock_common": {"rounds_before": 4, "switch_s": 0.0003, "hop_delay_s": 1e-6},
+ "clocks": {
+  "40 ppm, 15 us, pause 2 ms": {"error_ppm": 40, "timestamp_error_s": 15e-6, "pause_s": 0.002}
+ },
+ "clock_scenarios": {
+  "rock, 4 people, relay lost": {"lost": 1},
+  "rock, 10 people, 3 alarms, relay lost": {"lost": 1, "team": "10 people"},
+  "rock, 10 people, 3 alarms, links 10 dB worse": {"lost": 1, "team": "10 people", "later_loss_db": 10}
+ },
+ "presence_scenarios": {
+  "rock, 4 people, relay lost": {"lost": 1},
+  "rock, 10 people": {"lost": 0, "team": "10 people"},
+  "rock, 10 people, relay lost": {"lost": 1, "team": "10 people"},
+  "rock, 10 people, links 10 dB worse": {"lost": 0, "team": "10 people", "later_loss_db": 10}
+ }
+}

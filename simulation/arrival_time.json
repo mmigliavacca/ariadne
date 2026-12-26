@@ -1,0 +1,14 @@
+{
+ "run_id": "arrival-time-001",
+ "extends": "simulation/hundred_relays.json",
+ "arrival_trials": 20,
+ "arrival_rounds": 40,
+ "arrival_rounds_before": 20,
+ "arrival_scenarios": {
+  "rock, 4 people": {"lost": 0},
+  "rock, 4 people, relay lost": {"lost": 1},
+  "rock, 10 people, relay lost": {"lost": 1, "team": "10 people"},
+  "rock, 10 people, links 10 dB worse, relay lost": {"lost": 1, "team": "10 people", "later_loss_db": 10},
+  "rock 15 cm, 10 people, relay lost": {"lost": 1, "team": "10 people", "walls": "rock 15 cm"}
+ }
+}

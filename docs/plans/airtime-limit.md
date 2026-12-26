@@ -18,7 +18,7 @@ In a round, a node with c branches in the map sends 1 + c messages. Rounds follo
 
 ## Messages
 
-The size of the messages is settled here, because it decides the airtime. The message out stays at 48 B. The message back grows from 93 B to 99 B: the 2 B of alarm bits and the 4 B of the relay report were missing. See [the protocol](mesh-protocol.md#messages).
+The size of the messages is settled here, because it decides the airtime. The message out stays at 48 B. The message back grows from 93 B to 99 B: the 2 B of alarm bits and the 4 B of the relay report were missing. See [the protocol](mesh-protocol.md#4-messages).
 
 ## Steps
 

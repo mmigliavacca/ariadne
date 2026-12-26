@@ -1,0 +1,6 @@
+{
+ "run_id": "relay-chain-017",
+ "extends": "simulation/relay_chain_ns3.json",
+ "chain": {"out_bytes": 48, "back_bytes": 99, "longest_streak": 6,
+  "report_rounds": 3, "offline_signal_db": [3, 6, 10]}
+}
