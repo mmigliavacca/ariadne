@@ -84,10 +84,10 @@ def test_a_late_map_puts_people_after_an_earlier_relay():
 
 def test_farther_of_the_two_relays_heard_best():
     relay_map = RelayMap()
-    for node, after in ((1, 0), (2, 1), (3, 2), (4, 1), (5, 1), (6, 5)):  # 4, 5 and 6 are people
+    for node, after in ((1, 0), (2, 1), (3, 2), (4, 1), (5, 1), (6, 5)):  # 4, 5 and 6 are people, 6 hears no relay
         relay_map.add(node, after)
     heard_db = np.zeros((7, 7))
     heard_db[4, :4] = 0, 30, 20, 5
     heard_db[5, :4] = 0, 30, 5, 5
     farther_of_two(relay_map, 4, heard_db, 10)
-    assert [relay_map.parent[p] for p in (4, 5, 6)] == [2, 1, 5]
+    assert [relay_map.parent[p] for p in (4, 5, 6)] == [2, 1, 2]

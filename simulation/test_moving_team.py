@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from moving_team import Walk, follow, legs, level, schedule
+from moving_team import Walk, farther_relays, follow, legs, level, schedule
 from turns import RelayMap, turns
 
 
@@ -107,3 +107,9 @@ def test_farther_of_the_two_heard_best(cfg, monkeypatch, heard_db, wanted):
     team.info[0, 0], team.reports = 0, {0: np.array([heard_db], float)}
     team.change_map()
     assert (team.pending and team.pending[3]) == wanted
+
+
+def test_somebody_who_hears_no_relay_well_goes_with_the_farthest_of_the_others():
+    heard = {0: np.array([0, 3, 5.0]), 1: np.array([12, 11, 5.0]), 2: np.array([30, 8, 5.0])}
+    assert farther_relays(heard, 10) == {0: 1, 1: 1, 2: 0}
+    assert farther_relays({0: heard[0]}, 10) == {0: 2}

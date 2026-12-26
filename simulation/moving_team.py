@@ -43,6 +43,23 @@ def schedule(last, parents, people_first=False):
     return np.array(order)
 
 
+def farther_relays(heard_db, good_db):
+    """The relay each person should come after, from the relays they hear. heard_db: {person: margins}.
+
+    The farther of the two they hear best, if they hear both well. Somebody who hears none well only has
+    the others: they go with whoever is farthest, so that the others speak after them and pass the message on.
+    """
+    targets = {}
+    for person, links in heard_db.items():
+        two = np.argsort(links)[-2:]
+        if links[two[-1]] >= good_db:
+            targets[person] = int(two.max() if links[two[0]] >= good_db else two[-1])
+    farthest = max(targets.values(), default=None)
+    for person, links in heard_db.items():
+        targets.setdefault(person, int(links.argmax()) if farthest is None else farthest)
+    return targets
+
+
 class Walk:
     """A team that walks along the relays, one round at a time.
 
@@ -115,21 +132,19 @@ class Walk:
                 self.streak[people] = 0
             self.follow_near()
         better = np.zeros(self.people, bool)
-        for k in range(self.people):
-            links = self.reports.get(self.info[0, k])
-            if links is None:
-                continue
-            heard = links[k, :self.last + 1]
-            best, now = int(heard.argmax()), self.near[k]
-            better[k] = best != now and heard[best] >= heard[now] + self.rule["better_db"]
-            if self.rule.get("farther_of_two") and len(heard) > 1:
-                two = np.argsort(heard)[-2:]
-                if heard[two].min() >= self.good_db:
-                    # Going farther costs nothing if both are heard well, so it needs no advantage in dB
-                    best = int(two.max())
-                    better[k] = best > now or heard[best] >= heard[now] + self.rule["better_db"]
+        known = [k for k in range(self.people) if self.info[0, k] in self.reports]
+        heard = {k: self.reports[self.info[0, k]][k, :self.last + 1] for k in known}
+        if self.rule.get("farther_of_two"):
+            targets = farther_relays(heard, self.good_db)
+        else:
+            targets = {k: int(links.argmax()) for k, links in heard.items()}
+        for k, target in targets.items():
+            now = self.near[k]
+            better[k] = target != now and heard[k][target] >= heard[k][now] + self.rule["better_db"]
+            if self.rule.get("farther_of_two") and (target > now or heard[k].max() < self.good_db):
+                better[k] = target != now  # going farther costs nothing, so it needs no advantage in dB
             self.streak[k] = self.streak[k] + 1 if better[k] else 0
-            self.wanted[k] = best
+            self.wanted[k] = target
         if self.pending:
             return
         due = [relay for relay, first in self.asked.items() if first <= self.round]

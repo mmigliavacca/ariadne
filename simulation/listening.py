@@ -15,6 +15,7 @@ from battery import average_power_w
 from chain import Chain, airtime_per_round_s, attach_people, network_after_loss
 from clock import Clocks
 from mesh import connected
+from moving_team import farther_relays
 from record import run_record
 from run import load
 from run_chain import groups, tunnel
@@ -99,12 +100,11 @@ def late_map(relay_map, relays, behind):
     return relay_map
 
 
-def farther_of_two(relay_map, relays, best_db, needed_db):
-    """People follow the farther of the two relays they hear best, if they hear both well."""
-    for person in [p for p in relay_map.parent if p >= relays]:
-        two = np.argsort(best_db[person, :relays])[-2:]
-        if relay_map.parent[person] < relays and best_db[person, two].min() >= needed_db:
-            relay_map.move([person], int(two.max()))
+def farther_of_two(relay_map, relays, best_db, good_db):
+    """The map with people where moving_team.farther_relays puts them."""
+    people = [p for p in relay_map.parent if p >= relays]
+    for person, relay in farther_relays({p: best_db[p, :relays] for p in people}, good_db).items():
+        relay_map.move([person], relay)
     return relay_map
 
 
