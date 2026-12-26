@@ -1,5 +1,5 @@
 {
- "run_id": "news-age-003",
+ "run_id": "news-age-005",
  "extends": "simulation/hundred_relays_ns3.json",
  "check_scenarios": {
   "exact, 10 people, 3 alarms": {"step": "exact", "trials": 20, "lost": 1, "team": "10 people"},
