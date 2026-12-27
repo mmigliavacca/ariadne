@@ -1,0 +1,17 @@
+{
+ "led_current_a": 0.02,
+ "led_voltage_v": 3.3,
+ "relay": [
+  {"id": "evacuation", "colour": "green", "flashes_s": [[0.0, 0.25]], "period_s": 1.0, "wave_s": 0.25, "name": "Evacuation: this way out", "sound": "One tick for each flash"},
+  {"id": "put_back", "colour": "red", "flashes_s": [[0.0, 0.2]], "period_s": 0.4, "name": "Put me back, I am needed", "sound": "Fast beeps until it is still again"},
+  {"id": "alarm", "colour": "red", "flashes_s": [[0.0, 0.5]], "period_s": 1.0, "name": "Somebody near me is in alarm", "sound": "Two beeps every 5 s"},
+  {"id": "listening", "colour": "white", "flashes_s": [[0.0, 0.8]], "period_s": 1.6, "name": "Listening, wait", "sound": "None"},
+  {"id": "good", "colour": "green", "flashes_s": [[0.0, 5.0]], "period_s": 5.0, "name": "Good place, leave me here", "sound": "Two rising notes"},
+  {"id": "not_here", "colour": "amber", "flashes_s": [[0.0, 0.25]], "period_s": 0.5, "name": "Not here, go back a few steps", "sound": "One low note"},
+  {"id": "take_me", "colour": "blue", "flashes_s": [[0.0, 0.15], [0.3, 0.45]], "period_s": 1.0, "name": "Take me", "sound": "A chirp when somebody is near"},
+  {"id": "wait", "colour": "amber", "flashes_s": [[0.0, 1.25]], "period_s": 2.5, "name": "Wait, somebody is missing", "sound": "None"},
+  {"id": "carried", "colour": "blue", "flashes_s": [[0.0, 0.1]], "period_s": 2.5, "name": "Taken, still in use", "sound": "Two falling notes when it switches off"},
+  {"id": "cut_off", "colour": "amber", "flashes_s": [[0.0, 0.1], [0.3, 0.4]], "period_s": 5.0, "name": "No contact with the entrance, or battery low", "sound": "None"},
+  {"id": "working", "colour": "green", "flashes_s": [[0.0, 0.05]], "period_s": 5.0, "name": "Working", "sound": "None"}
+ ]
+}
