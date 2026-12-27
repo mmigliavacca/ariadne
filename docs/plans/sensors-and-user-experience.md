@@ -60,7 +60,7 @@ Worn high on the chest, hanging from a strap. The display is drawn upside down, 
 | Pressure | **To try** on the first boards | A few µA [3]. It can confirm a fall and follow slopes, but fans and doors in a mine also change the pressure |
 | Heart rate | **Chest strap or arm band, by Bluetooth** | An open standard [12]. Watches were wrong by 12 % to 24 % [18]. Optional for each person |
 | Oxygen in the blood | **No** | Single readings are off by 6 % to 8 % even sitting still [19]. Walking in the cold is worse. It frees one byte of the [status](mesh-protocol.md#status-of-one-person-24-b) |
-| Gas | **A certified detector apart, by Bluetooth** | See below. To be decided by the user |
+| Gas | **A certified detector apart, by Bluetooth** | Chosen by the user, [0018](../decisions/0018-gas-detector-apart.md). See below |
 
 | Signal | Choice | Why |
 |---|---|---|
@@ -77,6 +77,8 @@ Worn high on the chest, hanging from a strap. The display is drawn upside down, 
 | **A certified detector apart, linked by Bluetooth** | It alarms by itself even if our device is off. Somebody else certifies, calibrates and repairs it. Models for mines exist [11]. Our battery lasts 1.7 times as long | About 220 g more, one more thing to charge every 12 h, and the maker must give access to the data |
 | Sensors inside our device | One object, one battery | Calibration, sensors that expire, and a certificate for measuring gas of our own. Our device must then sit within about 20 cm of the mouth [17] |
 | No gas readings for now | The simplest | The entrance doesn't see the gas. The wearer has to press SOS |
+
+The user chose the first on 2026-12-27, [decision 0018](../decisions/0018-gas-detector-apart.md). If the link with the detector is lost, the gas line of the display must say so, and never show old values as current. That screen is still to be drawn.
 
 ## 4. What each person feels, hears and sees
 
@@ -200,7 +202,7 @@ The Bluetooth of the strap and of the gas detector is in the same band as the me
 
 | | Proposed | State |
 |---|---|---|
-| Gas | Certified detector apart, by Bluetooth | **To be decided by the user** |
+| Gas | Certified detector apart, by Bluetooth | **Accepted by the user** on 2026-12-27, [0018](../decisions/0018-gas-detector-apart.md) |
 | Relay | Light, buzzer, button, accelerometer. No display | Proposed, [0015](../decisions/0015-relay-light-and-sound.md) |
 | Placing | The worn device says when, the relay says where | Proposed, [0016](../decisions/0016-when-to-place-a-relay.md) |
 | Way back | A switch, and blue only then | Proposed, [0017](../decisions/0017-way-back-switch.md) |

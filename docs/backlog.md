@@ -27,7 +27,8 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 
 * **How loud the siren is** 10 m away in a real tunnel. One sounder may be too weak in a wide one, see [section 8](plans/sensors-and-user-experience.md#sound).
 * Bluetooth inside the worn device, next to the antenna of the mesh, in the same band.
-* Which certified gas detectors give their readings by Bluetooth to other devices, and at what conditions.
+* Which certified gas detectors give their readings by Bluetooth to other devices, and at what conditions. [Decision 0018](decisions/0018-gas-detector-apart.md) depends on it.
+* Screen for a lost link with the gas detector.
 * If people understand lights that run towards the exit, with relays 100 m apart.
 * If FUN-07 should allow more than 10 s for each relay.
 * Italian rules for a private LoRa mesh (notes 110B and 110F). Ask the ministry.
