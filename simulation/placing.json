@@ -1,0 +1,16 @@
+{
+ "run_id": "placing-signal-001",
+ "extends": "simulation/three_statuses.json",
+ "candidate": "D LoRa 2.4 GHz",
+ "people": 4,
+ "walking_speed_m_per_s": 1.0,
+ "shadow_m": 5,
+ "lost_margin_db": -10,
+ "ready_db": 6,
+ "carried": {
+  "chest": {"behind_the_body": true, "correction_db": 13.0},
+  "back": {"behind_the_body": false, "correction_db": 5.5}
+ },
+ "limits_db": [4, 7, 10, 13, 16],
+ "average_s": [5, 10, 20]
+}
