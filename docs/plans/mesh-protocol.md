@@ -230,6 +230,8 @@ On the way back only the last relay of a branch can be taken away. It decides al
 * **The whole team is here.** Every person after it has a strong link (10 dB of margin) with this relay, or with somebody who has one, and so on from person to person. Somebody who was not heard for 3 rounds, and whom nobody else hears, turns the signal off.
 * It is not cut off from the entrance.
 
+This is also true on the way in, just after a relay is placed. A switch for the way back is proposed in [sensors and user experience](sensors-and-user-experience.md#6-coming-back), with the lights and sounds of the relay.
+
 **The relay taken stays on.** The team carries it, and it goes on working until nobody needs it: somebody hears well (10 dB) a relay that stays, and all the others are linked to them. Then it asks to leave by itself. If the team is around a corner, this happens a few steps later, without stopping.
 
 | Step | When, with 75 relays and rounds of 4.0 s |
