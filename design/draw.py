@@ -141,7 +141,7 @@ def stop(words):
 
 def alarm(words):
     s = Screen(words, alarm=True)
-    s.big(8, "ALARM P3", 60)
+    s.big(12, "ALARM P3", 52)  # smaller, so that translations fit
     s.text(MARGIN, 82, "no movement", 34)
     s.text(MARGIN, 128, "near relay 9", 28)
     s.text(MARGIN, 164, "1 relay towards the exit", 26, bold=False)
