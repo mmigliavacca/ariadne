@@ -20,3 +20,5 @@ These definitions apply to requirements, simulations and tests. Report every met
 | Reach with N relays | m | Distance from the entrance to the last relay when N have been placed, 50, 75 or 100, or the whole route if fewer are enough. |
 | Time shown to the entrance | s | Longest time of the last minute, on a person's device, from the turn before a message to its known arrival at the base station. A message that is lost arrives with the first later one that does. |
 | Time without a path while collecting | % | Share of the walk between two relays in which the last person has no path. |
+| Green at the first try | % | Relays that hear the last two well in the first spot after the signal to place one, divided by the relays placed. |
+| Time after the signal | s | From the signal to place a relay to its green light: walking back and one round for each try. |

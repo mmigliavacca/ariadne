@@ -1,0 +1,26 @@
+{
+ "run_id": "battery-006",
+ "extends": "simulation/battery.json",
+ "chain": {"out_bytes": 58, "back_bytes": 120, "airtime_share": 0.08},
+ "compared": ["D LoRa 2.4 GHz"],
+ "networks": [[100, 4], [100, 10], [75, 10], [20, 4], [5, 4], [5, 10]],
+ "power": {
+  "guard_s": 0.0015,
+  "converter_efficiency": 0.85,
+  "amplifier_rx_w": 0.0165,
+  "relay_light_w": 0.0007,
+  "accelerometer_w": 1e-05,
+  "relay_signals_w": 0.004,
+  "movement_w": 0.0022,
+  "status_light_w": 0.0007,
+  "vibration_w": 0.002,
+  "bluetooth_w": 0.0005,
+  "siren_w": 0.176,
+  "alarm_light_w": 0.033,
+  "display_on_demand_w": 0.007,
+  "display_always_on_w": 0.041,
+  "display_full_w": 0.239
+ },
+ "relay_extras": ["relay_light_w", "accelerometer_w", "relay_signals_w"],
+ "worn_extras": ["movement_w", "status_light_w", "vibration_w", "bluetooth_w", "display_on_demand_w"]
+}
