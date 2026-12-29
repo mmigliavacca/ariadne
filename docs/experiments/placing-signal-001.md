@@ -1,6 +1,6 @@
 # Experiment: when to tell the team to place a relay
 
-* **Run:** `placing-signal-001` (commit b1dad75), 2026-12-27. Battery: `battery-003` to `battery-005` (commit 271fdd1)
+* **Run:** `placing-signal-001` (commit b1dad75), 2026-12-27. Battery: `battery-003` to `battery-005` (commit 271fdd1), `battery-006` to `battery-008` (commit e1f20ee)
 * **Plan:** [placing-signal](../plans/placing-signal.md)
 * **Used in:** [sensors and user experience](../plans/sensors-and-user-experience.md)
 * **Kind of numbers:** simulated, LoRa at 2.4 GHz, 100 rock tunnels with 10 cm of roughness, 4 people. Battery life is calculated. Nothing is measured.
@@ -56,6 +56,19 @@ Average of the last 5 s, device on the chest. Relays for 10 km: median, and not 
 | Gas sensors | 34 mW | As in [battery-and-collecting-001](battery-and-collecting-001.md#battery) |
 | Siren | 176 mW | 12 V and 25 mA declared, half of the time, with a converter of 85 % |
 
+### OLED display
+
+Added on 2026-12-29 (commit e1f20ee), after [decision 0019](../decisions/0019-oled-display.md). Gas detector apart. The rest as above.
+
+| Worn device, worst network | Run | Display | Power from the cell | Hours |
+|---|---|---|---|---|
+| Display on when needed | 006 | 7 mW: a tenth of the time at 300 cd/m² | 61 mW | 194 / 136 / 108 |
+| Display always on and dim | 007 | 41 mW: 100 cd/m² | 101 mW | 117 / 82 / 66 |
+| Display at full brightness, siren and light always on | 008 | 239 mW: 800 cd/m², brightest screen | 580 mW | 21 / 14 / 11 |
+
+* **How the power is calculated.** [`draw.py`](../../design/draw.py) measures how much of each screen is lit. A white screen takes 477 mW at 800 cd/m²: 72.2 mA declared, at 6.6 V as in a sister panel. Scaled by area and brightness, that sister panel gives 430 mW, so the two agree within 11 %. The driver (30 mW) is assumed, and so is the use for a tenth of the time.
+* **The last case misses the 12 h of HW-01 by one hour,** with an old cell in the cold.
+
 ## Limits
 
 * **The fading is the worst case.** What the person hears while walking and what the relay hears on its stand are drawn apart. In a real tunnel they are partly alike, so the first spot should be good more often.
@@ -71,6 +84,9 @@ python3 simulation/placing.py simulation/placing.json OUTPUT_DIR
 python3 simulation/battery.py simulation/battery_sensors_inside.json OUTPUT_DIR
 python3 simulation/battery.py simulation/battery_gas_detector_apart.json OUTPUT_DIR
 python3 simulation/battery.py simulation/battery_alarm_on.json OUTPUT_DIR
+python3 simulation/battery.py simulation/battery_oled_on_demand.json OUTPUT_DIR
+python3 simulation/battery.py simulation/battery_oled_always_on.json OUTPUT_DIR
+python3 simulation/battery.py simulation/battery_oled_alarm_on.json OUTPUT_DIR
 ```
 
 The first takes about 4 minutes on 4 cores, tunnels 0 to 99. Python 3.13.18, numpy 2.5.3. Raw data are in the shared files:
@@ -82,3 +98,6 @@ The first takes about 4 minutes on 4 cores, tunnels 0 to 99. Python 3.13.18, num
 | `data/battery-003/battery.json` | 11686 | `327d19bb4421cafc54946ca36c4a55bd6f791cb18b7140412155b9543cc34adb` |
 | `data/battery-004/battery.json` | 11707 | `239aaf85d92ce933e9496708a43cb3ed4028f5b6e54abe3d73d02bc771cc2754` |
 | `data/battery-005/battery.json` | 11693 | `8f72db7754fecd7bc2c4d1ee9de1a5a175472e83331529812e9582479453934a` |
+| `data/battery-006/battery.json` | 11712 | `ae95175c49cb44645439ca07fdc5e6ea9d97e1b54de5031e7f3500661b7f2804` |
+| `data/battery-007/battery.json` | 11692 | `d22f575e2f0772d2fab89f087a0666e77fb43d43e968b0d41623166a0ca98816` |
+| `data/battery-008/battery.json` | 11688 | `200043f2eedb11dd4ef5592b0c01944ef1b99d9273c166b1087bb568af3b08e5` |

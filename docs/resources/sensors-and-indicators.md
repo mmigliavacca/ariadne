@@ -1,6 +1,6 @@
 # Sources for sensors, lights, sounds and displays
 
-All read on 2026-12-27 through a tool that extracts the text of a page. **Check the values in the original documents before buying or designing.** No copy is kept in this repository. Reuse terms were not checked unless stated. Products are examples that show what is possible, not a choice.
+All read on 2026-12-27, and 24 to 30 on 2026-12-29, through a tool that extracts the text of a page. **Check the values in the original documents before buying or designing.** No copy is kept in this repository. Reuse terms were not checked unless stated. Products are examples that show what is possible, not a choice.
 
 ## Parts
 
@@ -19,6 +19,11 @@ All read on 2026-12-27 through a tool that extracts the text of a page. **Check 
 | 11 | Dräger, [X-am 2800](https://www.draeger.com/en_uk/Products/X-am-2800) gas detector, and its [data sheet](https://www.gospodarkamorska.pl/files/company-files/326/Detektor_wielogazowy_X-am_2800.pdf) | Up to four gases, 220 g to 250 g, IP68, 12 h with Bluetooth, over 90 dB at 30 cm. The product page gives ATEX I M1, the data sheet only II 1G. Bluetooth towards other systems needs an optional licence | Declared |
 | 12 | Polar, [H10](https://support.polar.com/e_manuals/h10-heart-rate-sensor/polar-h10-user-manual-english/technical-specifications.htm) heart rate strap | Standard Bluetooth heart rate service, 400 h, -10 °C to 50 °C | Declared |
 | 13 | Semtech, [SX1280 datasheet](https://www.mouser.com/datasheet/2/761/DS_SX1280-1_V2.2-1511144.pdf), V2.2 | Resists a tone 60 dB stronger at 1 MHz and 81 dB at 10 MHz (SF12) | Declared. Not given for SF7 |
+| 24 | DisplayModule, [2.4 inch AMOLED, 450 × 600](https://www.displaymodule.com/products/2-4-inch450x600-amoled-dmgxo0024s9na) | 36.7 mm × 49.1 mm, 800 cd/m², 72.2 mA with all points white, -20 °C to 80 °C, 5 % of loss after 290 h of full white at 800 cd/m² | Declared |
+| 25 | Tailor Pixels, [TOH240XVT-01](https://tailorpixels.com/wp-content/uploads/2024/03/TOH240XVT-01.pdf), and [TOQ206XVT-01](https://tailorpixels.com/wp-content/uploads/2026/01/TOQ206XVT-01-2.06-inch-AMOLED-410x502-SPI%EF%BC%8CQSPI%EF%BC%8CMIPI.pdf) of 2.06 inch | The first has the same size, points and values as 24, and reflects 5.5 % at most. The second takes 239 mW at 600 cd/m² and 0.68 mW in standby, from +3.3 V and -3.3 V | Declared |
+| 26 | Shearwater, [dive computers](https://shearwater.com/pages/compare-dive-computers) | Perdix 3: AMOLED of 2.4 inch, 450 × 600. 40 h with one alkaline AA cell | Declared, brightness not given |
+| 27 | [MCOB128064T1V-YP](https://docs.rs-online.com/e7d9/A700000014077614.pdf), OLED of one colour, 128 × 64 | 100 cd/m², 135 mA at 3 V with half of the points on, -40 °C to 80 °C, 50 000 h to half brightness | Declared |
+| 28 | Newhaven, [2.8 inch OLED, 256 × 64](https://www.mouser.com/datasheet/2/291/NHD_2_8_25664UCY2-243421.pdf) | 80 cd/m², 150 mA at 3 V with half of the points on, -40 °C to 85 °C, 40 000 h or more to half brightness | Declared |
 
 ## Standards and guidance
 
@@ -28,6 +33,7 @@ All read on 2026-12-27 through a tool that extracts the text of a page. **Check 
 | 15 | [IEC 60073:2002](https://webstore.iec.ch/publication/587), colours of indicators | Meaning of the colours: red danger, yellow abnormal, green safe, blue mandatory action. Two flashing speeds | Not read: from a [manufacturer's summary](https://viox.com/iec-60073-color-code-push-button-indicator/). To be bought before certification |
 | 16 | NFPA 1982, [proposed amendment](https://docinfofiles.nfpa.org/files/AboutTheCodes/1982/1982_F2012_FAE-AAC_CC_Log1247tiaballot_10-16.pdf), and NIST, [Technical Note 1641](https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1641.pdf) | Firefighter alarms: 95 dB(A) at 3 m, 2 kHz to 4 kHz. Lying on the device takes away 10 dB to 19 dB | US documents, as a comparison |
 | 17 | ISHN, [gas detectors in the breathing zone](https://www.ishn.com/articles/111776-wearing-portable-gas-detectors-place-detectors-in-the-breathing-zone) | Worn within about 15 cm to 23 cm of nose and mouth: collar or chest pocket. Light, vibration and sound | Trade magazine quoting OSHA |
+| 30 | IEC 60079-35-2:2011, [caplights for mines](https://cdn.standards.iteh.ai/samples/18113/590b23b247be458caca89f096ebe70aa/IEC-60079-35-2-2011.pdf) | At least 1500 lx at 1 m at the end of the working time | Free sample only |
 
 ## Studies
 
@@ -39,9 +45,11 @@ All read on 2026-12-27 through a tool that extracts the text of a page. **Check 
 | 21 | NIST, [breadcrumb relays](https://www.nist.gov/node/403816), 2008 | The software tells the responder to put down the next relay before the signal is lost | Demonstrated at 900 MHz and 2.4 GHz, no figures on the page |
 | 22 | [Flashing lights at tunnel exits](https://link.springer.com/article/10.1007/s10694-015-0462-5), Fire Technology | Green or white better than blue, 1 Hz and 4 Hz better than 0.25 Hz | Virtual reality, 96 people |
 | 23 | NIOSH, [cap lamps and lasers in smoke](https://stacks.cdc.gov/view/cdc/228099) | Green reflective tags are the easiest to see, but only from about 2 m | Measured, white theatre smoke |
+| 29 | Rempel et al., [Display Considerations for Improved Night Vision Performance](https://web.uvic.ca/~agrempel/night_display.pdf) | In the dark, light words on black were read in 2.71 s and black on light in 3.08 s. People preferred more than about 5 cd/m². Red did not slow reading | Measured, 5 people, 23 inch monitor, less than 0.1 lx |
 
 ## Not found
 
+* The power of the driver of the AMOLED alone, and how long the panel lasts at low brightness.
 * The current of the front light of the display, and a black and white e-paper of this size that works below 0 °C.
 * Any study of lights that run along widely spaced points, as proposed for the evacuation.
 * The Bluetooth format of a certified gas detector, free to use.

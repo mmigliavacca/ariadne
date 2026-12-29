@@ -7,7 +7,7 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Slow curves. In a nickel mine they cut the 2.4 GHz reach from 380 m to 120 m.
 * Narrow points along the route. The loss per metre grows quickly below 1.5 m at 868 MHz.
 * Metal tunnels.
-* Measure on a board the power of a relay and of a worn device. The front light, vibration and Bluetooth are assumed so far, see [placing-signal-001](experiments/placing-signal-001.md#battery).
+* Measure on a board the power of a relay and of a worn device. The driver of the display, vibration and Bluetooth are assumed so far, see [placing-signal-001](experiments/placing-signal-001.md#battery).
 * Check in ns-3 a relay added during the work, and junctions.
 * Statuses in the worst tunnels: fewer than 99 % arrive in their round (PER-06), see [hundred-relays-001](experiments/hundred-relays-001.md#statuses). Asking again does not help, see [statuses-001](experiments/statuses-001.md).
 * Lengths of messages that adapt to the kit, up to 256 devices. Only if needed, see [decision 0007](decisions/0007-network-size.md).
@@ -29,6 +29,7 @@ Done in [mesh-simulation-001](experiments/mesh-simulation-001.md): antenna near 
 * Bluetooth inside the worn device, next to the antenna of the mesh, in the same band.
 * Which certified gas detectors give their readings by Bluetooth to other devices, and at what conditions. [Decision 0018](decisions/0018-gas-detector-apart.md) depends on it.
 * Screen for a lost link with the gas detector.
+* **The OLED under a head lamp,** with water and dust on the glass, and the wear of the points always lit. See [decision 0019](decisions/0019-oled-display.md).
 * If people understand lights that run towards the exit, with relays 100 m apart.
 * If FUN-07 should allow more than 10 s for each relay.
 * Italian rules for a private LoRa mesh (notes 110B and 110F). Ask the ministry.

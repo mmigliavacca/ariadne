@@ -1,6 +1,6 @@
 # Sensors, signals and displays
 
-* **Status:** proposal of 2026-12-27, to be discussed with the user. [Section 9](#9-choices) lists the choices.
+* **Status:** proposal of 2026-12-27, updated on 2026-12-29 with an OLED display, to be discussed with the user. [Section 9](#9-choices) lists the choices.
 * **Sources:** numbers in brackets are in [sensors and indicators](../resources/sensors-and-indicators.md).
 * **Drawings:** made by [`draw.py`](../../design/draw.py), with the real pixels of the display. The light signals are data, in [`signals.json`](../../design/signals.json).
 
@@ -67,7 +67,7 @@ Worn high on the chest, hanging from a strap. The display is drawn upside down, 
 | Vibration | **Yes, strong** | The only one that works in noise, in the dark and with a helmet |
 | Siren | **Yes, 95 dB at 30 cm** [8], [9] | For SAF-03, see [section 8](#8-checks) |
 | Light | **Red and white, on the top edge** | Seen by the others. Three colours as on the relay |
-| Display | **2.7 inch reflective, 400 × 240, with a front light** [4], [5] | The brighter the head lamp, the better it reads. It works from -20 °C and takes 0.2 mW. E-paper is slow and a sample stops at 0 °C [6]. A self-lit display takes far more power and fades under a head lamp |
+| Display | **2.4 inch colour OLED, 600 × 450** [24], [25] | Chosen by the user, [0019](../decisions/0019-oled-display.md): it gives its own light, so it is easy to see in the dark. It needs a light sensor, to stay readable under a head lamp |
 | Buttons | **Three, usable with gloves:** SOS, OK, NEXT | SOS is red, recessed, held for 1 s. OK confirms and silences. NEXT changes page |
 
 ### Gas: three ways
@@ -149,6 +149,13 @@ The top line is always there: relays heard well, seconds to the entrance, own ba
 
 A change shows after two rounds, so that the word doesn't flicker. Decibels are only on a service page.
 
+### On an OLED
+
+* **Dark background,** only the words and one coloured band are lit. It saves power and doesn't dazzle.
+* **The colours are those of the relays:** blue *take it*, amber *wait*, red *danger*, green *good*. White is *place a relay*. The words always say it too.
+* **On when the device is lifted, a button is pressed or a warning comes.** *Always on, dim* is a setting, and the battery allows it.
+* **The brightness follows the light around.** A certified cap lamp gives at least 1500 lx at 1 m [30], so about 6000 lx at half a metre. There, with the 5.5 % reflected by the panel [25], the contrast is 2.0 at 100 cd/m², 3.9 at 300 cd/m² and 8.6 at 800 cd/m² (calculated, worst case). In the dark 100 cd/m² is plenty.
+
 ### Going in
 
 ![Screens while walking in](images/screens-walking-in.png)
@@ -163,7 +170,7 @@ A change shows after two rounds, so that the word doesn't flicker. Decibels are 
 
 * **Only what the device knows.** Presence, map and alarms of everybody are in every message. The statuses of the others travel towards the entrance, so somebody farther in may not hear them: then the screen says *ALARM P3, near relay 9* without the kind of alarm. Heart rate and gas of the others are only at the entrance, also because they are health data (SEC-01).
 * **Distances are in relays,** not in metres, because the map has no metres.
-* **Sizes.** Capitals of what matters are 5 mm to 6 mm high, the smallest text about 2 mm. A test fails if a text does not fit.
+* **Sizes.** Capitals of what matters are 4 mm to 6 mm high, the smallest text about 2 mm. A test fails if a text does not fit.
 * **Order of the pages:** a warning takes the whole screen and leaves with OK. NEXT goes through walking, team and own data.
 * **With 10 people** the team page scrolls, with whoever is missing or in alarm first.
 
@@ -171,16 +178,16 @@ A change shows after two rounds, so that the word doesn't flicker. Decibels are 
 
 ### Battery
 
-Calculated with [`battery.py`](../../simulation/battery.py) from the parts above, LoRa at 2.4 GHz, always listening. Worst network for each device. Runs `battery-003` to `005`, see [placing-signal-001](../experiments/placing-signal-001.md#battery).
+Calculated with [`battery.py`](../../simulation/battery.py) from the parts above, LoRa at 2.4 GHz, always listening. Worst network for each device. Runs `battery-004` and `battery-006` to `008`, see [placing-signal-001](../experiments/placing-signal-001.md#oled-display).
 
 | Device | New cell, 20 °C | Old cell, cold | Required |
 |---|---|---|---|
 | Relay | 171 h | 96 h | 24 h (HW-02) |
-| Worn, gas detector apart | 197 h | 110 h | 12 h (HW-01) |
-| Worn, gas sensors inside | 118 h | 66 h | 12 h |
-| Worn, sensors inside, siren and light on from the first minute to the last | 34 h | 19 h | 12 h |
+| Worn, display on when needed | 194 h | 108 h | 12 h (HW-01) |
+| Worn, display always on and dim | 117 h | 66 h | 12 h |
+| Worn, display at full brightness, siren and light on from the first minute to the last | 21 h | **11 h** | 12 h |
 
-The earlier estimate for the worn device was 73 h and 41 h. It assumed 50 mW for display and alarm: the display chosen takes 0.2 mW. The front light (6 mW, on for a tenth of the time), vibration and Bluetooth are assumed. **The worn device could use a smaller and lighter cell.**
+The last row is an extreme case, and with an old cell in the cold it falls one hour short. When needed means a tenth of the time at 300 cd/m², which is assumed, like the power of the driver of the display (30 mW), vibration and Bluetooth. The reflective display of the first proposal gave 197 h and 110 h.
 
 ### Sound
 
@@ -203,6 +210,7 @@ The Bluetooth of the strap and of the gas detector is in the same band as the me
 | | Proposed | State |
 |---|---|---|
 | Gas | Certified detector apart, by Bluetooth | **Accepted by the user** on 2026-12-27, [0018](../decisions/0018-gas-detector-apart.md) |
+| Display | Colour OLED, dark background, on when needed | **OLED chosen by the user** on 2026-12-29. The rest is proposed, [0019](../decisions/0019-oled-display.md) |
 | Relay | Light, buzzer, button, accelerometer. No display | Proposed, [0015](../decisions/0015-relay-light-and-sound.md) |
 | Placing | The worn device says when, the relay says where | Proposed, [0016](../decisions/0016-when-to-place-a-relay.md) |
 | Way back | A switch, and blue only then | Proposed, [0017](../decisions/0017-way-back-switch.md) |
