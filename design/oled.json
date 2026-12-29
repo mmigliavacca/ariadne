@@ -1,0 +1,8 @@
+{
+ "sources": "docs/resources/sensors-and-indicators.md, 24 to 26. driver_w is assumed. white_w is 72.2 mA at 6.6 V. lamp_lx is 1500 lx at 1 m, seen from 0.5 m",
+ "white_w": 0.477,
+ "white_cd_m2": 800,
+ "driver_w": 0.03,
+ "reflectance": 0.055,
+ "lamp_lx": 6000
+}

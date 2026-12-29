@@ -1,0 +1,5 @@
+{
+ "run_id": "battery-007",
+ "extends": "simulation/battery_oled_on_demand.json",
+ "worn_extras": ["movement_w", "status_light_w", "vibration_w", "bluetooth_w", "display_always_on_w"]
+}
